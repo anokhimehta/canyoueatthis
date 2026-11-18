@@ -1,0 +1,16 @@
+# Crawl and extract (src/crawl.py, src/extract.py)
+# Exact versions from our working .venv, so everyone matches.
+beautifulsoup4==4.15.0
+certifi==2026.10.23
+charset-normalizer==3.5.2
+idna==3.20
+packaging==26.3
+requests==2.34.2
+soupsieve==2.10
+typing_extensions==4.16.0
+urllib3==2.8.0
+
+# Notebook work (src/restaurant_raw_processing.ipynb)
+# Not in the .venv above, so versions are not pinned yet.
+pandas
+ipykernel

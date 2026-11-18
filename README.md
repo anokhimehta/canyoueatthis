@@ -2,6 +2,24 @@
 
 How much allergen info do NYC restaurants actually put online? This is our Big Data final project (NYU, Fall 2026).
 
+## Setup
+
+We use Python 3.10 or newer. From the project folder:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Check it worked:
+
+```
+python -c "import requests, bs4; print('ok')"
+```
+
+You need to run the `source` line again each time you open a new terminal. The `.venv/` folder is not committed, so everyone builds their own from `requirements.txt`. If you add a package, add it to `requirements.txt` too.
+
 ## Getting the raw data
 
 The raw restaurant file is too big for GitHub (about 159 MB, and GitHub stops at 100 MB), so it is **not** in the repo. For now we can each keep our own copy, don't commit it. Once we figure out database stuff we can obviously make this more seamless.
