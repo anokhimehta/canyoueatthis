@@ -53,4 +53,5 @@ def crawl_one(camis: str, name: str, url: str):
 
 if __name__ == "__main__":
     # Fill these in yourself: CAMIS from your DOHMH data, URL from Google Places
-    print(crawl_one(camis="test_missada", name="Miss Ada", url="https://www.missadanyc.com/"))
+    # print(crawl_one(camis="test_missada", name="Miss Ada", url="https://www.missadanyc.com/"))
+    print(crawl_one(camis="test_smor_ev", name="Smor", url="https://www.smornyc.com/new-york-menu/"))

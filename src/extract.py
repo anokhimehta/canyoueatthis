@@ -53,6 +53,7 @@ def print_report(text: str):
 
 
 if __name__ == "__main__":
-    path = Path("data/raw/test_missada/homepage.html")
+    # path = Path("data/raw/test_missada/homepage.html")
+    path = Path("data/raw/test_smor_ev/homepage.html")
     text = visible_text(path)
     print_report(text)
