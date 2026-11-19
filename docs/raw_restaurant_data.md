@@ -9,6 +9,8 @@ Source: DOHMH NYC Restaurant Inspection Results, Nov 10 copy (295,292 rows, 31,4
   - `1900-01-01` is a placeholder for "not yet inspected," so it must not be treated as a real date when finding the most recent inspection.
   - Write the final cutoff and the reasoning here once decided.
 
+- [ ] **Fix missing and zero coordinates when we get to the map.** The collapsed restaurant table still carries `0` latitude/longitude for some restaurants (about 813 had bad coordinates in the raw data), and a `0` would plot in the Atlantic Ocean. At the visualization step: turn `0` into missing, add a `has_valid_coords` column, and either leave those restaurants off the map or backfill their coordinates from the Google Places lookup. Coordinates do not affect the crawl or the borough, cuisine, and chain comparisons.
+
 ## Findings so far
 
 - 225 fully duplicate rows (safe to drop).
