@@ -1,0 +1,178 @@
+"""Checks for the crawl and extract pipeline, using small saved pages (no internet needed).
+
+Run from the project folder:
+    python -m unittest discover -s tests -v
+"""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from crawl import crawl_batch, crawl_site  # noqa: E402
+from extract import analyze_restaurant  # noqa: E402
+from find_links import find_menu_links  # noqa: E402
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+MISSADA_HOME = FIXTURES / "missada_home.html"
+SMOR_HOME = FIXTURES / "smor_home.html"
+SMOR_MENU = FIXTURES / "smor_east_village_menu.html"
+
+SMOR_URL = "https://www.smornyc.com/"
+SMOR_MENU_URLS = [
+    "https://www.smornyc.com/new-york-menu/",
+    "https://www.smornyc.com/brooklyn-menu/",
+]
+
+
+def ok_html(path: Path) -> dict:
+    return {"status": "ok", "content_type": "text/html", "content": path.read_bytes()}
+
+
+class FakeWeb:
+    """Stands in for the internet. Maps URL -> result and counts requests."""
+
+    def __init__(self, pages: dict):
+        self.pages = pages
+        self.requested = []
+
+    def __call__(self, url: str) -> dict:
+        self.requested.append(url)
+        return self.pages.get(url, {"status": "http_404", "content_type": None, "content": None})
+
+
+class TempDirTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.raw = self.tmp / "raw"
+        self.outcomes = self.tmp / "outcomes"
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def crawl(self, camis, name, url, web):
+        return crawl_site(camis, name, url, fetch_fn=web, delay=0,
+                          raw_dir=self.raw, outcomes_dir=self.outcomes)
+
+    def put_pages(self, camis, *files):
+        folder = self.raw / camis
+        folder.mkdir(parents=True)
+        for index, source in enumerate(files):
+            shutil.copy(source, folder / f"page_{index}.html")
+
+
+class ExtractTests(TempDirTestCase):
+    def test_miss_ada_has_all_four_signals(self):
+        self.put_pages("ada", MISSADA_HOME)
+        result = analyze_restaurant("ada", raw_dir=self.raw)
+        self.assertEqual(result["text_length"], 12193)
+        for group, count in result["signal_counts"].items():
+            self.assertGreater(count, 0, group)
+        self.assertEqual(result["signal_counts"]["cross_contact"], 2)
+
+    def test_smor_homepage_has_no_signals(self):
+        self.put_pages("smor", SMOR_HOME)
+        result = analyze_restaurant("smor", raw_dir=self.raw)
+        self.assertEqual(result["text_length"], 2251)
+        self.assertEqual(sum(result["signal_counts"].values()), 0)
+
+    def test_smor_menu_page_pattern(self):
+        self.put_pages("smor_menu", SMOR_MENU)
+        result = analyze_restaurant("smor_menu", raw_dir=self.raw)
+        counts = result["signal_counts"]
+        self.assertEqual(result["text_length"], 8527)
+        self.assertEqual(counts["generic_disclaimer"], 0)
+        self.assertEqual(counts["cross_contact"], 0)
+        self.assertGreater(counts["named_allergens"], 0)
+        self.assertGreater(counts["dish_markers"], 0)
+
+    def test_several_pages_are_read_together(self):
+        self.put_pages("smor", SMOR_HOME, SMOR_MENU)
+        result = analyze_restaurant("smor", raw_dir=self.raw)
+        self.assertGreater(result["text_length"], 2251 + 8000)
+        self.assertGreater(result["signal_counts"]["named_allergens"], 0)
+
+    def test_missing_folder_raises(self):
+        with self.assertRaises(FileNotFoundError):
+            analyze_restaurant("nobody", raw_dir=self.raw)
+
+
+class FindLinksTests(unittest.TestCase):
+    def test_miss_ada_has_no_menu_links_but_has_platforms(self):
+        links, platforms = find_menu_links(MISSADA_HOME, "https://www.missadanyc.com/")
+        self.assertEqual(links, [])
+        self.assertIn("resy", platforms)
+        self.assertIn("toast", platforms)
+
+    def test_smor_menu_links_found_and_platforms_skipped(self):
+        links, platforms = find_menu_links(SMOR_HOME, SMOR_URL)
+        self.assertEqual(links, SMOR_MENU_URLS)
+        self.assertIn("resy", platforms)
+        self.assertIn("square", platforms)
+
+
+class CrawlTests(TempDirTestCase):
+    def smor_web(self):
+        pages = {SMOR_URL: ok_html(SMOR_HOME)}
+        pages.update({url: ok_html(SMOR_MENU) for url in SMOR_MENU_URLS})
+        return FakeWeb(pages)
+
+    def test_homepage_and_menu_pages_are_saved(self):
+        web = self.smor_web()
+        record = self.crawl("smor", "Smor", SMOR_URL, web)
+        self.assertEqual(record["outcome"], "ok")
+        self.assertEqual([p["file"] for p in record["pages"]], ["page_0.html", "page_1.html", "page_2.html"])
+        for page in record["pages"]:
+            self.assertTrue((self.raw / "smor" / page["file"]).exists())
+        self.assertEqual(web.requested, [SMOR_URL] + SMOR_MENU_URLS)
+        saved = json.loads((self.outcomes / "smor.json").read_text())
+        self.assertEqual(saved["platforms"], ["resy", "square"])
+
+    def test_crawl_then_extract_finds_the_menu_signals(self):
+        self.crawl("smor", "Smor", SMOR_URL, self.smor_web())
+        result = analyze_restaurant("smor", raw_dir=self.raw)
+        self.assertGreater(result["signal_counts"]["dish_markers"], 0)
+
+    def test_blank_url_is_recorded_as_no_website(self):
+        web = FakeWeb({})
+        record = self.crawl("nosite", "No Site Cafe", "", web)
+        self.assertEqual(record["outcome"], "no_website")
+        self.assertEqual(record["pages"], [])
+        self.assertEqual(web.requested, [])
+
+    def test_failed_homepage_follows_no_links(self):
+        web = FakeWeb({SMOR_URL: {"status": "http_404", "content_type": None, "content": None}})
+        record = self.crawl("smor", "Smor", SMOR_URL, web)
+        self.assertEqual(record["outcome"], "http_404")
+        self.assertEqual(len(record["pages"]), 1)
+        self.assertIsNone(record["pages"][0]["file"])
+        self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_pdf_menu_is_saved_and_reported_as_unreadable(self):
+        homepage = b'<html><body><a href="/menu.pdf">Dinner</a></body></html>'
+        web = FakeWeb({
+            "https://cafe.example/": {"status": "ok", "content_type": "text/html", "content": homepage},
+            "https://cafe.example/menu.pdf": {"status": "ok", "content_type": "application/pdf", "content": b"%PDF-1.4"},
+        })
+        record = self.crawl("cafe", "Cafe", "https://cafe.example/", web)
+        self.assertEqual([p["file"] for p in record["pages"]], ["page_0.html", "page_1.pdf"])
+        result = analyze_restaurant("cafe", raw_dir=self.raw)
+        self.assertEqual(result["skipped_files"], ["page_1.pdf"])
+
+    def test_batch_skips_finished_restaurants_unless_forced(self):
+        restaurants = [{"camis": "smor", "name": "Smor", "url": SMOR_URL}]
+        kwargs = dict(fetch_fn=self.smor_web(), delay=0, raw_dir=self.raw, outcomes_dir=self.outcomes)
+
+        first = list(crawl_batch(restaurants, **kwargs))
+        self.assertIsNotNone(first[0][1])
+
+        second = list(crawl_batch(restaurants, **kwargs))
+        self.assertIsNone(second[0][1])
+
+        forced = list(crawl_batch(restaurants, force=True, **kwargs))
+        self.assertIsNotNone(forced[0][1])
+
+
+if __name__ == "__main__":
+    unittest.main()
