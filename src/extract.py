@@ -37,57 +37,18 @@ def find_signals(text: str) -> dict:
     return results
 
 
-
 def print_report(text: str):
     signals = find_signals(text)
-
     labels = {
-        "generic_disclaimer": "General allergy disclaimer",
-        "named_allergens": "Potential allergen / ingredient mentions",
-        "dish_markers": "Dietary labels",
-        "cross_contact": "Cross-contact warnings",
+        "generic_disclaimer": "Mentions allergies / tells you to ask staff",
+        "named_allergens": "Names specific allergens",
+        "dish_markers": "Per-dish tags (GF, DF, V, vegan...)",
+        "cross_contact": "Cross-contamination warning",
     }
-
-    print("=" * 60)
-    print("ALLERGEN EXTRACTION REPORT")
-    print("=" * 60)
     print(f"Text length: {len(text)} characters\n")
-
     for group, label in labels.items():
-        print(f"\n{label}")
-        print("-" * 40)
-
-        hits = signals[group]
-
-        if not hits:
-            print("No matches found.")
-            continue
-
-        total = sum(hits.values())
-        print(f"Total matches: {total}")
-
-        for pattern, count in hits.items():
-            print(f"\n  Pattern: {pattern}")
-            print(f"  Count: {count}")
-
-            # Show up to two examples of where the match appeared
-            flags = (
-                0
-                if pattern in [r"\bGF\b", r"\bDF\b", r"\bV\b"]
-                else re.IGNORECASE
-            )
-
-            matches = list(re.finditer(pattern, text, flags=flags))
-
-            for match in matches[:2]:
-                start = max(0, match.start() - 60)
-                end = min(len(text), match.end() + 60)
-
-                example = text[start:end].replace("\n", " ")
-                print(f'  Example: "...{example}..."')
-
-    print("\n" + "=" * 60)
-
+        total = sum(signals[group].values())
+        print(f"{label}: {'YES' if total else 'no'} ({total} matches)")
 
 
 
