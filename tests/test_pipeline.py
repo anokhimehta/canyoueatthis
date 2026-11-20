@@ -9,11 +9,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+import config  # noqa: E402
 from crawl import crawl_batch, crawl_site  # noqa: E402
-from extract import analyze_restaurant  # noqa: E402
+from extract import analyze_restaurant, find_signals  # noqa: E402
 from find_links import find_menu_links  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -98,6 +100,29 @@ class ExtractTests(TempDirTestCase):
             analyze_restaurant("nobody", raw_dir=self.raw)
 
 
+class DetectorPatternTests(unittest.TestCase):
+    def test_egg_matches_the_word_but_not_eggplant(self):
+        self.assertEqual(find_signals("Eggplant Bharta with smoked onion")["named_allergens"], {})
+        hits = find_signals("Served with an egg. Contains eggs.")["named_allergens"]
+        self.assertEqual(sum(hits.values()), 2)
+
+    def test_bracketed_allergen_lists_count_as_per_dish_tags(self):
+        text = "Fritters 12 [Dairy, Egg, Gluten] Kulfi 9 [Dairy, Tree Nut] Chaat 13 [Dairy, Vegetarian]"
+        hits = find_signals(text)["dish_markers"]
+        self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 3)
+
+    def test_bracketed_lists_without_an_allergen_do_not_count(self):
+        text = "Roasted pineapple [Vegan] Follow us [Instagram] Gift cards [Online]"
+        hits = find_signals(text)["dish_markers"]
+        self.assertNotIn(config.BRACKETED_ALLERGEN_TAG, hits)
+
+    def test_a_bracket_does_not_swallow_text_between_two_tags(self):
+        # The allergen word sits in the second bracket only, so it should count once, not twice
+        text = "[Vegan] and then some words [Shellfish]"
+        hits = find_signals(text)["dish_markers"]
+        self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 1)
+
+
 class FindLinksTests(unittest.TestCase):
     def test_miss_ada_has_no_menu_links_but_has_platforms(self):
         links, platforms = find_menu_links(MISSADA_HOME, "https://www.missadanyc.com/")
@@ -172,6 +197,88 @@ class CrawlTests(TempDirTestCase):
 
         forced = list(crawl_batch(restaurants, force=True, **kwargs))
         self.assertIsNotNone(forced[0][1])
+
+
+def html_page(*links) -> dict:
+    """A tiny page whose body is just links. Each link is (text, href)."""
+    body = "".join(f'<a href="{href}">{text}</a> ' for text, href in links)
+    content = f"<html><body>{body}</body></html>".encode()
+    return {"status": "ok", "content_type": "text/html", "content": content}
+
+
+def text_page(text: str) -> dict:
+    return {"status": "ok", "content_type": "text/html", "content": f"<html><body><p>{text}</p></body></html>".encode()}
+
+
+class DeepCrawlTests(TempDirTestCase):
+    SITE = "https://cafe.example"
+
+    def test_menu_hub_then_menu_page_is_reached(self):
+        # Bungalow-style: homepage -> menu hub -> dinner menu and drinks menu
+        web = FakeWeb({
+            f"{self.SITE}/": html_page(("Menu", "/menu-landing"), ("Reservations", "https://resy.com/x")),
+            f"{self.SITE}/menu-landing": html_page(
+                ("Menu", "/menu-landing"), ("Dinner Menu", "/menu"), ("Drinks Menu", "/cocktail-menu")),
+            f"{self.SITE}/menu": text_page("Spiced Lentil Fritters 12 [Dairy, Gluten] Mango Kulfi 9 [Dairy, Tree Nut]"),
+            f"{self.SITE}/cocktail-menu": text_page("Gin and tonic 14"),
+        })
+        record = self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
+        self.assertEqual(
+            [p["url"] for p in record["pages"]],
+            [f"{self.SITE}/", f"{self.SITE}/menu-landing", f"{self.SITE}/menu", f"{self.SITE}/cocktail-menu"],
+        )
+        self.assertEqual([p["depth"] for p in record["pages"]], [0, 1, 2, 2])
+        self.assertEqual(record["platforms"], ["resy"])
+        self.assertEqual(len(web.requested), len(set(web.requested)))  # nothing fetched twice
+        result = analyze_restaurant("cafe", raw_dir=self.raw)
+        self.assertGreater(result["signal_counts"]["named_allergens"], 0)
+
+    def test_menu_hub_that_links_to_pdfs(self):
+        # Golden Diner-style: homepage -> menu hub -> several PDF menus
+        pdfs = ["/s/breakfast.pdf", "/s/dinner.pdf", "/s/drinks.pdf", "/s/catering.pdf"]
+        pages = {
+            f"{self.SITE}/": html_page(("Menu", "/menu")),
+            f"{self.SITE}/menu": html_page(
+                ("Breakfast", pdfs[0]), ("Dinner", pdfs[1]), ("Drinks", pdfs[2]), ("Catering", pdfs[3])),
+        }
+        for path in pdfs:
+            pages[f"{self.SITE}{path}"] = {"status": "ok", "content_type": "application/pdf", "content": b"%PDF-1.4"}
+        record = self.crawl("cafe", "Cafe", f"{self.SITE}/", FakeWeb(pages))
+        saved = [p["file"] for p in record["pages"]]
+        self.assertEqual(saved, ["page_0.html", "page_1.html", "page_2.pdf", "page_3.pdf", "page_4.pdf", "page_5.pdf"])
+        result = analyze_restaurant("cafe", raw_dir=self.raw)
+        self.assertEqual(len(result["skipped_files"]), 4)
+
+    def test_depth_limit_stops_a_long_chain(self):
+        web = FakeWeb({
+            f"{self.SITE}/": html_page(("Menu", "/menu-1")),
+            f"{self.SITE}/menu-1": html_page(("More menu", "/menu-2")),
+            f"{self.SITE}/menu-2": html_page(("Even more menu", "/menu-3")),
+            f"{self.SITE}/menu-3": text_page("too deep"),
+        })
+        with mock.patch.object(config, "MAX_LINK_DEPTH", 2):
+            self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
+        self.assertEqual(web.requested, [f"{self.SITE}/", f"{self.SITE}/menu-1", f"{self.SITE}/menu-2"])
+
+    def test_total_page_cap_is_respected(self):
+        web = FakeWeb({
+            f"{self.SITE}/": html_page(("Menu A", "/menu-a"), ("Menu B", "/menu-b")),
+            f"{self.SITE}/menu-a": html_page(("Menu A1", "/menu-a1"), ("Menu A2", "/menu-a2")),
+            f"{self.SITE}/menu-b": html_page(("Menu B1", "/menu-b1"), ("Menu B2", "/menu-b2")),
+        })
+        with mock.patch.object(config, "MAX_LINKED_PAGES", 3):
+            record = self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
+        self.assertEqual(len(record["pages"]) - 1, 3)  # not counting the homepage
+
+    def test_pages_that_link_back_are_fetched_once(self):
+        web = FakeWeb({
+            f"{self.SITE}/": html_page(("Menu", "/menu-1")),
+            f"{self.SITE}/menu-1": html_page(("Menu 2", "/menu-2"), ("Home menu", "/")),
+            f"{self.SITE}/menu-2": html_page(("Menu 1", "/menu-1"), ("Home menu", "/")),
+        })
+        self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
+        self.assertEqual(sorted(web.requested), sorted(set(web.requested)))
+        self.assertEqual(len(web.requested), 3)
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ python src/cli.py crawl --camis test_smor --name "Smor" --url https://www.smorny
 ```
 
 - `--camis` is the restaurant ID. For a quick test you can use any label with no spaces, such as `test_smor`. For real restaurants use the real CAMIS so results link back to the data.
-- It saves the homepage and up to five menu or allergen pages the homepage links to.
+- It saves the homepage, then follows menu or allergen links up to two clicks away (a menu hub page, then the menus it links to). It saves at most eight pages beyond the homepage and never fetches the same URL twice. Both limits are in `src/config.py`.
 
 ### Crawl from a list
 
@@ -118,7 +118,7 @@ python -m unittest discover -s tests -v
 These run against small saved pages in `tests/fixtures/`, with no internet. Run them after changing any code. If you change a keyword on purpose and a test fails, update the expected number in the test.
 
 ### Known limits
-- Only the homepage and the menu pages it links to are fetched, one level deep.
+- Links are followed up to two clicks from the homepage, with at most eight pages saved. A menu three clicks deep, or beyond the page cap, is missed.
 - Menu links built with JavaScript are not seen. PDFs and image menus are not read.
 - Keyword counts include dish names. For example, "egg" and "fish" can match menu items, not allergen statements. Read matches in context before trusting them.
 - If a site's robots.txt cannot be read, we treat the site as allowed. If robots.txt itself is refused with a 401 or 403, we stay out.
@@ -129,6 +129,9 @@ These run against small saved pages in `tests/fixtures/`, with no internet. Run 
 - Do not remove the delay or the user-agent string.
 - Do not try to get around a `blocked_by_robots` result.
 - Test one restaurant at a time before running a list.
+
+### Stretch goals
+- Count dietary tags that are not allergies (vegetarian, vegan) as their own signal. For now the focus is allergy information only. Bracketed per-dish allergen tags such as `[Dairy, Gluten]` are already counted as per-dish tags.
 
 ### Next planned steps
 1. Google Places lookup to find each restaurant's website.

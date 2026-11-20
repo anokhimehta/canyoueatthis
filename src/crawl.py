@@ -1,4 +1,4 @@
-"""Crawl one restaurant's website: the homepage plus any menu pages it links to.
+"""Crawl one restaurant's website: the homepage plus the menu pages it leads to.
 
 Saved files:  data/raw/<camis>/page_0.html (homepage), page_1.html, ...
 Result record: data/outcomes/<camis>.json
@@ -33,6 +33,42 @@ def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
     return page
 
 
+def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, delay) -> list:
+    """Follow menu-looking links outward from the homepage, one click at a time.
+
+    Many sites put the menu one click deeper: a homepage links to a menu hub, and the
+    hub links to the real menus. We follow up to config.MAX_LINK_DEPTH clicks, never
+    fetch the same URL twice, and stop at config.MAX_LINKED_PAGES saved pages.
+    Fetched pages are appended to `pages`. Returns the platforms we saw (Resy, Toast, ...).
+    """
+    platforms = set()
+    visited = {homepage_url.rstrip("/")}
+    to_expand = [(homepage_url, homepage_file, 0)]  # (page URL, saved file, clicks from homepage)
+
+    while to_expand:
+        page_url, page_file, depth = to_expand.pop(0)
+        links, found_platforms = find_menu_links(page_file, page_url)
+        platforms.update(found_platforms)
+
+        for link in links:
+            if len(pages) - 1 >= config.MAX_LINKED_PAGES:
+                return sorted(platforms)
+            if link.rstrip("/") in visited:
+                continue
+            visited.add(link.rstrip("/"))
+
+            page = _fetch_and_save(link, folder, len(pages), fetch_fn)
+            page["depth"] = depth + 1
+            pages.append(page)
+            time.sleep(delay)
+
+            can_expand = page["status"] == "ok" and page["file"].endswith(".html")
+            if can_expand and depth + 1 < config.MAX_LINK_DEPTH:
+                to_expand.append((link, folder / page["file"], depth + 1))
+
+    return sorted(platforms)
+
+
 def crawl_site(
     camis: str,
     name: str,
@@ -64,15 +100,13 @@ def crawl_site(
                 pass
 
         homepage = _fetch_and_save(url, folder, 0, fetch_fn)
+        homepage["depth"] = 0
         pages.append(homepage)
         time.sleep(delay)
         outcome = homepage["status"]
 
         if homepage["status"] == "ok" and homepage["file"].endswith(".html"):
-            menu_links, platforms = find_menu_links(folder / homepage["file"], url)
-            for index, link in enumerate(menu_links, start=1):
-                pages.append(_fetch_and_save(link, folder, index, fetch_fn))
-                time.sleep(delay)
+            platforms = _follow_menu_links(url, folder / homepage["file"], pages, folder, fetch_fn, delay)
 
     record = {
         "camis": camis,
