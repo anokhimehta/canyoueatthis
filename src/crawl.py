@@ -107,6 +107,41 @@ def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, del
 
     return sorted(platforms)
 
+def _get_menu_discovery_status(homepage, pages, platforms) -> str:
+    """Determine whether menu candidates were successfully retrieved."""
+
+    # The homepage must be accessible before we can discover its links.
+    if homepage["status"] != "ok" or not homepage.get("file"):
+        return "homepage_inaccessible"
+
+    # These discovery methods represent URLs identified as menu candidates.
+    menu_methods = {
+        "homepage_link",
+        "menu_page_link",
+        "url_pattern",
+    }
+
+    candidates = [
+        page for page in pages[1:]
+        if page.get("discovery_method") in menu_methods
+    ]
+
+    retrieved = [
+        page for page in candidates
+        if page.get("status") == "ok" and page.get("file")
+    ]
+
+    if retrieved:
+        return "menu_candidates_retrieved"
+
+    if candidates:
+        return "menu_links_unavailable"
+
+    if platforms:
+        return "external_platform_found"
+
+    return "no_menu_links_found"
+
 
 def crawl_site(
     camis: str,
@@ -125,6 +160,7 @@ def crawl_site(
 
     if not url:
         outcome = "no_website"
+        menu_discovery_status = "no_website"
     else:
         folder = raw_dir / camis
         folder.mkdir(parents=True, exist_ok=True)
@@ -142,11 +178,16 @@ def crawl_site(
         if homepage["status"] == "ok" and homepage["file"] and homepage["file"].endswith(".html"):
             platforms = _follow_menu_links(url, folder / homepage["file"], pages, folder, fetch_fn, delay)
 
+        menu_discovery_status = _get_menu_discovery_status(
+            homepage, pages, platforms
+        )
+        
     record = {
         "camis": camis,
         "name": name,
         "url": url,
         "outcome": outcome,
+        "menu_discovery_status": menu_discovery_status,
         "pages": pages,
         "platforms": platforms,
         "crawled_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

@@ -15,10 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import config  # noqa: E402
 from crawl import crawl_batch, crawl_site  # noqa: E402
-from extract import analyze_restaurant, find_signals  # noqa: E402
+from extract import analyze_page, analyze_restaurant, find_signals  # noqa: E402
 from find_links import find_menu_links, find_page_links, section_menu_urls  # noqa: E402
-
-from extract import analyze_page, analyze_restaurant, find_signals
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MISSADA_HOME = FIXTURES / "missada_home.html"
@@ -155,6 +153,10 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(web.requested, [SMOR_URL] + SMOR_MENU_URLS)
         saved = json.loads((self.outcomes / "smor.json").read_text())
         self.assertEqual(saved["platforms"], ["resy", "square"])
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_candidates_retrieved",
+        )
 
     def test_crawl_then_extract_finds_the_menu_signals(self):
         self.crawl("smor", "Smor", SMOR_URL, self.smor_web())
@@ -167,6 +169,7 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(record["outcome"], "no_website")
         self.assertEqual(record["pages"], [])
         self.assertEqual(web.requested, [])
+        self.assertEqual(record["menu_discovery_status"], "no_website")
 
     def test_failed_homepage_follows_no_links(self):
         web = FakeWeb({SMOR_URL: {"status": "http_404", "content_type": None, "content": None}})
@@ -175,6 +178,116 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(len(record["pages"]), 1)
         self.assertIsNone(record["pages"][0]["file"])
         self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_blocked_homepage_is_inaccessible(self):
+        web = FakeWeb({
+            SMOR_URL: {
+                "status": "blocked_by_robots",
+                "content_type": None,
+                "content": None,
+            }
+        })
+
+        record = self.crawl("blocked", "Blocked Cafe", SMOR_URL, web)
+
+        self.assertEqual(record["outcome"], "blocked_by_robots")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "homepage_inaccessible",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+        self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_http_error_homepage_is_inaccessible(self):
+        web = FakeWeb({
+            SMOR_URL: {
+                "status": "http_500",
+                "content_type": None,
+                "content": None,
+            }
+        })
+
+        record = self.crawl("error", "Error Cafe", SMOR_URL, web)
+
+        self.assertEqual(record["outcome"], "http_500")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "homepage_inaccessible",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+        self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_menu_candidate_successfully_retrieved(self):
+        record = self.crawl(
+            "smor",
+            "Smor",
+            SMOR_URL,
+            self.smor_web(),
+        )
+
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_candidates_retrieved",
+        )
+
+    def test_menu_candidate_discovered_but_unavailable(self):
+        cafe_url = "https://cafe.example/"
+
+        web = FakeWeb({
+            cafe_url: html_page(("Dinner Menu", "/menu")),
+            f"{cafe_url}menu": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+        })
+
+        record = self.crawl("unavailable", "Cafe", cafe_url, web)
+
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_links_unavailable",
+        )
+        self.assertEqual(len(record["pages"]), 2)
+        self.assertEqual(record["pages"][1]["status"], "http_404")
+
+    def test_no_menu_candidates_found(self):
+        cafe_url = "https://cafe.example/"
+
+        web = FakeWeb({
+            cafe_url: html_page(),
+        })
+
+        record = self.crawl("nomenu", "Cafe", cafe_url, web)
+
+        self.assertEqual(record["outcome"], "ok")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "no_menu_links_found",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+
+    def test_external_platform_found_without_internal_menu(self):
+        missada_url = "https://www.missadanyc.com/"
+
+        web = FakeWeb({
+            missada_url: ok_html(MISSADA_HOME),
+        })
+
+        record = self.crawl(
+            "missada",
+            "Miss Ada",
+            missada_url,
+            web,
+        )
+
+        self.assertEqual(record["outcome"], "ok")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "external_platform_found",
+        )
+        self.assertIn("resy", record["platforms"])
+        self.assertIn("toast", record["platforms"])
 
     def test_pdf_menu_is_saved_and_reported_as_unreadable(self):
         homepage = b'<html><body><a href="/menu.pdf">Dinner</a></body></html>'

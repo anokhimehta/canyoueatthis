@@ -149,7 +149,7 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
         record = json.loads(outcome_file.read_text(encoding="utf-8"))
         page_metadata = {
             page["file"]: page
-            for page in record["pages"]
+            for page in record.get("pages", [])
             if page.get("file")
         }
 
