@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 
 import config
 import json
+import hashlib
 
 
 def visible_text(html_path) -> str:
@@ -44,11 +45,15 @@ def find_signals(text: str) -> dict:
                 hits[pattern] = count
         results[group] = hits
     return results
+
 def analyze_page(html_path: Path, page_metadata: dict = None) -> dict:
     """Analyze one HTML page and return its metadata and allergen signals."""
 
     text = visible_text(html_path)
     signals = find_signals(text)
+
+    # Generate a fingerprint of the extracted text.
+    content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     metadata = page_metadata or {}
 
@@ -57,6 +62,8 @@ def analyze_page(html_path: Path, page_metadata: dict = None) -> dict:
         "url": metadata.get("url"),
         "discovery_method": metadata.get("discovery_method"),
         "text_length": len(text),
+        "content_hash": content_hash,
+        "duplicate_of": None,
         "signal_counts": {
             group: sum(hits.values())
             for group, hits in signals.items()
@@ -65,15 +72,15 @@ def analyze_page(html_path: Path, page_metadata: dict = None) -> dict:
     }
 
 def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
-    """Analyze every saved page for one restaurant."""
+    """Analyze every saved page and identify duplicate extracted content."""
+
     folder = Path(raw_dir) / camis
     if not folder.is_dir():
         raise FileNotFoundError(f"No saved pages for {camis} in {raw_dir}")
 
     text, skipped = load_restaurant_text(folder)
-    signals = find_signals(text)
 
-    # Load the crawl record so each HTML file can be matched to its URL.
+    # Load crawl metadata to match each HTML file with its URL.
     outcome_file = config.OUTCOMES_DIR / f"{camis}.json"
     page_metadata = {}
 
@@ -85,22 +92,47 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
             if page.get("file")
         }
 
+    # Analyze each page individually.
     pages = [
         analyze_page(path, page_metadata.get(path.name))
         for path in sorted(folder.glob("*.html"))
     ]
 
+    # Identify duplicate extracted content.
+    seen_hashes = {}
+
+    for page in pages:
+        content_hash = page["content_hash"]
+
+        if content_hash in seen_hashes:
+            page["duplicate_of"] = seen_hashes[content_hash]
+        else:
+            seen_hashes[content_hash] = page["file"]
+
+    # Only count unique pages in restaurant-wide aggregate statistics.
+    unique_pages = [
+        page for page in pages
+        if page["duplicate_of"] is None
+    ]
+
+    signal_counts = {}
+
+    for page in unique_pages:
+        for group, count in page["signal_counts"].items():
+            signal_counts[group] = signal_counts.get(group, 0) + count
+
     return {
         "camis": camis,
         "text_length": len(text),
-        "signal_counts": {
-            group: sum(hits.values())
-            for group, hits in signals.items()
-        },
+        "unique_text_length": sum(
+            page["text_length"] for page in unique_pages
+        ),
+        "signal_counts": signal_counts,
         "pages": pages,
+        "unique_page_count": len(unique_pages),
+        "duplicate_page_count": len(pages) - len(unique_pages),
         "skipped_files": skipped,
     }
-
 
 def format_report(result: dict) -> str:
     """Format restaurant analysis into a readable page-by-page report."""
@@ -108,6 +140,9 @@ def format_report(result: dict) -> str:
     lines = [
         f"Restaurant: {result['camis']}",
         f"Total extracted text: {result['text_length']} characters",
+        f"Unique extracted text: {result['unique_text_length']} characters",
+        f"Unique pages: {result['unique_page_count']}",
+        f"Duplicate pages: {result['duplicate_page_count']}",
         "",
     ]
 
@@ -126,8 +161,16 @@ def format_report(result: dict) -> str:
             f"{'YES' if allergy_count else 'NO'} ({allergy_count} matches)",
             f"  Names specific allergens: "
             f"{'YES' if allergen_count else 'NO'} ({allergen_count} matches)",
-            "",
         ])
+
+        if page["duplicate_of"]:
+            lines.append(
+                f"  Duplicate content: YES (same as {page['duplicate_of']})"
+            )
+        else:
+            lines.append("  Duplicate content: NO")
+
+        lines.append("")
 
     if result["skipped_files"]:
         lines.append("Skipped files:")
