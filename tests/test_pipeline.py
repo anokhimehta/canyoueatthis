@@ -345,5 +345,46 @@ class SectionDiscoveryTests(TempDirTestCase):
             "https://example.com/restaurant/dinner"
         ) == "https://example.com/restaurant/dinner"
 
+
+    def test_duplicate_url_discovered_through_multiple_methods_is_fetched_once(self):
+        home = html_page(("Restaurant", "/restaurant"))
+        section = html_page(("Dinner Menu", "/restaurant/dinner"))
+        dinner = text_page("Dinner Menu: Noodles 18 [Sesame]")
+
+        web = FakeWeb({
+            f"{self.SITE}/": home,
+            f"{self.SITE}/restaurant": section,
+            f"{self.SITE}/restaurant/dinner": dinner,
+            f"{self.SITE}/restaurant/brunch": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+            f"{self.SITE}/restaurant/lunch": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+            f"{self.SITE}/restaurant/menu": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+        })
+
+        record = self.crawl("duplicate_test", "Duplicate Test", f"{self.SITE}/", web)
+
+        dinner_url = f"{self.SITE}/restaurant/dinner"
+
+        # The dinner page should only be requested once.
+        self.assertEqual(web.requested.count(dinner_url), 1)
+
+        # It should only appear once in the saved crawl results.
+        saved_dinner_pages = [
+            page for page in record["pages"]
+            if page["url"] == dinner_url
+        ]
+        self.assertEqual(len(saved_dinner_pages), 1)
+
 if __name__ == "__main__":
     unittest.main()
