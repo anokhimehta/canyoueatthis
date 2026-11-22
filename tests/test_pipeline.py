@@ -18,6 +18,8 @@ from crawl import crawl_batch, crawl_site  # noqa: E402
 from extract import analyze_restaurant, find_signals  # noqa: E402
 from find_links import find_menu_links, find_page_links, section_menu_urls  # noqa: E402
 
+from extract import analyze_page, analyze_restaurant, find_signals
+
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MISSADA_HOME = FIXTURES / "missada_home.html"
 SMOR_HOME = FIXTURES / "smor_home.html"
@@ -385,6 +387,30 @@ class SectionDiscoveryTests(TempDirTestCase):
             if page["url"] == dinner_url
         ]
         self.assertEqual(len(saved_dinner_pages), 1)
+
+    def test_analyze_page_returns_page_level_signals(self):
+        self.put_pages("ada", MISSADA_HOME)
+
+        page = self.raw / "ada" / "page_0.html"
+        result = analyze_page(page)
+
+        self.assertEqual(result["file"], "page_0.html")
+        self.assertGreater(result["text_length"], 0)
+        self.assertGreater(
+            sum(result["signal_counts"].values()),
+            0
+        )
+    def test_analyze_restaurant_returns_page_level_results(self):
+        self.put_pages("smor", SMOR_HOME, SMOR_MENU)
+
+        result = analyze_restaurant("smor", raw_dir=self.raw)
+
+        self.assertEqual(len(result["pages"]), 2)
+
+        for page in result["pages"]:
+            self.assertIn("file", page)
+            self.assertIn("text_length", page)
+            self.assertIn("signal_counts", page)
 
 if __name__ == "__main__":
     unittest.main()

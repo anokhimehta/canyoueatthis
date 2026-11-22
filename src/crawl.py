@@ -128,11 +128,9 @@ def crawl_site(
     else:
         folder = raw_dir / camis
         folder.mkdir(parents=True, exist_ok=True)
-        for old in folder.glob("page_*"):
-            try:
+        for old in folder.iterdir():
+            if old.is_file():
                 old.unlink()
-            except OSError:
-                pass
 
         homepage = _fetch_and_save(url, folder, 0, fetch_fn)
         homepage["depth"] = 0

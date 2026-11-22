@@ -93,13 +93,32 @@ def run_extract(args) -> None:
         except FileNotFoundError as error:
             print(f"{camis}: {error}")
             continue
-        print(f"{camis}")
-        print(f"  Text length: {result['text_length']} characters")
+
+        print(f"\n{camis}")
+        print("  Restaurant-wide results:")
+        print(f"    Text length: {result['text_length']} characters")
+
         for group, label in config.SIGNAL_LABELS.items():
             total = result["signal_counts"][group]
-            print(f"  {label}: {'YES' if total else 'no'} ({total} matches)")
+            print(f"    {label}: {'YES' if total else 'no'} ({total} matches)")
+
+        print("\n  Page-level results:")
+
+        for page in result["pages"]:
+            print(f"\n    {page['file']}")
+            print(f"      URL: {page['url'] or 'Unknown'}")
+            print(f"      Discovery method: {page['discovery_method'] or 'Unknown'}")
+            print(f"      Text length: {page['text_length']} characters")
+
+            for group, label in config.SIGNAL_LABELS.items():
+                total = page["signal_counts"][group]
+                print(f"      {label}: {'YES' if total else 'no'} ({total} matches)")
+
         if result["skipped_files"]:
-            print(f"  Could not read (not HTML yet): {', '.join(result['skipped_files'])}")
+            print(
+                f"\n  Could not read (not HTML yet): "
+                f"{', '.join(result['skipped_files'])}"
+            )
 
 
 def main(argv=None) -> None:
