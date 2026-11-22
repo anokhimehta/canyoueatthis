@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import config  # noqa: E402
 from crawl import crawl_batch, crawl_site  # noqa: E402
 from extract import analyze_restaurant, find_signals  # noqa: E402
-from find_links import find_menu_links  # noqa: E402
+from find_links import find_menu_links, find_page_links, section_menu_urls  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MISSADA_HOME = FIXTURES / "missada_home.html"
@@ -279,6 +279,56 @@ class DeepCrawlTests(TempDirTestCase):
         self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
         self.assertEqual(sorted(web.requested), sorted(set(web.requested)))
         self.assertEqual(len(web.requested), 3)
+
+
+
+class SectionDiscoveryTests(TempDirTestCase):
+    SITE = "https://winson.example"
+
+    def test_section_links_are_separate_from_direct_menu_links(self):
+        path = self.tmp / "home.html"
+        path.write_text(
+            '<a href="/restaurant">Restaurant</a>'
+            '<a href="/bakery">Bakery</a>'
+            '<a href="/bakery/menu">Menu</a>'
+        )
+        menus, sections, platforms = find_page_links(path, f"{self.SITE}/")
+        self.assertEqual(menus, [f"{self.SITE}/bakery/menu"])
+        self.assertEqual(sections, [f"{self.SITE}/restaurant", f"{self.SITE}/bakery"])
+        self.assertEqual(platforms, [])
+
+    def test_restaurant_section_generates_a_small_set_of_menu_paths(self):
+        self.assertEqual(
+            section_menu_urls(f"{self.SITE}/restaurant"),
+            [f"{self.SITE}/restaurant/dinner", f"{self.SITE}/restaurant/brunch",
+             f"{self.SITE}/restaurant/lunch", f"{self.SITE}/restaurant/menu"],
+        )
+
+    def test_crawler_finds_unlinked_dinner_and_brunch_pages(self):
+        home = html_page(("Restaurant", "/restaurant"), ("Bakery", "/bakery"))
+        section = text_page("Welcome to our restaurant. Join us for dinner and brunch.")
+        dinner = text_page("Dinner Menu: Noodles 18 [Sesame]")
+        brunch = text_page("Brunch Menu: Pancakes 16 [Dairy, Egg]")
+        bakery = html_page(("Menu", "/bakery/menu"))
+        bakery_menu = text_page("Bakery Menu: Cake 8 [Egg]")
+        web = FakeWeb({
+            f"{self.SITE}/": home,
+            f"{self.SITE}/restaurant": section,
+            f"{self.SITE}/bakery": bakery,
+            f"{self.SITE}/restaurant/dinner": dinner,
+            f"{self.SITE}/restaurant/brunch": brunch,
+            f"{self.SITE}/restaurant/lunch": {"status": "http_404", "content_type": None, "content": None},
+            f"{self.SITE}/restaurant/menu": {"status": "http_404", "content_type": None, "content": None},
+            f"{self.SITE}/bakery/menu": bakery_menu,
+        })
+        record = self.crawl("winson", "Win Son", f"{self.SITE}/", web)
+        found = {p["url"]: p for p in record["pages"]}
+        self.assertIn(f"{self.SITE}/restaurant/dinner", found)
+        self.assertIn(f"{self.SITE}/restaurant/brunch", found)
+        self.assertEqual(found[f"{self.SITE}/restaurant"]["discovery_method"], "section_link")
+        self.assertEqual(found[f"{self.SITE}/restaurant/dinner"]["discovery_method"], "url_pattern")
+        self.assertEqual(found[f"{self.SITE}/bakery/menu"]["discovery_method"], "menu_page_link")
+        self.assertEqual(len(web.requested), len(set(web.requested)))
 
 
 if __name__ == "__main__":

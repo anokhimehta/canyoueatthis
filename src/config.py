@@ -19,6 +19,10 @@ MAX_LINK_DEPTH = 2       # how many clicks from the homepage we follow (2 = a me
 # Link finder: a link is a candidate if its text or URL path contains one of these
 MENU_WORDS = ["menu", "food", "drink", "allergen", "allergy", "dietary", "nutrition", "faq"]
 
+# Broader internal sections that may contain menu pages one level deeper.
+SECTION_WORDS = ["restaurant", "bakery", "dining", "food", "kitchen"]
+MAX_SECTION_LINKS = 4  # limit broad section discovery from each page
+
 # Ordering, booking, and delivery sites. Recorded by name, never followed
 PLATFORMS = {
     "resy.com": "resy",
