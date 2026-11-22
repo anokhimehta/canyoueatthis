@@ -412,5 +412,88 @@ class SectionDiscoveryTests(TempDirTestCase):
             self.assertIn("text_length", page)
             self.assertIn("signal_counts", page)
 
+    # verifies that PDF text goes through the same allergen detection process as HTML
+    def test_pdf_text_is_extracted_and_analyzed(self):
+        folder = self.raw / "pdf_test"
+        folder.mkdir(parents=True)
+
+        pdf_path = folder / "page_0.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = "Dinner menu. Contains eggs and sesame."
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("pdf_test", raw_dir=self.raw)
+
+        self.assertEqual(len(result["pages"]), 1)
+
+        page = result["pages"][0]
+        self.assertEqual(page["format"], "pdf")
+        self.assertGreater(page["text_length"], 0)
+        self.assertGreater(
+            page["signal_counts"]["named_allergens"], 0
+        )
+        self.assertEqual(result["skipped_files"], [])
+
+    # protects against scanned or otherwise unreadable PDFs being mistaken for menus with no allergen information
+    def test_pdf_with_no_extractable_text_is_skipped(self):
+        folder = self.raw / "empty_pdf"
+        folder.mkdir(parents=True)
+
+        pdf_path = folder / "page_0.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = ""
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("empty_pdf", raw_dir=self.raw)
+
+        self.assertEqual(result["pages"], [])
+        self.assertEqual(result["skipped_files"], ["page_0.pdf"])
+        self.assertEqual(result["text_length"], 0)
+    
+    # confirms that duplicate detection works across formats and that duplicate content isn't counted twice in the restaurant-wide statistics
+    def test_duplicate_content_is_detected_across_html_and_pdf(self):
+        source = self.tmp / "menu.html"
+        source.write_text(
+            "<html><body>Contains eggs and sesame.</body></html>",
+            encoding="utf-8",
+        )
+
+        self.put_pages("duplicate", source)
+
+        pdf_path = self.raw / "duplicate" / "page_1.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = "Contains eggs and sesame."
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("duplicate", raw_dir=self.raw)
+
+        self.assertEqual(result["unique_page_count"], 1)
+        self.assertEqual(result["duplicate_page_count"], 1)
+
+        self.assertIsNone(result["pages"][0]["duplicate_of"])
+        self.assertEqual(
+            result["pages"][1]["duplicate_of"], "page_0.html"
+        )
+
+        self.assertEqual(
+            result["signal_counts"]["named_allergens"],
+            result["pages"][0]["signal_counts"]["named_allergens"],
+        )
+
 if __name__ == "__main__":
     unittest.main()
