@@ -6,7 +6,7 @@ from pathlib import Path
 import config
 from fetch import fetch_page
 from find_links import find_page_links, section_menu_urls
-
+from urllib.parse import urlsplit, urlunsplit
 
 def _extension(content_type: str) -> str:
     content_type = (content_type or "").lower()
@@ -16,6 +16,30 @@ def _extension(content_type: str) -> str:
         return ".html"
     return ".bin"
 
+def _normalize_url(url: str) -> str:
+    """Normalize a URL so duplicate links can be recognized."""
+    parts = urlsplit(url)
+
+    scheme = parts.scheme.lower()
+    hostname = (parts.hostname or "").lower()
+
+    # Treat www.example.com and example.com as the same host.
+    if hostname.startswith("www."):
+        hostname = hostname[4:]
+
+    # Remove default ports.
+    port = parts.port
+    netloc = hostname
+    if port and not (
+        (scheme == "https" and port == 443)
+        or (scheme == "http" and port == 80)
+    ):
+        netloc = f"{hostname}:{port}"
+
+    path = parts.path.rstrip("/") or "/"
+
+    # Fragments do not identify separate pages.
+    return urlunsplit((scheme, netloc, path, parts.query, ""))
 
 def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
     """Fetch one page, save its bytes if present, and describe the result."""
@@ -31,13 +55,13 @@ def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
 def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, delay) -> list:
     """Discover direct menus, section pages, then bounded common menu paths."""
     platforms = set()
-    visited = {homepage_url.rstrip("/")}
+    visited = {_normalize_url(homepage_url)}
     to_expand = [(homepage_url, homepage_file, 0)]
 
     def fetch_candidate(url, depth, method):
         if len(pages) - 1 >= config.MAX_LINKED_PAGES:
             return None
-        normalized = url.rstrip("/")
+        normalized = _normalize_url(url)
         if normalized in visited:
             return None
         visited.add(normalized)

@@ -329,7 +329,21 @@ class SectionDiscoveryTests(TempDirTestCase):
         self.assertEqual(found[f"{self.SITE}/restaurant/dinner"]["discovery_method"], "url_pattern")
         self.assertEqual(found[f"{self.SITE}/bakery/menu"]["discovery_method"], "menu_page_link")
         self.assertEqual(len(web.requested), len(set(web.requested)))
+    
+    def test_normalize_url_removes_equivalent_url_variations(self):
+        from crawl import _normalize_url
 
+        assert _normalize_url(
+            "https://www.example.com/restaurant/dinner/"
+        ) == "https://example.com/restaurant/dinner"
+
+        assert _normalize_url(
+            "https://example.com/restaurant/dinner#menu"
+        ) == "https://example.com/restaurant/dinner"
+
+        assert _normalize_url(
+            "https://example.com/restaurant/dinner"
+        ) == "https://example.com/restaurant/dinner"
 
 if __name__ == "__main__":
     unittest.main()
