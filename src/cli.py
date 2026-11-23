@@ -8,6 +8,7 @@ Examples (run from the project folder):
   python src/cli.py crawl --table data/test_restaurants.csv --limit 1
   python src/cli.py extract --camis test_smor test_missada
   python src/cli.py extract --table data/test_restaurants.csv
+  python src/cli.py clean
 """
 
 import argparse
@@ -92,6 +93,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="CSV containing restaurants to extract"
     )
     commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
+
+    # Clean command
+    clean = commands.add_parser(
+        "clean",
+        help="turn the raw inspection file into one clean row per restaurant"
+    )
+    clean.add_argument("--input", type=Path, help="raw inspection CSV (default: newest file in data/raw)")
+    clean.add_argument("--output-dir", type=Path, help="where to write the table (default: data/cleaned)")
 
     return parser
 
@@ -220,12 +229,32 @@ def run_extract(args) -> None:
     print(f"\nFinished: {done} extracted, {skipped} skipped.")
 
 
+def run_clean(args) -> None:
+    # pandas is only needed here, so crawling still works without it
+    from clean import clean_file
+
+    _, report, paths = clean_file(args.input, args.output_dir)
+
+    print(f"Source: {report['source_file']} (snapshot {report['snapshot_date']})")
+    print(f"  Raw rows: {report['raw_rows']} ({report['duplicate_rows_dropped']} exact duplicates dropped)")
+    print(f"  Restaurants: {report['restaurants']}")
+    print(f"  Missing borough: {report['restaurants_missing_borough']}")
+    print(f"  Missing zipcode: {report['restaurants_missing_zipcode']}")
+    print(f"  Missing phone: {report['restaurants_missing_phone']}")
+    print(f"  No valid coordinates: {report['restaurants_without_valid_coords']}")
+    print(f"  No real inspection date: {report['restaurants_without_real_inspection_date']}")
+    print(f"\nWrote {paths['table']}")
+    print(f"Wrote {paths['report']}")
+
+
 def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "crawl":
         run_crawl(args, parser)
+    elif args.command == "clean":
+        run_clean(args)
     elif args.command == "summary":
         result = render_summary()
         print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")

@@ -10,7 +10,7 @@ soupsieve==2.10
 typing_extensions==4.16.0
 urllib3==2.8.0
 
-# Notebook work (src/restaurant_raw_processing.ipynb)
+# Cleaning the raw data (src/clean.py) and notebook work (src/restaurant_raw_processing.ipynb)
 # Not in the .venv above, so versions are not pinned yet.
 pandas
 ipykernel

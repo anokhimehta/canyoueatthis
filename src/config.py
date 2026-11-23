@@ -8,6 +8,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes"
+CLEANED_DIR = PROJECT_ROOT / "data" / "cleaned"
 
 # Polite crawling
 USER_AGENT = "NYU-BigData-AllergenStudy/0.1 (am16455@nyu.edu)"
@@ -126,3 +127,8 @@ SIGNAL_LABELS = {
     "cross_contact": "Cross-contact or cross-contamination warnings",
     "named_allergens": "Named allergens",
 }
+
+# Cleaning the raw inspection file (src/clean.py)
+RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"
+NOT_INSPECTED_YEAR = 1900          # 1900-01-01 is the file's "not inspected yet" placeholder
+MAX_UNREADABLE_DATE_SHARE = 0.01   # stop if more than this share of dates cannot be read

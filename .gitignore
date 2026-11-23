@@ -1,6 +1,7 @@
 .venv/
 .env
 data/raw/
+data/cleaned/
 data/database/
 __pycache__/
 .ipynb_checkpoints/
