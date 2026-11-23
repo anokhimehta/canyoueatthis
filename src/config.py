@@ -13,6 +13,20 @@ OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes"
 USER_AGENT = "NYU-BigData-AllergenStudy/0.1 (am16455@nyu.edu)"
 DELAY_SECONDS = 2        # pause after each request
 TIMEOUT_SECONDS = 15     # give up on a slow site
+
+# Headless browser (src/render.py), used when a menu is built by JavaScript
+RENDER_TIMEOUT_MS = 30000        # give up if the page itself will not load
+RENDER_IDLE_TIMEOUT_MS = 8000    # how long to wait for scripts to go quiet
+RENDER_SETTLE_MS = 1500          # extra pause after that, for late-loading dishes
+RENDER_MAX_TABS = 10             # most in-page tabs (Dinner, Lunch, ...) clicked per page
+RENDER_TAB_PAUSE_MS = 500        # pause after each click so the dishes can appear
+# Cookie pop-ups are noise: remove them before reading the page
+CONSENT_BANNER_SELECTORS = ["#CybotCookiebotDialog", "#onetrust-consent-sdk"]
+
+# Automatic rendering: a normal crawl is re-done in the browser when a page looks like an empty shell
+RENDER_THIN_TEXT_CHARS = 500     # a page with less readable text than this ...
+RENDER_THIN_MIN_SCRIPTS = 3      # ... and at least this many scripts probably builds itself with JavaScript
+RENDER_EMPTY_PANEL_CHARS = 40    # a tab panel with less text than this counts as empty
 MAX_LINKED_PAGES = 8     # most pages saved per restaurant, not counting the homepage
 MAX_LINK_DEPTH = 2       # how many clicks from the homepage we follow (2 = a menu hub, then its menus)
 

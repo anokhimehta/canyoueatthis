@@ -39,11 +39,38 @@ Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, 
 
 ## Torrisi
 - https://torrisinyc.com/ (`test_torrisi`)
-- Menu section is tabs with empty panels. Dishes load via JavaScript
-- "Menu" link is `/#menu`. `?menu=dinner` is added by JS, loading it directly returns only the shell
-- 3,335 chars, all signals no. Unreadable, not "no info"
-- Needs a headless browser (Playwright). Implement later
-- Measure how common this is in the 100-restaurant pilot
+- Menu is JS tabs (Radix) with empty panels. Plain crawl: 3,335 chars, all no. Unreadable, not "no info"
+- `--render always` fixed it (now automatic, see webscraping.md): cookie banner removed, 7 tabs clicked (Dinner, Lunch, Dessert, Wine list, Cocktails, Thanksgiving, Christmas). 14,949 chars
+- All signals no. Menu is dish names + prices only, no descriptions, no allergen words
+- Real "no allergen info" result, now separate from "could not read"
+- Still to check: dish names that are allergens (Almond Cheesecake, Clams) are not caught by the detector. Fine for now, matters for scoring
+- Still to check: how many restaurants need `--render` (measure in the 100-restaurant pilot)
+
+
+## The Munchies
+- https://the-munchies.shop/ (`test_munchies`)
+- Not the restaurant's own site. It is a listing page (reviews, "Add Your Place", "View Menu")
+- 1 page, 8,168 chars. Only match: "Vegan options" in an amenities list. Not a dish tag
+- Open question: Google Places may return listing sites like this. Need a rule to spot them
+
+## BCD Tofu House
+- https://www.bcdtofuhouse.com/ (`test_bcd_tofu`)
+- 9 pages. Real menu found (`/view-the-menu`). FAQ page has no allergy text
+- 6 of the 9 pages are `/food/<id>` pages with identical text. They use up the 8-page cap
+- Named allergens 7, all "Soy Bean Cold Noodle" (a dish name), and counted again on each duplicate page
+- Needs content-hash dedup (already built on Lava's branch)
+
+## Win Son Bakery
+- https://winsonbrooklyn.com/bakery (`test_win_son`)
+- 2 pages. Homepage is short (612 chars) but real. `/bakery/menu` found, 3,963 chars
+- Real disclosure: "please inform us if you have a food allergy", plus a key (v, vg, gf, * = can be made as)
+- Per-dish tags like `(v vg)` and `(v)(gf*)` are lowercase in parentheses. Not detected. Only the key text counted (2)
+- Named allergens 17, mostly dish names (egg, sesame, soy sauce, fish sauce)
+- Dinner and brunch menus live under `/restaurant/`, not reached from `/bakery`. Needs section discovery (on Lava's branch)
+
+## Auto render (4 restaurants)
+- Torrisi needed the browser (empty tab panels). Munchies, BCD, Win Son did not
+- 1 of 4 so far. Too small to say how common it is
 
 ## Takeaways
 - Menus are often one click deeper than the homepage (hub pages). Fixed with two-click crawling

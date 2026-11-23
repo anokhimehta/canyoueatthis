@@ -10,11 +10,13 @@ Examples (run from the project folder):
 import argparse
 import csv
 import sys
+from functools import partial
 from pathlib import Path
 
 import config
 from crawl import crawl_batch
 from extract import analyze_restaurant
+from render import RenderedFetcher, crawl_site_auto, render_summary
 
 
 def load_table(path: Path) -> list:
@@ -48,9 +50,15 @@ def build_parser() -> argparse.ArgumentParser:
     crawl.add_argument("--table", type=Path, help="CSV with columns camis, name, url")
     crawl.add_argument("--limit", type=int, help="with --table, crawl at most this many restaurants")
     crawl.add_argument("--force", action="store_true", help="crawl again even if results already exist")
+    crawl.add_argument(
+        "--render", nargs="?", const="always", default="auto", choices=["auto", "always", "never"],
+        help="headless browser for menus built by JavaScript. auto (default): only when a page "
+             "looks like an empty shell. always: every page. never: plain downloads only")
 
     extract = commands.add_parser("extract", help="look for allergen language in saved pages")
     extract.add_argument("--camis", nargs="+", required=True, help="one or more restaurant IDs")
+    commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
+
     return parser
 
 
@@ -73,7 +81,11 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
     done = skipped = 0
-    for restaurant, record in crawl_batch(restaurants, force=args.force):
+    crawl_fn = None
+    if args.render != "never":
+        crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
+
+    for restaurant, record in crawl_batch(restaurants, force=args.force, crawl_fn=crawl_fn):
         label = f"{restaurant['camis']} ({restaurant['name']})"
         if record is None:
             skipped += 1
@@ -82,7 +94,13 @@ def run_crawl(args, parser) -> None:
         done += 1
         files = [p["file"] for p in record["pages"] if p["file"]]
         platforms = ", ".join(record["platforms"]) or "none"
-        print(f"{label}: {record['outcome']}, {len(files)} page(s) saved, platforms: {platforms}")
+        render = record.get("render") or {}
+        note = ""
+        if render.get("used"):
+            note = ", browser used"
+        elif render.get("needed"):
+            note = f", needs browser but it did not run ({render.get('error')})"
+        print(f"{label}: {record['outcome']}, {len(files)} page(s) saved, platforms: {platforms}{note}")
     print(f"\nFinished: {done} crawled, {skipped} skipped.")
 
 
@@ -107,6 +125,13 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
     if args.command == "crawl":
         run_crawl(args, parser)
+    elif args.command == "summary":
+        result = render_summary()
+        print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")
+        print(f"  Needed a browser: {result['needed_browser']}")
+        print(f"  Browser actually used: {result['browser_used']}")
+        for reason, count in sorted(result["reasons"].items()):
+            print(f"  Reason {reason}: {count}")
     else:
         run_extract(args)
 

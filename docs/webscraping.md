@@ -61,6 +61,24 @@ python src/cli.py crawl --table data/test_restaurants.csv --limit 1     # the fi
 - A restaurant that already has results is skipped, so a stopped batch can be restarted. Add `--force` to crawl it again. Note that a failed crawl (for example a network problem) also counts as finished, so use `--force` to retry those.
 - The `url` column will later be filled in automatically by the Google Places lookup. Nothing in the crawler changes when that happens.
 
+### Headless browser (for JavaScript menus)
+
+Some sites build the menu in the browser, so a plain download only gets an empty shell (Torrisi). The crawler handles this on its own:
+
+1. It crawls normally first.
+2. If a saved page looks like an empty shell (tabs with no dishes in them, or almost no text but several scripts), it crawls that restaurant again in a headless browser and keeps that version. The browser removes cookie pop-ups and clicks each in-page tab (Dinner, Lunch, ...) to read its dishes.
+3. The result file records what happened: `render.needed`, `render.used`, the reasons per page, and any error.
+
+```
+playwright install chromium     # one time
+python src/cli.py crawl --camis test_torrisi --name Torrisi --url https://torrisinyc.com/
+python src/cli.py crawl ... --render always    # every page in the browser
+python src/cli.py crawl ... --render never     # plain downloads only
+python src/cli.py summary                      # how many restaurants needed a browser
+```
+
+Without Playwright installed the crawl still runs. Restaurants that would need a browser are marked `needs browser but it did not run`, so you can count them and rerun later. PDFs always use the normal download. Code is in `src/render.py`; thresholds are in `src/config.py`.
+
 ### What a crawl saves
 
 - `data/raw/<camis>/page_0.html` is the homepage. `page_1.html`, `page_2.html`, and so on are the menu pages it linked to. A PDF is saved as `.pdf`.

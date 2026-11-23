@@ -12,6 +12,12 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+Only needed for `--render` (menus built by JavaScript): download the browser once.
+
+```
+playwright install chromium
+```
+
 Check it worked:
 
 ```

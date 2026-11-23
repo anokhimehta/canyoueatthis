@@ -126,6 +126,7 @@ def crawl_batch(
     *,
     force: bool = False,
     outcomes_dir: Path = config.OUTCOMES_DIR,
+    crawl_fn=None,
     **crawl_kwargs,
 ):
     """Crawl a list of {"camis", "name", "url"} dicts, one at a time.
@@ -138,7 +139,7 @@ def crawl_batch(
         if already_done and not force:
             yield restaurant, None
             continue
-        record = crawl_site(
+        record = (crawl_fn or crawl_site)(
             restaurant["camis"],
             restaurant["name"],
             restaurant["url"],

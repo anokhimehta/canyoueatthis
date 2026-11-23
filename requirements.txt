@@ -14,3 +14,6 @@ urllib3==2.8.0
 # Not in the .venv above, so versions are not pinned yet.
 pandas
 ipykernel
+
+# Headless browser (src/render.py). After installing, run: playwright install chromium
+playwright==1.65.2
