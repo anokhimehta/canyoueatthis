@@ -1,3 +1,4 @@
+
 """Command-line entry point for the crawl and extract steps.
 
 Examples (run from the project folder):
@@ -6,7 +7,9 @@ Examples (run from the project folder):
   python src/cli.py crawl --table data/test_restaurants.csv --camis test_smor
   python src/cli.py crawl --table data/test_restaurants.csv --limit 1
   python src/cli.py extract --camis test_smor test_missada
+  python src/cli.py extract --table data/test_restaurants.csv
 """
+
 import argparse
 import csv
 import sys
@@ -21,12 +24,18 @@ def load_table(path: Path) -> list:
     """Read a CSV with columns camis, name, url (column names are not case-sensitive)."""
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+
         if reader.fieldnames is None:
             raise ValueError(f"{path} is empty")
+
         columns = {name.strip().lower(): name for name in reader.fieldnames}
         missing = {"camis", "name", "url"} - set(columns)
+
         if missing:
-            raise ValueError(f"{path} is missing column(s): {', '.join(sorted(missing))}")
+            raise ValueError(
+                f"{path} is missing column(s): {', '.join(sorted(missing))}"
+            )
+
         return [
             {
                 "camis": row[columns["camis"]].strip(),
@@ -38,10 +47,18 @@ def load_table(path: Path) -> list:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Crawl restaurant websites and look for allergen information.")
+    parser = argparse.ArgumentParser(
+        description="Crawl restaurant websites and look for allergen information."
+    )
+
     commands = parser.add_subparsers(dest="command", required=True)
 
-    crawl = commands.add_parser("crawl", help="download a restaurant's homepage and menu pages")
+    # Crawl command
+    crawl = commands.add_parser(
+        "crawl",
+        help="download a restaurant's homepage and menu pages"
+    )
+
     crawl.add_argument("--camis", help="restaurant ID. With --table, crawls only this restaurant")
     crawl.add_argument("--name", help="restaurant name (single restaurant mode)")
     crawl.add_argument("--url", help="restaurant website (single restaurant mode)")
@@ -49,62 +66,144 @@ def build_parser() -> argparse.ArgumentParser:
     crawl.add_argument("--limit", type=int, help="with --table, crawl at most this many restaurants")
     crawl.add_argument("--force", action="store_true", help="crawl again even if results already exist")
 
-    extract = commands.add_parser("extract", help="look for allergen language in saved pages")
-    extract.add_argument("--camis", nargs="+", required=True, help="one or more restaurant IDs")
+    # Extract command
+    extract = commands.add_parser(
+        "extract",
+        help="look for allergen language in saved pages"
+    )
+
+    extract_group = extract.add_mutually_exclusive_group(required=True)
+
+    extract_group.add_argument(
+        "--camis",
+        nargs="+",
+        help="one or more restaurant IDs to extract"
+    )
+
+    extract_group.add_argument(
+        "--table",
+        type=Path,
+        help="CSV containing restaurants to extract"
+    )
+
     return parser
 
 
 def restaurants_from_args(args, parser) -> list:
     if args.table:
         restaurants = load_table(args.table)
+
         if args.camis:
-            restaurants = [r for r in restaurants if r["camis"] == args.camis]
+            restaurants = [
+                r for r in restaurants if r["camis"] == args.camis
+            ]
+
             if not restaurants:
-                parser.error(f"--camis {args.camis} was not found in {args.table}")
+                parser.error(
+                    f"--camis {args.camis} was not found in {args.table}"
+                )
+
         if args.limit:
-            restaurants = restaurants[: args.limit]
+            restaurants = restaurants[:args.limit]
+
         return restaurants
 
     if not (args.camis and args.name and args.url):
-        parser.error("give --camis, --name and --url together, or use --table")
-    return [{"camis": args.camis, "name": args.name, "url": args.url}]
+        parser.error(
+            "give --camis, --name and --url together, or use --table"
+        )
+
+    return [
+        {
+            "camis": args.camis,
+            "name": args.name,
+            "url": args.url
+        }
+    ]
 
 
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
+
     done = skipped = 0
+
     for restaurant, record in crawl_batch(restaurants, force=args.force):
         label = f"{restaurant['camis']} ({restaurant['name']})"
+
         if record is None:
             skipped += 1
             print(f"{label}: skipped, already crawled (use --force to redo)")
             continue
+
         done += 1
+
         files = [p["file"] for p in record["pages"] if p["file"]]
         platforms = ", ".join(record["platforms"]) or "none"
-        print(f"{label}: {record['outcome']}, {len(files)} page(s) saved, platforms: {platforms}")
+
+        print(
+            f"{label}: {record['outcome']}, "
+            f"{len(files)} page(s) saved, platforms: {platforms}"
+        )
+
     print(f"\nFinished: {done} crawled, {skipped} skipped.")
 
 
 def run_extract(args) -> None:
-    for camis in args.camis:
+    # Get restaurant IDs from either the CSV or --camis.
+    if args.table:
+        restaurants = load_table(args.table)
+        camis_list = [restaurant["camis"] for restaurant in restaurants]
+    else:
+        camis_list = args.camis
+
+    done = skipped = 0
+
+    for camis in camis_list:
         try:
             result = analyze_restaurant(camis)
         except FileNotFoundError as error:
-            print(f"{camis}: {error}")
+            print(f"\n{camis}: {error}")
+            skipped += 1
             continue
-        print(f"{camis}")
-        print(f"  Text length: {result['text_length']} characters")
+
+        done += 1
+
+        print(f"\n{camis}")
+        print("  Restaurant-wide results:")
+        print(f"    Text length: {result['text_length']} characters")
+
         for group, label in config.SIGNAL_LABELS.items():
-            total = result["signal_counts"][group]
-            print(f"  {label}: {'YES' if total else 'no'} ({total} matches)")
+            total = result["signal_counts"].get(group, 0)
+            print(f"    {label}: {'YES' if total else 'no'} ({total} matches)")
+
+        print("\n  Page-level results:")
+
+        for page in result["pages"]:
+            print(f"\n    {page['file']}")
+            print(f"      URL: {page['url'] or 'Unknown'}")
+            print(
+                f"      Discovery method: "
+                f"{page['discovery_method'] or 'Unknown'}"
+            )
+            print(f"      Text length: {page['text_length']} characters")
+
+            for group, label in config.SIGNAL_LABELS.items():
+                total = page["signal_counts"].get(group, 0)
+                print(f"      {label}: {'YES' if total else 'no'} ({total} matches)")
+
         if result["skipped_files"]:
-            print(f"  Could not read (not HTML yet): {', '.join(result['skipped_files'])}")
+            print(
+                f"\n  Could not read: "
+                f"{', '.join(result['skipped_files'])}"
+            )
+
+    print(f"\nFinished: {done} extracted, {skipped} skipped.")
 
 
 def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+
     if args.command == "crawl":
         run_crawl(args, parser)
     else:

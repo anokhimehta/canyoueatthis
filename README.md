@@ -6,7 +6,7 @@ How much allergen info do NYC restaurants actually put online? This is our Big D
 
 We use Python 3.10 or newer. From the project folder:
 
-```
+```bash
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -14,7 +14,7 @@ pip install -r requirements.txt
 
 Check it worked:
 
-```
+```bash
 python -c "import requests, bs4; print('ok')"
 ```
 
@@ -30,7 +30,7 @@ The raw restaurant file is too big for GitHub (about 159 MB, and GitHub stops at
 
 **Where to put it:**
 
-```
+```text
 canyoueatthis/
 └── data/
     └── raw/
@@ -47,6 +47,82 @@ print(df.shape)  # should be (295292, 27)
 ```
 
 If the numbers are different, you've got a different version of the file.
+
+## Running the pipeline
+
+The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
+
+### Crawl restaurant websites
+
+To crawl one restaurant, provide its restaurant ID, name, and website:
+
+```bash
+python src/cli.py crawl --camis 12345678 --name "Restaurant Name" --url https://example.com
+```
+
+Replace the example values with the restaurant's actual information.
+
+To crawl restaurants from a CSV, use:
+
+```bash
+python src/cli.py crawl --table path/to/restaurants.csv
+```
+
+The CSV needs these columns:
+
+- `camis`
+- `name`
+- `url`
+
+You can limit the number of restaurants crawled:
+
+```bash
+python src/cli.py crawl --table path/to/restaurants.csv --limit 20
+```
+
+By default, the crawler skips restaurants that already have saved crawl results. Use `--force` to crawl them again.
+
+### Extract allergen-related information
+
+After crawling, extract information for one or more restaurants using their IDs:
+
+```bash
+python src/cli.py extract --camis 12345678
+```
+
+Multiple restaurant IDs can be provided:
+
+```bash
+python src/cli.py extract --camis 12345678 23456789
+```
+
+Or extract results for restaurants listed in a CSV:
+
+```bash
+python src/cli.py extract --table path/to/restaurants.csv
+```
+
+The extractor processes saved HTML and PDF files and looks for:
+
+- Explicit allergen disclosures
+- Named allergens, such as peanuts, milk, eggs, and wheat
+- Instructions to notify or ask staff about allergies
+- Dietary labels, such as GF, DF, and vegan
+- Cross-contact or cross-contamination warnings
+
+Results include restaurant-wide counts and page-level details, including the source URL, discovery method, text length, and detected signals.
+
+**Important:** A named allergen appearing on a menu does not necessarily mean the restaurant explicitly discloses allergen information. These signal categories are tracked separately.
+
+## Running tests
+
+Run the automated tests from the project folder:
+
+```bash
+python -m pytest -q
+```
+
+The tests cover crawling, menu discovery, HTML and PDF extraction, allergen signal detection, and duplicate content handling.
 
 ## Please never commit
 

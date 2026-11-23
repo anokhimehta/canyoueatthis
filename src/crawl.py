@@ -1,8 +1,3 @@
-"""Crawl one restaurant's website: the homepage plus the menu pages it leads to.
-
-Saved files:  data/raw/<camis>/page_0.html (homepage), page_1.html, ...
-Result record: data/outcomes/<camis>.json
-"""
 import json
 import time
 from datetime import datetime, timezone
@@ -10,8 +5,8 @@ from pathlib import Path
 
 import config
 from fetch import fetch_page
-from find_links import find_menu_links
-
+from find_links import find_page_links, section_menu_urls
+from urllib.parse import urlsplit, urlunsplit
 
 def _extension(content_type: str) -> str:
     content_type = (content_type or "").lower()
@@ -21,9 +16,33 @@ def _extension(content_type: str) -> str:
         return ".html"
     return ".bin"
 
+def _normalize_url(url: str) -> str:
+    """Normalize a URL so duplicate links can be recognized."""
+    parts = urlsplit(url)
+
+    scheme = parts.scheme.lower()
+    hostname = (parts.hostname or "").lower()
+
+    # Treat www.example.com and example.com as the same host.
+    if hostname.startswith("www."):
+        hostname = hostname[4:]
+
+    # Remove default ports.
+    port = parts.port
+    netloc = hostname
+    if port and not (
+        (scheme == "https" and port == 443)
+        or (scheme == "http" and port == 80)
+    ):
+        netloc = f"{hostname}:{port}"
+
+    path = parts.path.rstrip("/") or "/"
+
+    # Fragments do not identify separate pages.
+    return urlunsplit((scheme, netloc, path, parts.query, ""))
 
 def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
-    """Fetch one page, save it as page_<index>.<ext>, and describe what happened."""
+    """Fetch one page, save its bytes if present, and describe the result."""
     result = fetch_fn(url)
     page = {"url": url, "status": result["status"], "file": None}
     if result["content"] is not None:
@@ -34,39 +53,94 @@ def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
 
 
 def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, delay) -> list:
-    """Follow menu-looking links outward from the homepage, one click at a time.
-
-    Many sites put the menu one click deeper: a homepage links to a menu hub, and the
-    hub links to the real menus. We follow up to config.MAX_LINK_DEPTH clicks, never
-    fetch the same URL twice, and stop at config.MAX_LINKED_PAGES saved pages.
-    Fetched pages are appended to `pages`. Returns the platforms we saw (Resy, Toast, ...).
-    """
+    """Discover direct menus, section pages, then bounded common menu paths."""
     platforms = set()
-    visited = {homepage_url.rstrip("/")}
-    to_expand = [(homepage_url, homepage_file, 0)]  # (page URL, saved file, clicks from homepage)
+    visited = {_normalize_url(homepage_url)}
+    to_expand = [(homepage_url, homepage_file, 0)]
+
+    def fetch_candidate(url, depth, method):
+        if len(pages) - 1 >= config.MAX_LINKED_PAGES:
+            return None
+        normalized = _normalize_url(url)
+        if normalized in visited:
+            return None
+        visited.add(normalized)
+        page = _fetch_and_save(url, folder, len(pages), fetch_fn)
+        page["depth"] = depth
+        page["discovery_method"] = method
+        pages.append(page)
+        time.sleep(delay)
+        return page
 
     while to_expand:
         page_url, page_file, depth = to_expand.pop(0)
-        links, found_platforms = find_menu_links(page_file, page_url)
+        menu_links, section_links, found_platforms = find_page_links(page_file, page_url)
         platforms.update(found_platforms)
 
-        for link in links:
-            if len(pages) - 1 >= config.MAX_LINKED_PAGES:
-                return sorted(platforms)
-            if link.rstrip("/") in visited:
-                continue
-            visited.add(link.rstrip("/"))
+        # Direct menu links are the strongest candidates and are processed first.
+        for link in menu_links:
+            page = fetch_candidate(link, depth + 1, "homepage_link" if depth == 0 else "menu_page_link")
+            if page and page["status"] == "ok" and page["file"] and page["file"].endswith(".html"):
+                if depth + 1 < config.MAX_LINK_DEPTH:
+                    to_expand.append((link, folder / page["file"], depth + 1))
 
-            page = _fetch_and_save(link, folder, len(pages), fetch_fn)
-            page["depth"] = depth + 1
-            pages.append(page)
-            time.sleep(delay)
+        # Section links are useful hubs, but aren't automatically treated as menus.
+        if depth + 1 < config.MAX_LINK_DEPTH:
+            for link in section_links:
+                page = fetch_candidate(link, depth + 1, "section_link")
+                if page and page["status"] == "ok" and page["file"] and page["file"].endswith(".html"):
+                    to_expand.append((link, folder / page["file"], depth + 1))
 
-            can_expand = page["status"] == "ok" and page["file"].endswith(".html")
-            if can_expand and depth + 1 < config.MAX_LINK_DEPTH:
-                to_expand.append((link, folder / page["file"], depth + 1))
+        # When a section page has no menu link in its HTML, try a short allowlist
+        # of conventional child paths (e.g. /restaurant/dinner, /restaurant/brunch).
+        if depth == 1 and any(
+            word in page_url.lower() for word in config.SECTION_WORDS
+        ):
+            for candidate in section_menu_urls(page_url):
+                page = fetch_candidate(candidate, depth + 1, "url_pattern")
+                if page and page["status"] == "ok" and page["file"] and page["file"].endswith(".html"):
+                    # Don't recursively pattern-probe discovered menu pages.
+                    pass
+
+        if len(pages) - 1 >= config.MAX_LINKED_PAGES:
+            break
 
     return sorted(platforms)
+
+def _get_menu_discovery_status(homepage, pages, platforms) -> str:
+    """Determine whether menu candidates were successfully retrieved."""
+
+    # The homepage must be accessible before we can discover its links.
+    if homepage["status"] != "ok" or not homepage.get("file"):
+        return "homepage_inaccessible"
+
+    # These discovery methods represent URLs identified as menu candidates.
+    menu_methods = {
+        "homepage_link",
+        "menu_page_link",
+        "url_pattern",
+    }
+
+    candidates = [
+        page for page in pages[1:]
+        if page.get("discovery_method") in menu_methods
+    ]
+
+    retrieved = [
+        page for page in candidates
+        if page.get("status") == "ok" and page.get("file")
+    ]
+
+    if retrieved:
+        return "menu_candidates_retrieved"
+
+    if candidates:
+        return "menu_links_unavailable"
+
+    if platforms:
+        return "external_platform_found"
+
+    return "no_menu_links_found"
 
 
 def crawl_site(
@@ -79,40 +153,41 @@ def crawl_site(
     raw_dir: Path = config.RAW_DIR,
     outcomes_dir: Path = config.OUTCOMES_DIR,
 ) -> dict:
-    """Crawl one restaurant and return (and save) a record of what happened.
-
-    outcome is the homepage status ("ok", "http_404", "blocked_by_robots", ...)
-    or "no_website" when there is no URL to crawl.
-    """
+    """Crawl one restaurant and save a record of what happened."""
     outcomes_dir.mkdir(parents=True, exist_ok=True)
     pages = []
     platforms = []
 
     if not url:
         outcome = "no_website"
+        menu_discovery_status = "no_website"
     else:
         folder = raw_dir / camis
         folder.mkdir(parents=True, exist_ok=True)
-        for old in folder.glob("page_*"):  # clear files from an earlier crawl
-            try:
+        for old in folder.iterdir():
+            if old.is_file():
                 old.unlink()
-            except OSError:
-                pass
 
         homepage = _fetch_and_save(url, folder, 0, fetch_fn)
         homepage["depth"] = 0
+        homepage["discovery_method"] = "restaurant_website"
         pages.append(homepage)
         time.sleep(delay)
         outcome = homepage["status"]
 
-        if homepage["status"] == "ok" and homepage["file"].endswith(".html"):
+        if homepage["status"] == "ok" and homepage["file"] and homepage["file"].endswith(".html"):
             platforms = _follow_menu_links(url, folder / homepage["file"], pages, folder, fetch_fn, delay)
 
+        menu_discovery_status = _get_menu_discovery_status(
+            homepage, pages, platforms
+        )
+        
     record = {
         "camis": camis,
         "name": name,
         "url": url,
         "outcome": outcome,
+        "menu_discovery_status": menu_discovery_status,
         "pages": pages,
         "platforms": platforms,
         "crawled_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -128,21 +203,14 @@ def crawl_batch(
     outcomes_dir: Path = config.OUTCOMES_DIR,
     **crawl_kwargs,
 ):
-    """Crawl a list of {"camis", "name", "url"} dicts, one at a time.
-
-    Yields (restaurant, record). The record is None when the restaurant already has
-    results and force is False, which makes a stopped batch safe to restart.
-    """
+    """Yield (restaurant, record); record is None when already completed."""
     for restaurant in restaurants:
         already_done = (outcomes_dir / f"{restaurant['camis']}.json").exists()
         if already_done and not force:
             yield restaurant, None
             continue
         record = crawl_site(
-            restaurant["camis"],
-            restaurant["name"],
-            restaurant["url"],
-            outcomes_dir=outcomes_dir,
-            **crawl_kwargs,
+            restaurant["camis"], restaurant["name"], restaurant["url"],
+            outcomes_dir=outcomes_dir, **crawl_kwargs,
         )
         yield restaurant, record
