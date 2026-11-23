@@ -13,11 +13,13 @@ Examples (run from the project folder):
 import argparse
 import csv
 import sys
+from functools import partial
 from pathlib import Path
 
 import config
 from crawl import crawl_batch
 from extract import analyze_restaurant
+from render import RenderedFetcher, crawl_site_auto, render_summary
 
 
 def load_table(path: Path) -> list:
@@ -65,6 +67,10 @@ def build_parser() -> argparse.ArgumentParser:
     crawl.add_argument("--table", type=Path, help="CSV with columns camis, name, url")
     crawl.add_argument("--limit", type=int, help="with --table, crawl at most this many restaurants")
     crawl.add_argument("--force", action="store_true", help="crawl again even if results already exist")
+    crawl.add_argument(
+        "--render", nargs="?", const="always", default="auto", choices=["auto", "always", "never"],
+        help="headless browser for menus built by JavaScript. auto (default): only when a page "
+             "looks like an empty shell. always: every page. never: plain downloads only")
 
     # Extract command
     extract = commands.add_parser(
@@ -85,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="CSV containing restaurants to extract"
     )
+    commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
 
     return parser
 
@@ -126,8 +133,11 @@ def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
     done = skipped = 0
+    crawl_fn = None
+    if args.render != "never":
+        crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
 
-    for restaurant, record in crawl_batch(restaurants, force=args.force):
+    for restaurant, record in crawl_batch(restaurants, force=args.force, crawl_fn=crawl_fn):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
         if record is None:
@@ -140,9 +150,16 @@ def run_crawl(args, parser) -> None:
         files = [p["file"] for p in record["pages"] if p["file"]]
         platforms = ", ".join(record["platforms"]) or "none"
 
+        render = record.get("render") or {}
+        note = ""
+        if render.get("used"):
+            note = ", browser used (found more text)" if render.get("helped") else ", browser used (no gain)"
+        elif render.get("needed"):
+            note = f", needs browser but it did not run ({render.get('error')})"
+
         print(
             f"{label}: {record['outcome']}, "
-            f"{len(files)} page(s) saved, platforms: {platforms}"
+            f"{len(files)} page(s) saved, platforms: {platforms}{note}"
         )
 
     print(f"\nFinished: {done} crawled, {skipped} skipped.")
@@ -170,7 +187,8 @@ def run_extract(args) -> None:
 
         print(f"\n{camis}")
         print("  Restaurant-wide results:")
-        print(f"    Text length: {result['text_length']} characters")
+        print(f"    Text length: {result['text_length']} characters "
+              f"({result['unique_text_length']} unique, {result['duplicate_page_count']} duplicate page(s))")
 
         for group, label in config.SIGNAL_LABELS.items():
             total = result["signal_counts"].get(group, 0)
@@ -186,6 +204,8 @@ def run_extract(args) -> None:
                 f"{page['discovery_method'] or 'Unknown'}"
             )
             print(f"      Text length: {page['text_length']} characters")
+            if page.get("duplicate_of"):
+                print(f"      Duplicate of: {page['duplicate_of']} (not counted again)")
 
             for group, label in config.SIGNAL_LABELS.items():
                 total = page["signal_counts"].get(group, 0)
@@ -206,6 +226,14 @@ def main(argv=None) -> None:
 
     if args.command == "crawl":
         run_crawl(args, parser)
+    elif args.command == "summary":
+        result = render_summary()
+        print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")
+        print(f"  Needed a browser: {result['needed_browser']}")
+        print(f"  Browser actually used: {result['browser_used']}")
+        print(f"  Browser found more text: {result['browser_helped']}")
+        for reason, count in sorted(result["reasons"].items()):
+            print(f"  Reason {reason}: {count}")
     else:
         run_extract(args)
 

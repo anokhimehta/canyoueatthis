@@ -418,6 +418,11 @@ class DeepCrawlTests(TempDirTestCase):
             f"{self.SITE}/": html_page(("Menu A", "/menu-a"), ("Menu B", "/menu-b")),
             f"{self.SITE}/menu-a": html_page(("Menu A1", "/menu-a1"), ("Menu A2", "/menu-a2")),
             f"{self.SITE}/menu-b": html_page(("Menu B1", "/menu-b1"), ("Menu B2", "/menu-b2")),
+            # the deeper pages exist, so every fetch is saved and the cap is what stops the crawl
+            f"{self.SITE}/menu-a1": text_page("Menu A1"),
+            f"{self.SITE}/menu-a2": text_page("Menu A2"),
+            f"{self.SITE}/menu-b1": text_page("Menu B1"),
+            f"{self.SITE}/menu-b2": text_page("Menu B2"),
         })
         with mock.patch.object(config, "MAX_LINKED_PAGES", 3):
             record = self.crawl("cafe", "Cafe", f"{self.SITE}/", web)
