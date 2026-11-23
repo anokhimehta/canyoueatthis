@@ -65,13 +65,19 @@ class TempDirTestCase(unittest.TestCase):
 
 
 class ExtractTests(TempDirTestCase):
-    def test_miss_ada_has_all_four_signals(self):
+    def test_miss_ada_has_all_signal_categories(self):
         self.put_pages("ada", MISSADA_HOME)
         result = analyze_restaurant("ada", raw_dir=self.raw)
+
         self.assertEqual(result["text_length"], 12193)
-        for group, count in result["signal_counts"].items():
-            self.assertGreater(count, 0, group)
-        self.assertEqual(result["signal_counts"]["cross_contact"], 2)
+
+        counts = result["signal_counts"]
+        self.assertGreater(counts["allergy_instructions"], 0)
+        self.assertGreater(counts["allergen_disclosure"], 0)
+        self.assertGreater(counts["named_allergens"], 0)
+        self.assertGreater(counts["dish_markers"], 0)
+        self.assertGreater(counts["cross_contact"], 0)
+        self.assertEqual(counts["cross_contact"], 2)
 
     def test_smor_homepage_has_no_signals(self):
         self.put_pages("smor", SMOR_HOME)
@@ -84,7 +90,7 @@ class ExtractTests(TempDirTestCase):
         result = analyze_restaurant("smor_menu", raw_dir=self.raw)
         counts = result["signal_counts"]
         self.assertEqual(result["text_length"], 8527)
-        self.assertEqual(counts["generic_disclaimer"], 0)
+        self.assertEqual(counts["allergy_instructions"], 0)
         self.assertEqual(counts["cross_contact"], 0)
         self.assertGreater(counts["named_allergens"], 0)
         self.assertGreater(counts["dish_markers"], 0)
@@ -101,25 +107,57 @@ class ExtractTests(TempDirTestCase):
 
 
 class DetectorPatternTests(unittest.TestCase):
+    def test_named_allergens_alone_are_not_disclosures(self):
+        signals = find_signals(
+            "Sesame noodles with soy sauce and roasted peanuts."
+        )
+
+        self.assertGreater(sum(signals["named_allergens"].values()), 0)
+        self.assertEqual(signals["allergen_disclosure"], {})
+
+    def test_contains_language_counts_as_explicit_disclosure(self):
+        signals = find_signals(
+            "Contains sesame and soy. May contain peanuts."
+        )
+
+        self.assertGreater(sum(signals["named_allergens"].values()), 0)
+        self.assertEqual(sum(signals["allergen_disclosure"].values()), 2)
+
+
+    def test_server_instruction_is_separate_from_disclosure(self):
+        signals = find_signals(
+            "Please let your server know if you have food allergies."
+        )
+
+        self.assertGreater(
+            sum(signals["allergy_instructions"].values()), 0
+        )
+        self.assertEqual(signals["allergen_disclosure"], {})
+
     def test_egg_matches_the_word_but_not_eggplant(self):
-        self.assertEqual(find_signals("Eggplant Bharta with smoked onion")["named_allergens"], {})
-        hits = find_signals("Served with an egg. Contains eggs.")["named_allergens"]
+        self.assertEqual(
+            find_signals("Eggplant Bharta with smoked onion")["named_allergens"],
+            {},
+        )
+        hits = find_signals(
+            "Served with an egg. Contains eggs."
+        )["named_allergens"]
         self.assertEqual(sum(hits.values()), 2)
 
     def test_bracketed_allergen_lists_count_as_per_dish_tags(self):
         text = "Fritters 12 [Dairy, Egg, Gluten] Kulfi 9 [Dairy, Tree Nut] Chaat 13 [Dairy, Vegetarian]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 3)
 
     def test_bracketed_lists_without_an_allergen_do_not_count(self):
         text = "Roasted pineapple [Vegan] Follow us [Instagram] Gift cards [Online]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertNotIn(config.BRACKETED_ALLERGEN_TAG, hits)
 
     def test_a_bracket_does_not_swallow_text_between_two_tags(self):
         # The allergen word sits in the second bracket only, so it should count once, not twice
         text = "[Vegan] and then some words [Shellfish]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 1)
 
 

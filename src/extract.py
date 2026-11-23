@@ -186,11 +186,14 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
         if page["duplicate_of"] is None
     ]
 
-    signal_counts = {}
+    signal_counts = {
+        group: 0
+        for group in config.SIGNAL_PATTERNS
+    }
 
     for page in unique_pages:
         for group, count in page["signal_counts"].items():
-            signal_counts[group] = signal_counts.get(group, 0) + count
+            signal_counts[group] += count
 
     return {
         "camis": camis,
@@ -205,7 +208,6 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
         "skipped_files": skipped,
     }
 
-
 def format_report(result: dict) -> str:
     """Format restaurant analysis into a readable file-by-file report."""
     lines = [
@@ -218,22 +220,19 @@ def format_report(result: dict) -> str:
     ]
 
     for page in result["pages"]:
-        counts = page["signal_counts"]
-
-        allergy_count = counts.get("generic_disclaimer", 0)
-        allergen_count = counts.get("named_allergens", 0)
-
         lines.extend([
             page["file"],
             f"  Format: {page['format']}",
             f"  URL: {page.get('url') or 'Unknown'}",
             f"  Discovery method: {page.get('discovery_method') or 'Unknown'}",
             f"  Text length: {page['text_length']} characters",
-            f"  Mentions allergies / tells you to ask staff: "
-            f"{'YES' if allergy_count else 'NO'} ({allergy_count} matches)",
-            f"  Names specific allergens: "
-            f"{'YES' if allergen_count else 'NO'} ({allergen_count} matches)",
         ])
+
+        for group, label in config.SIGNAL_LABELS.items():
+            count = page["signal_counts"].get(group, 0)
+            lines.append(
+                f"  {label}: {'YES' if count else 'NO'} ({count} matches)"
+            )
 
         if page["duplicate_of"]:
             lines.append(
