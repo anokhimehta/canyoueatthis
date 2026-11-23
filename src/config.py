@@ -130,5 +130,12 @@ SIGNAL_LABELS = {
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"
+RAW_DATE_FORMAT = "%m/%d/%Y"       # how inspection dates are written in the raw file
 NOT_INSPECTED_YEAR = 1900          # 1900-01-01 is the file's "not inspected yet" placeholder
 MAX_UNREADABLE_DATE_SHARE = 0.01   # stop if more than this share of dates cannot be read
+
+# "Too old" cutoff: a restaurant whose latest real inspection is older than this many months
+# (counted back from the date of the raw file) is probably closed. Set to None for no cutoff.
+# Routine inspections are about a year apart (95% within 21 months), so 24 months keeps
+# open restaurants that are just overdue. Change it here and re-run: python src/cli.py clean
+INSPECTION_CUTOFF_MONTHS = 24

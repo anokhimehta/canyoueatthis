@@ -6,8 +6,13 @@ This step collapses it to one row per restaurant (keyed by CAMIS) and writes two
   data/cleaned/restaurants_<snapshot date>.csv          the table
   data/cleaned/restaurants_<snapshot date>_report.json  restaurant-level counts for this run
 
-It does not decide who is in the study. Rules for that (the "too old" cutoff, which cuisines
-count) come later and will read this table. Nothing here deletes a restaurant.
+Nothing is deleted. A restaurant that should be left out of the study gets a reason in the
+`exclude_reason` column (blank means included):
+
+  not_yet_inspected   only the 1900-01-01 placeholder date, so no real inspection
+  inspection_too_old  latest real inspection is older than config.INSPECTION_CUTOFF_MONTHS
+
+Other rules (which cuisines count, chains) come later and will read this table.
 
 Run it with: python src/cli.py clean
 """
@@ -31,7 +36,7 @@ STRING_COLUMNS = {"CAMIS": str, "BUILDING": str, "ZIPCODE": str, "PHONE": str}
 OUTPUT_COLUMNS = [
     "camis", "name", "borough", "building", "street", "zipcode", "phone", "cuisine",
     "latitude", "longitude", "has_valid_coords",
-    "last_inspection", "has_real_inspection_date", "n_inspection_dates",
+    "last_inspection", "has_real_inspection_date", "n_inspection_dates", "exclude_reason",
     "source_file", "snapshot_date",
 ]
 
@@ -64,8 +69,34 @@ def _tidy_text(series: pd.Series) -> pd.Series:
     return text.mask(text == "")
 
 
-def clean_inspections(df: pd.DataFrame, source_file=None) -> tuple:
+def _reference_date(restaurants: pd.DataFrame):
+    """The date the cutoff counts back from: the raw file's date, else its latest inspection."""
+    snapshot = restaurants["snapshot_date"].iloc[0] if len(restaurants) else None
+    if snapshot:
+        return pd.Timestamp(snapshot)
+    latest = restaurants["last_inspection"].max()
+    return None if pd.isna(latest) else latest
+
+
+def _exclude_reasons(restaurants: pd.DataFrame, reference, cutoff_months) -> tuple:
+    """Why each restaurant is left out of the study (missing = included), and the cutoff date used."""
+    reasons = pd.Series(pd.NA, index=restaurants.index, dtype="string")
+    last = restaurants["last_inspection"]
+
+    reasons[last.isna()] = "not_yet_inspected"
+
+    cutoff = None
+    if cutoff_months is not None and reference is not None:
+        cutoff = reference - pd.DateOffset(months=cutoff_months)
+        reasons[last < cutoff] = "inspection_too_old"   # a missing date is never < cutoff
+    return reasons, cutoff
+
+
+def clean_inspections(df: pd.DataFrame, source_file=None,
+                      cutoff_months=config.INSPECTION_CUTOFF_MONTHS) -> tuple:
     """Raw inspection rows -> (one row per restaurant, report of restaurant-level counts)."""
+    if cutoff_months is not None and cutoff_months <= 0:
+        raise ValueError("cutoff_months must be a positive number of months, or None for no cutoff")
     missing = [column for column in REQUIRED_COLUMNS if column not in df.columns]
     if missing:
         raise ValueError(f"The raw file is missing column(s): {', '.join(missing)}")
@@ -78,7 +109,7 @@ def clean_inspections(df: pd.DataFrame, source_file=None) -> tuple:
         df[column] = _tidy_text(df[column])
 
     # Dates: 1900-01-01 means "not inspected yet". It is not a real date, so make it missing.
-    df["INSPECTION DATE"] = pd.to_datetime(df["INSPECTION DATE"], errors="coerce")
+    df["INSPECTION DATE"] = pd.to_datetime(df["INSPECTION DATE"], format=config.RAW_DATE_FORMAT, errors="coerce")
     unreadable_rows = int(df["INSPECTION DATE"].isna().sum())
     if len(df) and unreadable_rows / len(df) > config.MAX_UNREADABLE_DATE_SHARE:
         raise ValueError(
@@ -120,7 +151,11 @@ def clean_inspections(df: pd.DataFrame, source_file=None) -> tuple:
     restaurants["has_real_inspection_date"] = restaurants["last_inspection"].notna()
     restaurants["source_file"] = Path(source_file).name if source_file else None
     restaurants["snapshot_date"] = snapshot_date_from_name(source_file) if source_file else None
+
+    reference = _reference_date(restaurants)
+    restaurants["exclude_reason"], cutoff_date = _exclude_reasons(restaurants, reference, cutoff_months)
     restaurants = restaurants[OUTPUT_COLUMNS]
+    reasons = restaurants["exclude_reason"]
 
     report = {
         "source_file": restaurants["source_file"].iloc[0] if len(restaurants) else None,
@@ -134,17 +169,22 @@ def clean_inspections(df: pd.DataFrame, source_file=None) -> tuple:
         "restaurants_missing_phone": int(restaurants["phone"].isna().sum()),
         "restaurants_without_valid_coords": int((~restaurants["has_valid_coords"]).sum()),
         "restaurants_without_real_inspection_date": int((~restaurants["has_real_inspection_date"]).sum()),
+        "inspection_cutoff_months": cutoff_months,
+        "inspection_cutoff_date": cutoff_date.date().isoformat() if cutoff_date is not None else None,
+        "restaurants_in_study": int(reasons.isna().sum()),
+        "excluded_not_yet_inspected": int((reasons == "not_yet_inspected").sum()),
+        "excluded_inspection_too_old": int((reasons == "inspection_too_old").sum()),
     }
     return restaurants, report
 
 
-def clean_file(input_path=None, output_dir=None) -> tuple:
+def clean_file(input_path=None, output_dir=None, cutoff_months=config.INSPECTION_CUTOFF_MONTHS) -> tuple:
     """Read the raw file, clean it, write the table and report. Returns (table, report, paths)."""
     input_path = Path(input_path) if input_path else find_raw_file()
     output_dir = Path(output_dir) if output_dir else config.CLEANED_DIR
 
     raw = pd.read_csv(input_path, dtype=STRING_COLUMNS, low_memory=False)
-    restaurants, report = clean_inspections(raw, source_file=input_path)
+    restaurants, report = clean_inspections(raw, source_file=input_path, cutoff_months=cutoff_months)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     stem = f"restaurants_{report['snapshot_date'] or 'unknown'}"

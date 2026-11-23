@@ -32,8 +32,8 @@ def table(*rows):
     return pd.DataFrame(list(rows), columns=COLUMNS)
 
 
-def clean(*rows, source_file=None):
-    return clean_inspections(table(*rows), source_file=source_file)
+def clean(*rows, source_file=None, **kwargs):
+    return clean_inspections(table(*rows), source_file=source_file, **kwargs)
 
 
 class CleanTests(unittest.TestCase):
@@ -107,6 +107,83 @@ class CleanTests(unittest.TestCase):
         self.assertEqual(set(restaurants["source_file"]), {"Results_20261110.csv"})
         self.assertEqual(set(restaurants["snapshot_date"]), {"2026-11-10"})
         self.assertEqual(report["snapshot_date"], "2026-11-10")
+
+
+class ExcludeReasonTests(unittest.TestCase):
+    SOURCE = "Results_20261110.csv"   # snapshot 2026-11-10, so a 24 month cutoff is 2024-11-10
+
+    def reasons(self, *rows, **kwargs):
+        restaurants, report = clean(*rows, source_file=self.SOURCE, **kwargs)
+        return restaurants.set_index("camis")["exclude_reason"], report
+
+    def test_recent_inspection_is_included(self):
+        reasons, _ = self.reasons(row("1", date="05/01/2026"))
+        self.assertTrue(pd.isna(reasons["1"]))
+
+    def test_only_placeholder_date_is_not_yet_inspected(self):
+        reasons, _ = self.reasons(row("1", date="01/01/1900"))
+        self.assertEqual(reasons["1"], "not_yet_inspected")
+
+    def test_old_inspection_is_too_old(self):
+        reasons, _ = self.reasons(row("1", date="10/01/2024"))
+        self.assertEqual(reasons["1"], "inspection_too_old")
+
+    def test_cutoff_day_itself_is_kept(self):
+        reasons, _ = self.reasons(row("1", date="11/10/2024"), row("2", date="11/09/2024"))
+        self.assertTrue(pd.isna(reasons["1"]))
+        self.assertEqual(reasons["2"], "inspection_too_old")
+
+    def test_latest_real_inspection_decides_not_the_oldest(self):
+        reasons, _ = self.reasons(row("1", date="01/01/2022"), row("1", date="06/01/2026"))
+        self.assertTrue(pd.isna(reasons["1"]))
+
+    def test_cutoff_can_be_changed(self):
+        rows = [row("1", date="05/01/2025")]            # about 18 months old
+        self.assertTrue(pd.isna(self.reasons(*rows, cutoff_months=24)[0]["1"]))
+        self.assertEqual(self.reasons(*rows, cutoff_months=12)[0]["1"], "inspection_too_old")
+
+    def test_no_cutoff_keeps_old_restaurants_but_still_flags_never_inspected(self):
+        reasons, report = self.reasons(row("1", date="01/01/2010"), row("2", date="01/01/1900"),
+                                       cutoff_months=None)
+        self.assertTrue(pd.isna(reasons["1"]))
+        self.assertEqual(reasons["2"], "not_yet_inspected")
+        self.assertIsNone(report["inspection_cutoff_date"])
+
+    def test_cutoff_counts_back_from_the_file_date_not_today(self):
+        # Without a snapshot date in the file name, use the latest inspection in the data.
+        restaurants, report = clean(row("1", date="06/01/2026"), row("2", date="05/01/2024"))
+        self.assertEqual(report["snapshot_date"], None)
+        self.assertEqual(report["inspection_cutoff_date"], "2024-06-01")
+        self.assertEqual(restaurants.set_index("camis").loc["2", "exclude_reason"], "inspection_too_old")
+
+    def test_nothing_is_dropped(self):
+        restaurants, report = clean(row("1", date="05/01/2026"), row("2", date="01/01/1900"),
+                                    row("3", date="01/01/2020"), source_file=self.SOURCE)
+        self.assertEqual(len(restaurants), 3)
+        self.assertEqual(report["restaurants"], 3)
+
+    def test_report_counts_each_reason(self):
+        _, report = self.reasons(row("1", date="05/01/2026"), row("2", date="01/01/1900"),
+                                 row("3", date="01/01/1900"), row("4", date="01/01/2020"))
+        self.assertEqual(report["restaurants_in_study"], 1)
+        self.assertEqual(report["excluded_not_yet_inspected"], 2)
+        self.assertEqual(report["excluded_inspection_too_old"], 1)
+        self.assertEqual(report["inspection_cutoff_months"], config.INSPECTION_CUTOFF_MONTHS)
+        self.assertEqual(report["inspection_cutoff_date"], "2024-11-10")
+
+    def test_cutoff_must_be_positive(self):
+        with self.assertRaisesRegex(ValueError, "positive"):
+            clean(row("1"), cutoff_months=0)
+
+    def test_included_restaurants_have_blank_reason_in_the_saved_file(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        raw = tmp / self.SOURCE
+        table(row("1", date="05/01/2026"), row("2", date="01/01/1900")).to_csv(raw, index=False)
+        _, _, paths = clean_file(raw, output_dir=tmp / "out")
+        saved = pd.read_csv(paths["table"], dtype=str).set_index("camis")
+        self.assertTrue(pd.isna(saved.loc["1", "exclude_reason"]))
+        self.assertEqual(saved.loc["2", "exclude_reason"], "not_yet_inspected")
 
 
 class CleanFileTests(unittest.TestCase):
