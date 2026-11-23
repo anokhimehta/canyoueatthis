@@ -130,17 +130,30 @@ class RenderedFetcher:
 # Automatic rendering: crawl normally, then use the browser only where needed
 # ---------------------------------------------------------------------------
 
-def render_reasons(html_path) -> list:
-    """Why a saved page probably needs a browser. An empty list means it reads fine as is.
-
-    empty_tab_panels:       tabs (Dinner, Lunch, ...) whose dishes are not in the page yet
-    thin_page_with_scripts: almost no readable text, but several scripts to build it
-    """
+def _read_page(html_path):
+    """Return (soup without consent banners, number of scripts)."""
     soup = BeautifulSoup(Path(html_path).read_bytes(), "html.parser")
     scripts = len(soup.find_all("script"))
     for selector in config.CONSENT_BANNER_SELECTORS:
         for banner in soup.select(selector):
             banner.decompose()
+    return soup, scripts
+
+
+def _readable_chars(soup) -> int:
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    return len(soup.get_text(" ", strip=True))
+
+
+def render_reasons(html_path, check_thin: bool = True) -> list:
+    """Why a saved page probably needs a browser. An empty list means it reads fine as is.
+
+    empty_tab_panels:       tabs (Dinner, Lunch, ...) whose dishes are not in the page yet
+    thin_page_with_scripts: almost no readable text, but several scripts to build it.
+                            Skipped when check_thin is False.
+    """
+    soup, scripts = _read_page(html_path)
 
     reasons = []
     for tab in soup.select('[role="tab"]'):
@@ -152,12 +165,30 @@ def render_reasons(html_path) -> list:
             reasons.append("empty_tab_panels")
             break
 
-    for tag in soup(["script", "style", "noscript"]):
-        tag.decompose()
-    if (len(soup.get_text(" ", strip=True)) < config.RENDER_THIN_TEXT_CHARS
+    if (check_thin and _readable_chars(soup) < config.RENDER_THIN_TEXT_CHARS
             and scripts >= config.RENDER_THIN_MIN_SCRIPTS):
         reasons.append("thin_page_with_scripts")
     return reasons
+
+
+def _saved_pages(record: dict, folder: Path) -> list:
+    return [(page, folder / page["file"]) for page in record["pages"] if page.get("file")]
+
+
+def _html_text_total(record: dict, folder: Path) -> int:
+    """Readable characters across all saved HTML pages."""
+    return sum(_readable_chars(_read_page(path)[0])
+               for page, path in _saved_pages(record, folder) if path.suffix == ".html")
+
+
+def _has_menu_text_elsewhere(record: dict, folder: Path) -> bool:
+    """True when the plain crawl already has plenty to read, so a thin page is not a problem.
+
+    A thin page is often just a doorway to PDF menus or other pages that read fine.
+    """
+    if any(path.suffix == ".pdf" for _page, path in _saved_pages(record, folder)):
+        return True
+    return _html_text_total(record, folder) >= config.RENDER_ENOUGH_TEXT_CHARS
 
 
 def _write_render_info(record: dict, outcomes_dir: Path, info: dict) -> dict:
@@ -185,16 +216,20 @@ def crawl_site_auto(camis, name, url, *, render_fn, mode="auto", **crawl_kwargs)
     if mode == "always":
         record = crawl_site(camis, name, url, **{**crawl_kwargs, "fetch_fn": render_fn})
         return _write_render_info(record, outcomes_dir, {
-            "mode": mode, "needed": None, "used": True, "reasons": {}, "error": None})
+            "mode": mode, "needed": None, "used": True, "helped": None, "reasons": {},
+            "error": None})
 
     record = crawl_site(camis, name, url, **crawl_kwargs)
+    check_thin = not _has_menu_text_elsewhere(record, folder)
     reasons = {}
-    for page in record["pages"]:
-        if page.get("file", "") and page["file"].endswith(".html"):
-            found = render_reasons(folder / page["file"])
+    for page, path in _saved_pages(record, folder):
+        if path.suffix == ".html":
+            found = render_reasons(path, check_thin=check_thin)
             if found:
                 reasons[page["file"]] = found
-    info = {"mode": mode, "needed": bool(reasons), "used": False, "reasons": reasons, "error": None}
+    text_before = _html_text_total(record, folder)
+    info = {"mode": mode, "needed": bool(reasons), "used": False, "helped": None,
+            "reasons": reasons, "error": None}
 
     if reasons:
         can_render = getattr(render_fn, "available", lambda: True)()
@@ -208,6 +243,9 @@ def crawl_site_auto(camis, name, url, *, render_fn, mode="auto", **crawl_kwargs)
                 info["error"] = f"{type(exc).__name__}: {exc}"
             if rendered is not None and rendered["outcome"] == "ok":
                 record, info["used"] = rendered, True
+                text_after = _html_text_total(rendered, folder)
+                info["helped"] = (text_after >= text_before + config.RENDER_MIN_GAIN_CHARS
+                                  and text_after >= text_before * config.RENDER_MIN_GAIN_RATIO)
             else:
                 if rendered is not None:
                     info["error"] = f"browser crawl ended with {rendered['outcome']}"
@@ -218,7 +256,7 @@ def crawl_site_auto(camis, name, url, *, render_fn, mode="auto", **crawl_kwargs)
 
 def render_summary(outcomes_dir=config.OUTCOMES_DIR) -> dict:
     """Count how many crawled restaurants needed a browser, from the saved outcome files."""
-    total = needed = used = 0
+    total = needed = used = helped = 0
     reasons = Counter()
     for path in sorted(Path(outcomes_dir).glob("*.json")):
         info = json.loads(path.read_text(encoding="utf-8")).get("render")
@@ -227,6 +265,7 @@ def render_summary(outcomes_dir=config.OUTCOMES_DIR) -> dict:
         total += 1
         needed += bool(info.get("needed"))
         used += bool(info.get("used"))
+        helped += bool(info.get("helped"))
         reasons.update({r for found in info.get("reasons", {}).values() for r in found})
     return {"restaurants": total, "needed_browser": needed, "browser_used": used,
-            "reasons": dict(reasons)}
+            "browser_helped": helped, "reasons": dict(reasons)}

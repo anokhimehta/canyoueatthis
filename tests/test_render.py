@@ -211,6 +211,21 @@ def page_fetcher(html, status="ok"):
     return fetch
 
 
+def routed_fetcher(routes):
+    """Fetcher that answers each URL with its own (content type, bytes)."""
+    def fetch(url):
+        if url not in routes:
+            return {"status": "http_404", "content_type": None, "content": None}
+        content_type, content = routes[url]
+        return {"status": "ok", "content_type": content_type, "content": content}
+    return fetch
+
+
+THIN_PAGE = f'<html><body><div id="root"></div>{SCRIPTS}</body></html>'.encode()
+THIN_PAGE_WITH_PDF_LINK = (
+    f'<html><body><a href="/menu.pdf">Menu</a>{SCRIPTS}</body></html>'.encode())
+
+
 class FakeRenderer:
     """Stands in for RenderedFetcher: fetches like the plain fetcher but counts the calls."""
 
@@ -336,11 +351,55 @@ class AutoRenderTests(unittest.TestCase):
         self.assertEqual(static.calls, [])
         self.assertTrue(record["render"]["used"])
 
+    def test_a_thin_page_that_links_to_a_pdf_menu_is_not_a_problem(self):
+        static = routed_fetcher({
+            "https://example.com/": ("text/html", THIN_PAGE_WITH_PDF_LINK),
+            "https://example.com/menu.pdf": ("application/pdf", b"%PDF-1.4 fake"),
+        })
+        renderer = FakeRenderer(FULL_PAGE)
+        record = render.crawl_site_auto(
+            "r1", "Test", "https://example.com/", render_fn=renderer, fetch_fn=static, **self.kw)
+        self.assertEqual(renderer.calls, [])
+        self.assertFalse(record["render"]["needed"])
+
+    def test_a_thin_page_is_ignored_when_other_pages_have_plenty_of_text(self):
+        long_page = f"<html><body>{'Dishes and prices. ' * 250}{SCRIPTS}</body></html>".encode()
+        static = routed_fetcher({
+            "https://example.com/": ("text/html",
+                                     f'<html><body><a href="/menu">Menu</a>{SCRIPTS}</body></html>'.encode()),
+            "https://example.com/menu": ("text/html", long_page),
+        })
+        renderer = FakeRenderer(FULL_PAGE)
+        record = render.crawl_site_auto(
+            "r1", "Test", "https://example.com/", render_fn=renderer, fetch_fn=static, **self.kw)
+        self.assertEqual(renderer.calls, [])
+        self.assertFalse(record["render"]["needed"])
+
+    def test_a_thin_page_with_nothing_else_still_needs_the_browser(self):
+        renderer = FakeRenderer(FULL_PAGE)
+        record = self.crawl(THIN_PAGE, renderer)
+        self.assertTrue(record["render"]["needed"])
+        self.assertTrue(record["render"]["used"])
+
+    def test_browser_is_marked_helpful_when_it_finds_much_more_text(self):
+        record = self.crawl(THIN_PAGE, FakeRenderer(FULL_PAGE))
+        self.assertTrue(record["render"]["helped"])
+
+    def test_browser_is_marked_not_helpful_when_the_page_is_no_fuller(self):
+        record = self.crawl(SHELL_PAGE, FakeRenderer(SHELL_PAGE))
+        self.assertTrue(record["render"]["used"])
+        self.assertFalse(record["render"]["helped"])
+
+    def test_empty_tabs_still_trigger_even_when_there_is_other_text(self):
+        long_page = (f"<html><body>{'Dishes and prices. ' * 250}{TABS}</body></html>").encode()
+        record = self.crawl(long_page, FakeRenderer(FULL_PAGE))
+        self.assertTrue(record["render"]["needed"])
+
     def test_summary_counts_restaurants_that_needed_a_browser(self):
         out = self.tmp / "out"
         out.mkdir(parents=True)
         entries = {
-            "a": {"render": {"needed": True, "used": True,
+            "a": {"render": {"needed": True, "used": True, "helped": True,
                              "reasons": {"page_0.html": ["empty_tab_panels"]}}},
             "b": {"render": {"needed": False, "used": False, "reasons": {}}},
             "c": {},  # crawled before automatic rendering existed
@@ -348,7 +407,7 @@ class AutoRenderTests(unittest.TestCase):
         for name, record in entries.items():
             (out / f"{name}.json").write_text(json.dumps(record))
         self.assertEqual(render.render_summary(out), {
-            "restaurants": 2, "needed_browser": 1, "browser_used": 1,
+            "restaurants": 2, "needed_browser": 1, "browser_used": 1, "browser_helped": 1,
             "reasons": {"empty_tab_panels": 1}})
 
 

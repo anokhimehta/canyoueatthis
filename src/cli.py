@@ -153,7 +153,7 @@ def run_crawl(args, parser) -> None:
         render = record.get("render") or {}
         note = ""
         if render.get("used"):
-            note = ", browser used"
+            note = ", browser used (found more text)" if render.get("helped") else ", browser used (no gain)"
         elif render.get("needed"):
             note = f", needs browser but it did not run ({render.get('error')})"
 
@@ -187,7 +187,8 @@ def run_extract(args) -> None:
 
         print(f"\n{camis}")
         print("  Restaurant-wide results:")
-        print(f"    Text length: {result['text_length']} characters")
+        print(f"    Text length: {result['text_length']} characters "
+              f"({result['unique_text_length']} unique, {result['duplicate_page_count']} duplicate page(s))")
 
         for group, label in config.SIGNAL_LABELS.items():
             total = result["signal_counts"].get(group, 0)
@@ -203,6 +204,8 @@ def run_extract(args) -> None:
                 f"{page['discovery_method'] or 'Unknown'}"
             )
             print(f"      Text length: {page['text_length']} characters")
+            if page.get("duplicate_of"):
+                print(f"      Duplicate of: {page['duplicate_of']} (not counted again)")
 
             for group, label in config.SIGNAL_LABELS.items():
                 total = page["signal_counts"].get(group, 0)
@@ -228,6 +231,7 @@ def main(argv=None) -> None:
         print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")
         print(f"  Needed a browser: {result['needed_browser']}")
         print(f"  Browser actually used: {result['browser_used']}")
+        print(f"  Browser found more text: {result['browser_helped']}")
         for reason, count in sorted(result["reasons"].items()):
             print(f"  Reason {reason}: {count}")
     else:

@@ -67,7 +67,8 @@ Some sites build the menu in the browser, so a plain download only gets an empty
 
 1. It crawls normally first.
 2. If a saved page looks like an empty shell (tabs with no dishes in them, or almost no text but several scripts), it crawls that restaurant again in a headless browser and keeps that version. The browser removes cookie pop-ups and clicks each in-page tab (Dinner, Lunch, ...) to read its dishes.
-3. The result file records what happened: `render.needed`, `render.used`, the reasons per page, and any error.
+   A thin page is ignored when the crawl already saved a PDF menu or 3,000+ characters of text elsewhere, because it is probably just a doorway to those pages. Empty tabs always count.
+3. The result file records what happened: `render.needed`, `render.used`, `render.helped` (the browser found clearly more text), the reasons per page, and any error.
 
 ```
 playwright install chromium     # one time

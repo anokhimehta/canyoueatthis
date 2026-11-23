@@ -52,6 +52,27 @@ def _fetch_and_save(url: str, folder: Path, index: int, fetch_fn) -> dict:
     return page
 
 
+def _budget_used_up(pages) -> bool:
+    """True when the crawl has saved enough pages, or has tried too many addresses.
+
+    Only saved pages count toward MAX_LINKED_PAGES. A guessed address that returns
+    "not found" costs a request but should not use up a page slot.
+    """
+    followed = pages[1:]  # the homepage is not counted
+    saved = sum(1 for page in followed if page.get("file"))
+    return saved >= config.MAX_LINKED_PAGES or len(followed) >= config.MAX_ADDRESSES_TRIED
+
+
+def _is_section_page(url: str) -> bool:
+    """True for a section page such as /restaurant or /bakery, judged by its path only.
+
+    The host name is ignored (hangawirestaurant.com is not a restaurant section), and so
+    is a menu page inside a section (/bakery/menu).
+    """
+    parts = [part for part in urlsplit(url).path.lower().split("/") if part]
+    return bool(parts) and parts[-1] in config.SECTION_WORDS
+
+
 def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, delay) -> list:
     """Discover direct menus, section pages, then bounded common menu paths."""
     platforms = set()
@@ -59,7 +80,7 @@ def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, del
     to_expand = [(homepage_url, homepage_file, 0)]
 
     def fetch_candidate(url, depth, method):
-        if len(pages) - 1 >= config.MAX_LINKED_PAGES:
+        if _budget_used_up(pages):
             return None
         normalized = _normalize_url(url)
         if normalized in visited:
@@ -93,16 +114,14 @@ def _follow_menu_links(homepage_url, homepage_file, pages, folder, fetch_fn, del
 
         # When a section page has no menu link in its HTML, try a short allowlist
         # of conventional child paths (e.g. /restaurant/dinner, /restaurant/brunch).
-        if depth == 1 and any(
-            word in page_url.lower() for word in config.SECTION_WORDS
-        ):
+        if depth == 1 and _is_section_page(page_url):
             for candidate in section_menu_urls(page_url):
                 page = fetch_candidate(candidate, depth + 1, "url_pattern")
                 if page and page["status"] == "ok" and page["file"] and page["file"].endswith(".html"):
                     # Don't recursively pattern-probe discovered menu pages.
                     pass
 
-        if len(pages) - 1 >= config.MAX_LINKED_PAGES:
+        if _budget_used_up(pages):
             break
 
     return sorted(platforms)

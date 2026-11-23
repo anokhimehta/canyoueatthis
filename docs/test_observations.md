@@ -68,9 +68,19 @@ Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, 
 - Named allergens 17, mostly dish names (egg, sesame, soy sauce, fish sauce)
 - Dinner and brunch menus live under `/restaurant/`, not reached from `/bakery`. Needs section discovery (on Lava's branch)
 
-## Auto render (4 restaurants)
-- Torrisi needed the browser (empty tab panels). Munchies, BCD, Win Son did not
-- 1 of 4 so far. Too small to say how common it is
+## Auto render (13 restaurants, after merging Lava's branch)
+- Before the fix: 5 of 13 flagged. After: 1 of 13 (Torrisi, empty tab panels), browser used, found more text
+- Golden Diner, Theodora, Kebab Aur Sharab: thin pages that link to PDFs. Browser added nothing. Correctly skipped now
+- Win Son was a wrong call. The browser DID help: it exposed `/restaurant/dinner` (+3.6k chars, named allergens 36 vs 19). Skipping the browser lost that page
+- Real cause was in the crawler, not the browser. See next section. Fixed in the crawler so no browser is needed
+
+## Merged-run findings
+- Golden Diner, Theodora, Kebab Aur Sharab: menus are PDFs, now read (Golden Diner PDFs 10 named allergens, 16 dietary labels each)
+- BCD Tofu: 5 of 9 pages are duplicates. Counts now ignore them. The page budget is still spent on them
+- Hangawi: guessed paths (`/menus/dinner`, `/brunch`, `/lunch`) return the homepage. 4 of 6 pages are duplicates. Cause: the section check looked at the whole URL, and the host `hangawirestaurant.com` contains "restaurant". Now checks the path only
+- Win Son: the dinner page was never fetched. Cause: guessed paths under `/bakery/menu` (all 404) used up 4 of the 8 page slots before `/restaurant` was probed. Now only section pages (`/restaurant`, `/bakery`) are probed, and only saved pages count toward the cap (max 14 addresses tried)
+- Win Son: dinner page found via section link. The notice "please inform us if you have a food allergy" is NOT detected (old `allerg` catch-all was removed). Open: add patterns for "inform us / tell us ... allergy"
+- Win Son page_1 "explicit disclosure" is real: "salad contains soy"
 
 ## Takeaways
 - Menus are often one click deeper than the homepage (hub pages). Fixed with two-click crawling
