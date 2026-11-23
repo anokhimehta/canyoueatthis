@@ -33,6 +33,10 @@ MAX_LINK_DEPTH = 2       # how many clicks from the homepage we follow (2 = a me
 # Link finder: a link is a candidate if its text or URL path contains one of these
 MENU_WORDS = ["menu", "food", "drink", "allergen", "allergy", "dietary", "nutrition", "faq"]
 
+# Broader internal sections that may contain menu pages one level deeper.
+SECTION_WORDS = ["restaurant", "bakery", "dining", "food", "kitchen"]
+MAX_SECTION_LINKS = 4  # limit broad section discovery from each page
+
 # Ordering, booking, and delivery sites. Recorded by name, never followed
 PLATFORMS = {
     "resy.com": "resy",
@@ -52,34 +56,69 @@ PLATFORMS = {
 SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "twitter.com", "x.com", "tiktok.com", "yelp.com"]
 
 # Allergen words that appear inside per-dish tags such as [Dairy, Egg, Gluten]
-ALLERGEN_WORDS = r"peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|wheat|soy|shellfish|fish"
+ALLERGEN_WORDS = (
+    r"peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|"
+    r"wheat|soy|shellfish|fish"
+)
 
-# A square-bracket list with at least one allergen word in it. A list like [Vegan] does not count
-BRACKETED_ALLERGEN_TAG = rf"\[[^\]]{{0,80}}\b(?:{ALLERGEN_WORDS})\b[^\]]{{0,80}}\]"
+# A square-bracket list with at least one allergen word in it.
+BRACKETED_ALLERGEN_TAG = (
+    rf"\[[^\]]{{0,80}}\b(?:{ALLERGEN_WORDS})\b[^\]]{{0,80}}\]"
+)
 
-# Allergen signal detector. Patterns are regular expressions
+# Allergen signal detector. These groups measure different kinds of evidence.
 SIGNAL_PATTERNS = {
-    "generic_disclaimer": [r"tell your server", r"inform your server", r"allerg"],
-    "named_allergens": [
-        r"\bpeanut", r"\btree nut", r"\bnuts?\b", r"\bdairy\b", r"\beggs?\b",
-        r"\bsesame\b", r"\bgluten\b", r"\bsoy\b", r"\bshellfish\b", r"\bfish\b", r"\bwheat\b",
+    "allergy_instructions": [
+        r"tell your server",
+        r"inform your server",
+        r"let your server know",
+        r"notify your server",
+        r"please alert (?:your )?server",
     ],
-    "dish_markers": [
-        r"\bGF\b", r"\bDF\b", r"\bV\b", r"gluten[- ]free", r"dairy[- ]free", r"vegan",
+    "allergen_disclosure": [
+        r"allergy information",
+        r"allergen(?:s)?\s*[:\-]",
+        rf"\b(?:contains|may contain|made with|prepared with)\s+(?:the )?(?:{ALLERGEN_WORDS})\b",
         BRACKETED_ALLERGEN_TAG,
     ],
+    "named_allergens": [
+        r"\bpeanut",
+        r"\btree nut",
+        r"\bnuts?\b",
+        r"\bdairy\b",
+        r"\beggs?\b",
+        r"\bsesame\b",
+        r"\bgluten\b",
+        r"\bsoy\b",
+        r"\bshellfish\b",
+        r"\bfish\b",
+        r"\bwheat\b",
+    ],
+    "dish_markers": [
+        r"\bGF\b",
+        r"\bDF\b",
+        r"\bV\b",
+        r"gluten[- ]free",
+        r"dairy[- ]free",
+        r"vegan",
+    ],
     "cross_contact": [
-        r"cross[- ]contamination", r"cross[- ]contact", r"shared (fryer|kitchen|equipment)",
+        r"cross[- ]contamination",
+        r"cross[- ]contact",
+        r"shared (fryer|kitchen|equipment)",
     ],
 }
 
-# These tags are uppercase on menus. Matching them case-insensitively would hit ordinary words
+# These tags are uppercase on menus. Matching them case-insensitively
+# would hit ordinary words.
 CASE_SENSITIVE_PATTERNS = {r"\bGF\b", r"\bDF\b", r"\bV\b"}
 
 # Plain-English names for reports
 SIGNAL_LABELS = {
-    "generic_disclaimer": "Mentions allergies / tells you to ask staff",
-    "named_allergens": "Names specific allergens",
-    "dish_markers": "Per-dish tags (GF, DF, V, vegan...)",
-    "cross_contact": "Cross-contamination warning",
+    "allergy_instructions": "Instructions to notify or ask staff",
+    "allergen_disclosure": "Explicit allergen disclosures",
+    "named_allergens": "Ingredient mentions of named allergens",
+    "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
+    "cross_contact": "Cross-contact or cross-contamination warnings",
+    "named_allergens": "Named allergens",
 }

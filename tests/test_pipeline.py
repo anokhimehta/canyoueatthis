@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import config  # noqa: E402
 from crawl import crawl_batch, crawl_site  # noqa: E402
-from extract import analyze_restaurant, find_signals  # noqa: E402
-from find_links import find_menu_links  # noqa: E402
+from extract import analyze_page, analyze_restaurant, find_signals  # noqa: E402
+from find_links import find_menu_links, find_page_links, section_menu_urls  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MISSADA_HOME = FIXTURES / "missada_home.html"
@@ -65,13 +65,19 @@ class TempDirTestCase(unittest.TestCase):
 
 
 class ExtractTests(TempDirTestCase):
-    def test_miss_ada_has_all_four_signals(self):
+    def test_miss_ada_has_all_signal_categories(self):
         self.put_pages("ada", MISSADA_HOME)
         result = analyze_restaurant("ada", raw_dir=self.raw)
+
         self.assertEqual(result["text_length"], 12193)
-        for group, count in result["signal_counts"].items():
-            self.assertGreater(count, 0, group)
-        self.assertEqual(result["signal_counts"]["cross_contact"], 2)
+
+        counts = result["signal_counts"]
+        self.assertGreater(counts["allergy_instructions"], 0)
+        self.assertGreater(counts["allergen_disclosure"], 0)
+        self.assertGreater(counts["named_allergens"], 0)
+        self.assertGreater(counts["dish_markers"], 0)
+        self.assertGreater(counts["cross_contact"], 0)
+        self.assertEqual(counts["cross_contact"], 2)
 
     def test_smor_homepage_has_no_signals(self):
         self.put_pages("smor", SMOR_HOME)
@@ -84,7 +90,7 @@ class ExtractTests(TempDirTestCase):
         result = analyze_restaurant("smor_menu", raw_dir=self.raw)
         counts = result["signal_counts"]
         self.assertEqual(result["text_length"], 8527)
-        self.assertEqual(counts["generic_disclaimer"], 0)
+        self.assertEqual(counts["allergy_instructions"], 0)
         self.assertEqual(counts["cross_contact"], 0)
         self.assertGreater(counts["named_allergens"], 0)
         self.assertGreater(counts["dish_markers"], 0)
@@ -101,25 +107,57 @@ class ExtractTests(TempDirTestCase):
 
 
 class DetectorPatternTests(unittest.TestCase):
+    def test_named_allergens_alone_are_not_disclosures(self):
+        signals = find_signals(
+            "Sesame noodles with soy sauce and roasted peanuts."
+        )
+
+        self.assertGreater(sum(signals["named_allergens"].values()), 0)
+        self.assertEqual(signals["allergen_disclosure"], {})
+
+    def test_contains_language_counts_as_explicit_disclosure(self):
+        signals = find_signals(
+            "Contains sesame and soy. May contain peanuts."
+        )
+
+        self.assertGreater(sum(signals["named_allergens"].values()), 0)
+        self.assertEqual(sum(signals["allergen_disclosure"].values()), 2)
+
+
+    def test_server_instruction_is_separate_from_disclosure(self):
+        signals = find_signals(
+            "Please let your server know if you have food allergies."
+        )
+
+        self.assertGreater(
+            sum(signals["allergy_instructions"].values()), 0
+        )
+        self.assertEqual(signals["allergen_disclosure"], {})
+
     def test_egg_matches_the_word_but_not_eggplant(self):
-        self.assertEqual(find_signals("Eggplant Bharta with smoked onion")["named_allergens"], {})
-        hits = find_signals("Served with an egg. Contains eggs.")["named_allergens"]
+        self.assertEqual(
+            find_signals("Eggplant Bharta with smoked onion")["named_allergens"],
+            {},
+        )
+        hits = find_signals(
+            "Served with an egg. Contains eggs."
+        )["named_allergens"]
         self.assertEqual(sum(hits.values()), 2)
 
     def test_bracketed_allergen_lists_count_as_per_dish_tags(self):
         text = "Fritters 12 [Dairy, Egg, Gluten] Kulfi 9 [Dairy, Tree Nut] Chaat 13 [Dairy, Vegetarian]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 3)
 
     def test_bracketed_lists_without_an_allergen_do_not_count(self):
         text = "Roasted pineapple [Vegan] Follow us [Instagram] Gift cards [Online]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertNotIn(config.BRACKETED_ALLERGEN_TAG, hits)
 
     def test_a_bracket_does_not_swallow_text_between_two_tags(self):
         # The allergen word sits in the second bracket only, so it should count once, not twice
         text = "[Vegan] and then some words [Shellfish]"
-        hits = find_signals(text)["dish_markers"]
+        hits = find_signals(text)["allergen_disclosure"]
         self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 1)
 
 
@@ -153,6 +191,10 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(web.requested, [SMOR_URL] + SMOR_MENU_URLS)
         saved = json.loads((self.outcomes / "smor.json").read_text())
         self.assertEqual(saved["platforms"], ["resy", "square"])
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_candidates_retrieved",
+        )
 
     def test_crawl_then_extract_finds_the_menu_signals(self):
         self.crawl("smor", "Smor", SMOR_URL, self.smor_web())
@@ -165,6 +207,7 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(record["outcome"], "no_website")
         self.assertEqual(record["pages"], [])
         self.assertEqual(web.requested, [])
+        self.assertEqual(record["menu_discovery_status"], "no_website")
 
     def test_failed_homepage_follows_no_links(self):
         web = FakeWeb({SMOR_URL: {"status": "http_404", "content_type": None, "content": None}})
@@ -173,6 +216,116 @@ class CrawlTests(TempDirTestCase):
         self.assertEqual(len(record["pages"]), 1)
         self.assertIsNone(record["pages"][0]["file"])
         self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_blocked_homepage_is_inaccessible(self):
+        web = FakeWeb({
+            SMOR_URL: {
+                "status": "blocked_by_robots",
+                "content_type": None,
+                "content": None,
+            }
+        })
+
+        record = self.crawl("blocked", "Blocked Cafe", SMOR_URL, web)
+
+        self.assertEqual(record["outcome"], "blocked_by_robots")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "homepage_inaccessible",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+        self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_http_error_homepage_is_inaccessible(self):
+        web = FakeWeb({
+            SMOR_URL: {
+                "status": "http_500",
+                "content_type": None,
+                "content": None,
+            }
+        })
+
+        record = self.crawl("error", "Error Cafe", SMOR_URL, web)
+
+        self.assertEqual(record["outcome"], "http_500")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "homepage_inaccessible",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+        self.assertEqual(web.requested, [SMOR_URL])
+
+    def test_menu_candidate_successfully_retrieved(self):
+        record = self.crawl(
+            "smor",
+            "Smor",
+            SMOR_URL,
+            self.smor_web(),
+        )
+
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_candidates_retrieved",
+        )
+
+    def test_menu_candidate_discovered_but_unavailable(self):
+        cafe_url = "https://cafe.example/"
+
+        web = FakeWeb({
+            cafe_url: html_page(("Dinner Menu", "/menu")),
+            f"{cafe_url}menu": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+        })
+
+        record = self.crawl("unavailable", "Cafe", cafe_url, web)
+
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "menu_links_unavailable",
+        )
+        self.assertEqual(len(record["pages"]), 2)
+        self.assertEqual(record["pages"][1]["status"], "http_404")
+
+    def test_no_menu_candidates_found(self):
+        cafe_url = "https://cafe.example/"
+
+        web = FakeWeb({
+            cafe_url: html_page(),
+        })
+
+        record = self.crawl("nomenu", "Cafe", cafe_url, web)
+
+        self.assertEqual(record["outcome"], "ok")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "no_menu_links_found",
+        )
+        self.assertEqual(len(record["pages"]), 1)
+
+    def test_external_platform_found_without_internal_menu(self):
+        missada_url = "https://www.missadanyc.com/"
+
+        web = FakeWeb({
+            missada_url: ok_html(MISSADA_HOME),
+        })
+
+        record = self.crawl(
+            "missada",
+            "Miss Ada",
+            missada_url,
+            web,
+        )
+
+        self.assertEqual(record["outcome"], "ok")
+        self.assertEqual(
+            record["menu_discovery_status"],
+            "external_platform_found",
+        )
+        self.assertIn("resy", record["platforms"])
+        self.assertIn("toast", record["platforms"])
 
     def test_pdf_menu_is_saved_and_reported_as_unreadable(self):
         homepage = b'<html><body><a href="/menu.pdf">Dinner</a></body></html>'
@@ -280,6 +433,218 @@ class DeepCrawlTests(TempDirTestCase):
         self.assertEqual(sorted(web.requested), sorted(set(web.requested)))
         self.assertEqual(len(web.requested), 3)
 
+
+
+class SectionDiscoveryTests(TempDirTestCase):
+    SITE = "https://winson.example"
+
+    def test_section_links_are_separate_from_direct_menu_links(self):
+        path = self.tmp / "home.html"
+        path.write_text(
+            '<a href="/restaurant">Restaurant</a>'
+            '<a href="/bakery">Bakery</a>'
+            '<a href="/bakery/menu">Menu</a>'
+        )
+        menus, sections, platforms = find_page_links(path, f"{self.SITE}/")
+        self.assertEqual(menus, [f"{self.SITE}/bakery/menu"])
+        self.assertEqual(sections, [f"{self.SITE}/restaurant", f"{self.SITE}/bakery"])
+        self.assertEqual(platforms, [])
+
+    def test_restaurant_section_generates_a_small_set_of_menu_paths(self):
+        self.assertEqual(
+            section_menu_urls(f"{self.SITE}/restaurant"),
+            [f"{self.SITE}/restaurant/dinner", f"{self.SITE}/restaurant/brunch",
+             f"{self.SITE}/restaurant/lunch", f"{self.SITE}/restaurant/menu"],
+        )
+
+    def test_crawler_finds_unlinked_dinner_and_brunch_pages(self):
+        home = html_page(("Restaurant", "/restaurant"), ("Bakery", "/bakery"))
+        section = text_page("Welcome to our restaurant. Join us for dinner and brunch.")
+        dinner = text_page("Dinner Menu: Noodles 18 [Sesame]")
+        brunch = text_page("Brunch Menu: Pancakes 16 [Dairy, Egg]")
+        bakery = html_page(("Menu", "/bakery/menu"))
+        bakery_menu = text_page("Bakery Menu: Cake 8 [Egg]")
+        web = FakeWeb({
+            f"{self.SITE}/": home,
+            f"{self.SITE}/restaurant": section,
+            f"{self.SITE}/bakery": bakery,
+            f"{self.SITE}/restaurant/dinner": dinner,
+            f"{self.SITE}/restaurant/brunch": brunch,
+            f"{self.SITE}/restaurant/lunch": {"status": "http_404", "content_type": None, "content": None},
+            f"{self.SITE}/restaurant/menu": {"status": "http_404", "content_type": None, "content": None},
+            f"{self.SITE}/bakery/menu": bakery_menu,
+        })
+        record = self.crawl("winson", "Win Son", f"{self.SITE}/", web)
+        found = {p["url"]: p for p in record["pages"]}
+        self.assertIn(f"{self.SITE}/restaurant/dinner", found)
+        self.assertIn(f"{self.SITE}/restaurant/brunch", found)
+        self.assertEqual(found[f"{self.SITE}/restaurant"]["discovery_method"], "section_link")
+        self.assertEqual(found[f"{self.SITE}/restaurant/dinner"]["discovery_method"], "url_pattern")
+        self.assertEqual(found[f"{self.SITE}/bakery/menu"]["discovery_method"], "menu_page_link")
+        self.assertEqual(len(web.requested), len(set(web.requested)))
+    
+    def test_normalize_url_removes_equivalent_url_variations(self):
+        from crawl import _normalize_url
+
+        assert _normalize_url(
+            "https://www.example.com/restaurant/dinner/"
+        ) == "https://example.com/restaurant/dinner"
+
+        assert _normalize_url(
+            "https://example.com/restaurant/dinner#menu"
+        ) == "https://example.com/restaurant/dinner"
+
+        assert _normalize_url(
+            "https://example.com/restaurant/dinner"
+        ) == "https://example.com/restaurant/dinner"
+
+
+    def test_duplicate_url_discovered_through_multiple_methods_is_fetched_once(self):
+        home = html_page(("Restaurant", "/restaurant"))
+        section = html_page(("Dinner Menu", "/restaurant/dinner"))
+        dinner = text_page("Dinner Menu: Noodles 18 [Sesame]")
+
+        web = FakeWeb({
+            f"{self.SITE}/": home,
+            f"{self.SITE}/restaurant": section,
+            f"{self.SITE}/restaurant/dinner": dinner,
+            f"{self.SITE}/restaurant/brunch": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+            f"{self.SITE}/restaurant/lunch": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+            f"{self.SITE}/restaurant/menu": {
+                "status": "http_404",
+                "content_type": None,
+                "content": None,
+            },
+        })
+
+        record = self.crawl("duplicate_test", "Duplicate Test", f"{self.SITE}/", web)
+
+        dinner_url = f"{self.SITE}/restaurant/dinner"
+
+        # The dinner page should only be requested once.
+        self.assertEqual(web.requested.count(dinner_url), 1)
+
+        # It should only appear once in the saved crawl results.
+        saved_dinner_pages = [
+            page for page in record["pages"]
+            if page["url"] == dinner_url
+        ]
+        self.assertEqual(len(saved_dinner_pages), 1)
+
+    def test_analyze_page_returns_page_level_signals(self):
+        self.put_pages("ada", MISSADA_HOME)
+
+        page = self.raw / "ada" / "page_0.html"
+        result = analyze_page(page)
+
+        self.assertEqual(result["file"], "page_0.html")
+        self.assertGreater(result["text_length"], 0)
+        self.assertGreater(
+            sum(result["signal_counts"].values()),
+            0
+        )
+    def test_analyze_restaurant_returns_page_level_results(self):
+        self.put_pages("smor", SMOR_HOME, SMOR_MENU)
+
+        result = analyze_restaurant("smor", raw_dir=self.raw)
+
+        self.assertEqual(len(result["pages"]), 2)
+
+        for page in result["pages"]:
+            self.assertIn("file", page)
+            self.assertIn("text_length", page)
+            self.assertIn("signal_counts", page)
+
+    # verifies that PDF text goes through the same allergen detection process as HTML
+    def test_pdf_text_is_extracted_and_analyzed(self):
+        folder = self.raw / "pdf_test"
+        folder.mkdir(parents=True)
+
+        pdf_path = folder / "page_0.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = "Dinner menu. Contains eggs and sesame."
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("pdf_test", raw_dir=self.raw)
+
+        self.assertEqual(len(result["pages"]), 1)
+
+        page = result["pages"][0]
+        self.assertEqual(page["format"], "pdf")
+        self.assertGreater(page["text_length"], 0)
+        self.assertGreater(
+            page["signal_counts"]["named_allergens"], 0
+        )
+        self.assertEqual(result["skipped_files"], [])
+
+    # protects against scanned or otherwise unreadable PDFs being mistaken for menus with no allergen information
+    def test_pdf_with_no_extractable_text_is_skipped(self):
+        folder = self.raw / "empty_pdf"
+        folder.mkdir(parents=True)
+
+        pdf_path = folder / "page_0.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = ""
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("empty_pdf", raw_dir=self.raw)
+
+        self.assertEqual(result["pages"], [])
+        self.assertEqual(result["skipped_files"], ["page_0.pdf"])
+        self.assertEqual(result["text_length"], 0)
+    
+    # confirms that duplicate detection works across formats and that duplicate content isn't counted twice in the restaurant-wide statistics
+    def test_duplicate_content_is_detected_across_html_and_pdf(self):
+        source = self.tmp / "menu.html"
+        source.write_text(
+            "<html><body>Contains eggs and sesame.</body></html>",
+            encoding="utf-8",
+        )
+
+        self.put_pages("duplicate", source)
+
+        pdf_path = self.raw / "duplicate" / "page_1.pdf"
+        pdf_path.write_bytes(b"%PDF-test")
+
+        fake_page = mock.Mock()
+        fake_page.extract_text.return_value = "Contains eggs and sesame."
+
+        fake_reader = mock.Mock()
+        fake_reader.pages = [fake_page]
+
+        with mock.patch("extract.PdfReader", return_value=fake_reader):
+            result = analyze_restaurant("duplicate", raw_dir=self.raw)
+
+        self.assertEqual(result["unique_page_count"], 1)
+        self.assertEqual(result["duplicate_page_count"], 1)
+
+        self.assertIsNone(result["pages"][0]["duplicate_of"])
+        self.assertEqual(
+            result["pages"][1]["duplicate_of"], "page_0.html"
+        )
+
+        self.assertEqual(
+            result["signal_counts"]["named_allergens"],
+            result["pages"][0]["signal_counts"]["named_allergens"],
+        )
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,5 +15,8 @@ urllib3==2.8.0
 pandas
 ipykernel
 
+# PDF text extraction (src/extract.py)
+pypdf==7.1.1
+
 # Headless browser (src/render.py). After installing, run: playwright install chromium
 playwright==1.65.2
