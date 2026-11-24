@@ -107,6 +107,14 @@ class ExtractTests(TempDirTestCase):
 
 
 class DetectorPatternTests(unittest.TestCase):
+
+    def test_every_signal_group_has_exactly_one_label(self):
+        """Every signal group must have exactly one corresponding label."""
+        self.assertEqual(
+            set(config.SIGNAL_PATTERNS),
+            set(config.SIGNAL_LABELS),
+        )
+
     def test_named_allergens_alone_are_not_disclosures(self):
         signals = find_signals(
             "Sesame noodles with soy sauce and roasted peanuts."
