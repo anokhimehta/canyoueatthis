@@ -124,5 +124,4 @@ SIGNAL_LABELS = {
     "named_allergens": "Ingredient mentions of named allergens",
     "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
     "cross_contact": "Cross-contact or cross-contamination warnings",
-    "named_allergens": "Named allergens",
 }
