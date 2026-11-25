@@ -1,0 +1,40 @@
+{
+  "camis": "test_torrisi",
+  "text_length": 14949,
+  "unique_text_length": 14949,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 0,
+    "named_allergens": 0,
+    "dish_markers": 0,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://torrisinyc.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 14949,
+      "content_hash": "b9eb181c9d50e62f8bfa76edd11c6dd138f625dbcde668a37648e0eb6e3ce18b",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 1,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}

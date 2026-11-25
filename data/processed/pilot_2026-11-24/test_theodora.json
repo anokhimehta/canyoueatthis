@@ -1,0 +1,146 @@
+{
+  "camis": "test_theodora",
+  "text_length": 64387,
+  "unique_text_length": 64383,
+  "signal_counts": {
+    "allergy_instructions": 1,
+    "allergen_disclosure": 0,
+    "named_allergens": 8,
+    "dish_markers": 9,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.theodoranyc.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 759,
+      "content_hash": "885910350bb60bfa1cd5c942f6ce5c1be25c48dbd677ebfa68ed7c3f4855029a",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bfish\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://www.theodoranyc.com/menu2",
+      "discovery_method": "homepage_link",
+      "text_length": 434,
+      "content_hash": "1539e12d568a3401095c6383e0700dd0e2379fc57a5d9d2045f3dfa661db6358",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.pdf",
+      "format": "pdf",
+      "url": "https://www.theodoranyc.com/s/TheodoraDinner062626.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 2137,
+      "content_hash": "44481f15b77f244102c756b902c47739bc3c1dfc4a00bb93ee617e9f076988d5",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 1,
+        "allergen_disclosure": 0,
+        "named_allergens": 5,
+        "dish_markers": 7,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {
+          "inform your server": 1
+        },
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\beggs?\\b": 1,
+          "\\bsesame\\b": 3,
+          "\\bshellfish\\b": 1
+        },
+        "dish_markers": {
+          "vegan": 7
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_3.pdf",
+      "format": "pdf",
+      "url": "https://www.theodoranyc.com/s/TheodoraDrinks062616.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 1595,
+      "content_hash": "70a9d1b85bb2d48a0142cf0a805d43484d8a3384b8d27328c473e3851f0d3deb",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 2,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\beggs?\\b": 2
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_4.pdf",
+      "format": "pdf",
+      "url": "https://www.theodoranyc.com/s/TheodoraWine_June26.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 59458,
+      "content_hash": "262c1753711e620059a9d8c63b713798e86d4876f158e24a85e4986335c6c53d",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 2,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {
+          "\\bV\\b": 2
+        },
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 5,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}

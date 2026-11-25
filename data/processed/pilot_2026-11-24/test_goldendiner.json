@@ -1,0 +1,202 @@
+{
+  "camis": "test_goldendiner",
+  "text_length": 20110,
+  "unique_text_length": 20104,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 0,
+    "named_allergens": 27,
+    "dish_markers": 41,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.goldendinerny.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 238,
+      "content_hash": "ab41e58fe46268b3f645ddd0c52c8d4e87d39bdfa086a69630ef24b13717b8d4",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://www.goldendinerny.com/menu",
+      "discovery_method": "homepage_link",
+      "text_length": 282,
+      "content_hash": "c093b6f37e6c875dd570274313d9826000d4ee4a2fca630debb1b59db52e3baf",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.html",
+      "format": "html",
+      "url": "https://www.goldendinerny.com/faq",
+      "discovery_method": "homepage_link",
+      "text_length": 2058,
+      "content_hash": "ce385429ec417dc0500f2169e2e9a28df42bd3b8efc9da8847156d3c142e0b43",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_3.pdf",
+      "format": "pdf",
+      "url": "https://www.goldendinerny.com/s/goldendiner_menu_food_bl.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 5523,
+      "content_hash": "d6cdb82d8eaab3b87aeeab15a1e108c737bef4cb4ecb06ea37decea4a84de58f",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 10,
+        "dish_markers": 16,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 1,
+          "\\beggs?\\b": 6,
+          "\\bsesame\\b": 1,
+          "\\bgluten\\b": 2
+        },
+        "dish_markers": {
+          "gluten[- ]free": 2,
+          "vegan": 14
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_4.pdf",
+      "format": "pdf",
+      "url": "https://www.goldendinerny.com/s/goldendiner_menu_dinner.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 4987,
+      "content_hash": "8ca84c678c337673277a90aa72f7650a7f6b76a17f8a5b5dcddfcc2c3c846060",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 10,
+        "dish_markers": 16,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 1,
+          "\\beggs?\\b": 6,
+          "\\bsesame\\b": 1,
+          "\\bgluten\\b": 2
+        },
+        "dish_markers": {
+          "gluten[- ]free": 2,
+          "vegan": 14
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_5.pdf",
+      "format": "pdf",
+      "url": "https://www.goldendinerny.com/s/260620_goldendiner_menu_drinks.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 4270,
+      "content_hash": "4630dc27cb45da1171f7c79cf9b03458b346e354470d88a85a3253894686d1ec",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 1,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {
+          "vegan": 1
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_6.pdf",
+      "format": "pdf",
+      "url": "https://www.goldendinerny.com/s/20261006_GDCateringMenu.pdf",
+      "discovery_method": "menu_page_link",
+      "text_length": 2746,
+      "content_hash": "a422ddb4178893a493d0e97dcf059fc7f24fef692a618c3d2daa7e75692fd134",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 7,
+        "dish_markers": 8,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 1,
+          "\\beggs?\\b": 5,
+          "\\bsesame\\b": 1
+        },
+        "dish_markers": {
+          "vegan": 8
+        },
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 7,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}
