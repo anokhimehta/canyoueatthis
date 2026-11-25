@@ -1,0 +1,132 @@
+{
+  "camis": "test_bungalow",
+  "text_length": 21858,
+  "unique_text_length": 21855,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 33,
+    "named_allergens": 68,
+    "dish_markers": 4,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.bungalowny.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 6453,
+      "content_hash": "66e9037056a8cc3b87dd1ece406d694c105fa84c18842462ceed905282b48a00",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://www.bungalowny.com/menu-landing",
+      "discovery_method": "homepage_link",
+      "text_length": 1061,
+      "content_hash": "ff0b3032373bf59168a60eee8405f3bc53bd1d8d3d3d7778018f310172c09d46",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.html",
+      "format": "html",
+      "url": "https://www.bungalowny.com/menu",
+      "discovery_method": "menu_page_link",
+      "text_length": 3802,
+      "content_hash": "9b3e59d0fde62ba3b76dd7f94cc3521af03fcab88554905aedec43b055a17b25",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 27,
+        "named_allergens": 60,
+        "dish_markers": 4,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {
+          "\\[[^\\]]{0,80}\\b(?:peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|wheat|soy|shellfish|fish)\\b[^\\]]{0,80}\\]": 27
+        },
+        "named_allergens": {
+          "\\bpeanut": 2,
+          "\\btree nut": 6,
+          "\\bnuts?\\b": 6,
+          "\\bdairy\\b": 24,
+          "\\beggs?\\b": 4,
+          "\\bsesame\\b": 2,
+          "\\bgluten\\b": 10,
+          "\\bshellfish\\b": 2,
+          "\\bfish\\b": 1,
+          "\\bwheat\\b": 3
+        },
+        "dish_markers": {
+          "vegan": 4
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_3.html",
+      "format": "html",
+      "url": "https://www.bungalowny.com/cocktail-menu",
+      "discovery_method": "menu_page_link",
+      "text_length": 10539,
+      "content_hash": "c3cf7595df1c10d5f76e8f82476b2be09fb94601aec30c5c22e7571cbce8d4cc",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 6,
+        "named_allergens": 8,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {
+          "\\[[^\\]]{0,80}\\b(?:peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|wheat|soy|shellfish|fish)\\b[^\\]]{0,80}\\]": 6
+        },
+        "named_allergens": {
+          "\\bnuts?\\b": 1,
+          "\\bdairy\\b": 3,
+          "\\beggs?\\b": 1,
+          "\\bsesame\\b": 2,
+          "\\bgluten\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 4,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}

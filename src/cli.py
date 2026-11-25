@@ -10,8 +10,8 @@ Examples (run from the project folder):
   python src/cli.py extract --table data/test_restaurants.csv
 """
 
-import argparse
 import csv
+import json
 import sys
 from functools import partial
 from pathlib import Path
@@ -166,6 +166,8 @@ def run_crawl(args, parser) -> None:
 
 
 def run_extract(args) -> None:
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
     # Get restaurant IDs from either the CSV or --camis.
     if args.table:
         restaurants = load_table(args.table)
@@ -177,7 +179,11 @@ def run_extract(args) -> None:
 
     for camis in camis_list:
         try:
-            result = analyze_restaurant(camis)
+            result = analyze_restaurant(
+                camis,
+                raw_dir=config.RAW_DIR,
+                outcomes_dir=config.OUTCOMES_DIR,
+            )
         except FileNotFoundError as error:
             print(f"\n{camis}: {error}")
             skipped += 1
@@ -185,6 +191,12 @@ def run_extract(args) -> None:
 
         done += 1
 
+        output_file = config.PROCESSED_DIR / f"{camis}.json"
+        output_file.write_text(
+            json.dumps(result, indent=2),
+            encoding="utf-8",
+        )
+        print(f"  Saved processed results: {output_file}")
         print(f"\n{camis}")
         print("  Restaurant-wide results:")
         print(f"    Text length: {result['text_length']} characters "

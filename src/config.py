@@ -6,8 +6,12 @@ from pathlib import Path
 
 # Folders are relative to the project root, so scripts work from any directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
-OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes"
+
+RUN_ID = "pilot_2026-11-24"
+
+RAW_DIR = PROJECT_ROOT / "data" / "raw" / RUN_ID
+OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes" / RUN_ID
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / RUN_ID
 
 # Polite crawling
 USER_AGENT = "NYU-BigData-AllergenStudy/0.1 (am16455@nyu.edu)"

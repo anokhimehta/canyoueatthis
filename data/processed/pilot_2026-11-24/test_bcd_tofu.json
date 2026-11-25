@@ -1,0 +1,238 @@
+{
+  "camis": "test_bcd_tofu",
+  "text_length": 24633,
+  "unique_text_length": 10570,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 0,
+    "named_allergens": 2,
+    "dish_markers": 0,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 1091,
+      "content_hash": "d0d36526b7a843daeaff142cf1fea27b861d9bf99c552645760245b0b90c9498",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/faqs",
+      "discovery_method": "homepage_link",
+      "text_length": 3267,
+      "content_hash": "cd1a876e443959d23e27fab2506d1442e706e3e688945b576c74db9b6c391554",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/view-the-menu",
+      "discovery_method": "homepage_link",
+      "text_length": 3401,
+      "content_hash": "e9d05a47b15c75e84c5ccb8d7516ae86c94944e224a42296d653a823ee088cf2",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_3.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/e32fjq72tsdowkuu39awe9fvgmzzj2",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_4.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/qpim30sul48xcoayc520glxpezkm1n",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": "page_3.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_5.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/41klgatsasjf0ru148bmjc9a47v95o",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": "page_3.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_6.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/ula41j41d7shqn6fdyjeuk3drs5f70",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": "page_3.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_7.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/dhybf5jbaau98663sujqdqq9os540g",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": "page_3.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_8.html",
+      "format": "html",
+      "url": "https://www.bcdtofuhouse.com/food/u2zmfkz1fomczh4wwk4b38i1kziwlv",
+      "discovery_method": "menu_page_link",
+      "text_length": 2811,
+      "content_hash": "2b960496057999c83e00bf4aa052e4e106e862ef41f163416194f559731121af",
+      "duplicate_of": "page_3.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 1,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsoy\\b": 1
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 4,
+  "duplicate_page_count": 5,
+  "skipped_files": []
+}

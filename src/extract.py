@@ -132,7 +132,7 @@ def analyze_page(path: Path, page_metadata: dict = None) -> dict:
     }
 
 
-def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
+def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR, outcomes_dir: Path = config.OUTCOMES_DIR,) -> dict:
     """Analyze saved HTML and PDF files and identify duplicate content."""
     folder = Path(raw_dir) / camis
 
@@ -142,7 +142,7 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
     text, skipped = load_restaurant_text(folder)
 
     # Load crawl metadata to match each saved file with its URL.
-    outcome_file = config.OUTCOMES_DIR / f"{camis}.json"
+    outcome_file = Path(outcomes_dir) / f"{camis}.json"
     page_metadata = {}
 
     if outcome_file.exists():

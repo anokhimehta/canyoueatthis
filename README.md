@@ -14,7 +14,7 @@ pip install -r requirements.txt
 
 Only needed for `--render` (menus built by JavaScript): download the browser once.
 
-```
+```bash
 playwright install chromium
 ```
 
@@ -58,7 +58,31 @@ If the numbers are different, you've got a different version of the file.
 
 The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
 
-### Crawl restaurant websites
+**### Run ID configuration**
+
+Each pipeline run is organized using a `RUN_ID`, configured in `src/config.py`.
+
+Before starting a new data collection run, update the `RUN_ID` in that file:
+
+```python
+RUN_ID = "pilot_2026-11-24"
+```
+
+The `RUN_ID` determines where the pipeline saves its files:
+
+```text
+data/
+├── raw/<RUN_ID>/
+├── outcomes/<RUN_ID>/
+└── processed/<RUN_ID>/
+```
+
+- **New data collection:** Change the `RUN_ID` to create separate folders for the new run.
+- **Rerunning the same collection:** Keep the existing `RUN_ID`. The pipeline will reuse the same folders, and files for restaurants being crawled or extracted again may be overwritten.
+
+Keeping the same `RUN_ID` is useful when testing changes or rerunning a collection. Use a new `RUN_ID` when you want to keep a separate copy of a previous collection.
+
+**### Crawl restaurant websites**
 
 To crawl one restaurant, provide its restaurant ID, name, and website:
 
@@ -88,7 +112,7 @@ python src/cli.py crawl --table path/to/restaurants.csv --limit 20
 
 By default, the crawler skips restaurants that already have saved crawl results. Use `--force` to crawl them again.
 
-### Extract allergen-related information
+**### Extract allergen-related information**
 
 After crawling, extract information for one or more restaurants using their IDs:
 
