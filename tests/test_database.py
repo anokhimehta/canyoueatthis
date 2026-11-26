@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "src")
 )
 
-from database import connect, initialize_database
-
+from database import connect, initialize_database, upsert_restaurants
 
 class DatabaseTests(unittest.TestCase):
 
@@ -113,6 +113,112 @@ class DatabaseTests(unittest.TestCase):
         ).fetchone()
 
         self.assertEqual(row["total"], 2)
+
+
+    def test_upsert_inserts_restaurants(self):
+        restaurants = [
+            {
+                "camis": "test_001",
+                "name": "Restaurant One",
+                "url": "https://example.com",
+            },
+            {
+                "camis": "test_002",
+                "name": "Restaurant Two",
+                "url": "https://example.org",
+            },
+        ]
+
+        upsert_restaurants(restaurants, self.db_path)
+
+        rows = self.connection.execute(
+            "SELECT * FROM restaurants"
+        ).fetchall()
+
+        self.assertEqual(len(rows), 2)
+
+    def test_upsert_updates_without_duplicates(self):
+        restaurant = {
+            "camis": "test_001",
+            "name": "Original Name",
+            "url": "https://example.com",
+        }
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        restaurant["name"] = "Updated Name"
+        restaurant["url"] = "https://updated.com"
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        rows = self.connection.execute(
+            "SELECT * FROM restaurants"
+        ).fetchall()
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Updated Name")
+        self.assertEqual(
+            rows[0]["website_url"], "https://updated.com"
+        )
+
+    def test_upsert_preserves_existing_optional_metadata(self):
+        restaurant = {
+            "camis": "test_001",
+            "name": "Test Restaurant",
+            "url": "https://example.com",
+            "borough": "Brooklyn",
+            "cuisine": "Italian",
+            "zip_code": "11201",
+        }
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        updated_restaurant = {
+            "camis": "test_001",
+            "name": "Updated Restaurant",
+            "url": "https://example.com",
+        }
+
+        upsert_restaurants(
+            [updated_restaurant], self.db_path
+        )
+
+        row = self.connection.execute(
+            "SELECT * FROM restaurants WHERE camis = ?",
+            ("test_001",),
+        ).fetchone()
+
+        self.assertEqual(row["name"], "Updated Restaurant")
+        self.assertEqual(row["borough"], "Brooklyn")
+        self.assertEqual(row["cuisine"], "Italian")
+        self.assertEqual(row["zip_code"], "11201")
+
+    def test_upsert_preserves_crawl_history(self):
+        restaurant = {
+            "camis": "test_001",
+            "name": "Original Name",
+            "url": "https://example.com",
+        }
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        self.insert_crawl("crawl_001")
+        self.connection.commit()
+
+        restaurant["name"] = "Updated Name"
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        row = self.connection.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM crawl_runs
+            WHERE camis = ?
+            """,
+            ("test_001",),
+        ).fetchone()
+
+        self.assertEqual(row["total"], 1)
 
 
 if __name__ == "__main__":

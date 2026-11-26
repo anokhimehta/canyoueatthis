@@ -15,38 +15,56 @@ import json
 import sys
 from functools import partial
 from pathlib import Path
+import argparse
 
 import config
 from crawl import crawl_batch
 from extract import analyze_restaurant
 from render import RenderedFetcher, crawl_site_auto, render_summary
+from database import initialize_database, upsert_restaurants
+
 
 
 def load_table(path: Path) -> list:
-    """Read a CSV with columns camis, name, url (column names are not case-sensitive)."""
+    """Read restaurant records from a CSV."""
+
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
 
         if reader.fieldnames is None:
             raise ValueError(f"{path} is empty")
 
-        columns = {name.strip().lower(): name for name in reader.fieldnames}
+        columns = {
+            name.strip().lower(): name
+            for name in reader.fieldnames
+        }
+
         missing = {"camis", "name", "url"} - set(columns)
 
         if missing:
             raise ValueError(
-                f"{path} is missing column(s): {', '.join(sorted(missing))}"
+                f"{path} is missing column(s): "
+                f"{', '.join(sorted(missing))}"
             )
 
-        return [
-            {
+        restaurants = []
+
+        for row in reader:
+            restaurant = {
                 "camis": row[columns["camis"]].strip(),
                 "name": row[columns["name"]].strip(),
                 "url": (row[columns["url"]] or "").strip(),
             }
-            for row in reader
-        ]
 
+            for field in ("borough", "cuisine", "zip_code"):
+                if field in columns:
+                    restaurant[field] = (
+                        row[columns[field]] or ""
+                    ).strip() or None
+
+            restaurants.append(restaurant)
+
+        return restaurants
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -132,7 +150,11 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
+    initialize_database()
+    upsert_restaurants(restaurants)
+
     done = skipped = 0
+    
     crawl_fn = None
     if args.render != "never":
         crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)

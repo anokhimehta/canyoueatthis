@@ -11,7 +11,10 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS restaurants (
     camis TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    website_url TEXT
+    website_url TEXT,
+    borough TEXT,
+    cuisine TEXT,
+    zip_code TEXT
 );
 
 CREATE TABLE IF NOT EXISTS crawl_runs (
@@ -99,6 +102,55 @@ def initialize_database(
     finally:
         connection.close()
 
+
+def upsert_restaurants(
+    restaurants: list,
+    db_path: Path = config.DATABASE_PATH,
+) -> None:
+    """Insert restaurants or update existing restaurant metadata."""
+
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            connection.executemany(
+                """
+                INSERT INTO restaurants (
+                    camis,
+                    name,
+                    website_url,
+                    borough,
+                    cuisine,
+                    zip_code
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(camis) DO UPDATE SET
+                    name = excluded.name,
+                    website_url = excluded.website_url,
+                    borough = COALESCE(
+                        excluded.borough, restaurants.borough
+                    ),
+                    cuisine = COALESCE(
+                        excluded.cuisine, restaurants.cuisine
+                    ),
+                    zip_code = COALESCE(
+                        excluded.zip_code, restaurants.zip_code
+                    )
+                """,
+                [
+                    (
+                        restaurant["camis"],
+                        restaurant["name"],
+                        restaurant.get("url"),
+                        restaurant.get("borough") or None,
+                        restaurant.get("cuisine") or None,
+                        restaurant.get("zip_code") or None,
+                    )
+                    for restaurant in restaurants
+                ],
+            )
+    finally:
+        connection.close()
 
 if __name__ == "__main__":
     initialize_database()
