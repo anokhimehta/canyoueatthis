@@ -1,6 +1,7 @@
 
 """Tests for SQLite database initialization and constraints."""
 
+import json
 import sqlite3
 import sys
 import tempfile
@@ -12,7 +13,14 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "src")
 )
 
-from database import connect, initialize_database, upsert_restaurants
+from database import (
+    connect,
+    initialize_database,
+    upsert_restaurants,
+    start_crawl,
+    complete_crawl,
+    fail_crawl,
+)
 
 class DatabaseTests(unittest.TestCase):
 
@@ -26,6 +34,21 @@ class DatabaseTests(unittest.TestCase):
 
         self.connection = connect(self.db_path)
         self.addCleanup(self.connection.close)
+
+    def create_crawl_attempt(self):
+        restaurant = {
+            "camis": "test_001",
+            "name": "Test Restaurant",
+            "url": "https://example.com",
+        }
+
+        upsert_restaurants([restaurant], self.db_path)
+
+        return start_crawl(
+            restaurant,
+            run_id="test_run",
+            db_path=self.db_path,
+        )
 
     def insert_restaurant(self):
         self.connection.execute(
@@ -219,6 +242,216 @@ class DatabaseTests(unittest.TestCase):
         ).fetchone()
 
         self.assertEqual(row["total"], 1)
+
+
+    def test_start_crawl_creates_running_attempt(self):
+        crawl_id = self.create_crawl_attempt()
+
+        row = self.connection.execute(
+            "SELECT * FROM crawl_runs WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchone()
+
+        self.assertIsNotNone(row)
+        self.assertEqual(row["camis"], "test_001")
+        self.assertEqual(row["run_id"], "test_run")
+        self.assertEqual(row["outcome"], "running")
+        self.assertIsNotNone(row["started_at"])
+        self.assertIsNone(row["completed_at"])
+
+
+    def test_start_crawl_preserves_multiple_attempts(self):
+        first_id = self.create_crawl_attempt()
+        second_id = self.create_crawl_attempt()
+
+        self.assertNotEqual(first_id, second_id)
+
+        row = self.connection.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM crawl_runs
+            WHERE camis = ?
+            """,
+            ("test_001",),
+        ).fetchone()
+
+        self.assertEqual(row["total"], 2)
+
+
+    def test_complete_crawl_saves_outcome_and_pages(self):
+        crawl_id = self.create_crawl_attempt()
+
+        raw_folder = Path(self.temp_dir.name) / crawl_id
+
+        record = {
+            "outcome": "ok",
+            "menu_discovery_status": "menu_links_unavailable",
+            "platforms": ["resy"],
+            "pages": [
+                {
+                    "url": "https://example.com",
+                    "status": "ok",
+                    "file": "page_0.html",
+                    "discovery_method": "restaurant_website",
+                    "depth": 0,
+                },
+                {
+                    "url": "https://example.com/menu",
+                    "status": "http_404",
+                    "file": None,
+                    "discovery_method": "homepage_link",
+                    "depth": 1,
+                },
+            ],
+        }
+
+        complete_crawl(
+            crawl_id,
+            record,
+            raw_folder,
+            db_path=self.db_path,
+        )
+
+        crawl = self.connection.execute(
+            "SELECT * FROM crawl_runs WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchone()
+
+        self.assertEqual(crawl["outcome"], "ok")
+        self.assertIsNotNone(crawl["completed_at"])
+        self.assertEqual(
+            crawl["menu_discovery_status"],
+            "menu_links_unavailable",
+        )
+        self.assertEqual(
+            json.loads(crawl["metadata_json"]),
+            record,
+        )
+
+        pages = self.connection.execute(
+            """
+            SELECT * FROM pages
+            WHERE crawl_id = ?
+            ORDER BY depth
+            """,
+            (crawl_id,),
+        ).fetchall()
+
+        self.assertEqual(len(pages), 2)
+
+        self.assertEqual(pages[0]["status"], "ok")
+        self.assertEqual(
+            pages[0]["file_path"],
+            str(raw_folder / "page_0.html"),
+        )
+
+        self.assertEqual(pages[1]["status"], "http_404")
+        self.assertIsNone(pages[1]["file_path"])
+
+
+    def test_complete_crawl_without_pages(self):
+        crawl_id = self.create_crawl_attempt()
+
+        record = {
+            "outcome": "no_website",
+            "menu_discovery_status": "no_website",
+            "pages": [],
+            "platforms": [],
+        }
+
+        complete_crawl(
+            crawl_id,
+            record,
+            Path(self.temp_dir.name),
+            db_path=self.db_path,
+        )
+
+        row = self.connection.execute(
+            "SELECT * FROM crawl_runs WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchone()
+
+        self.assertEqual(row["outcome"], "no_website")
+        self.assertIsNotNone(row["completed_at"])
+
+        pages = self.connection.execute(
+            "SELECT * FROM pages WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchall()
+
+        self.assertEqual(len(pages), 0)
+
+
+    def test_fail_crawl_records_error(self):
+        crawl_id = self.create_crawl_attempt()
+
+        fail_crawl(
+            crawl_id,
+            RuntimeError("Unexpected crawler failure"),
+            db_path=self.db_path,
+        )
+
+        row = self.connection.execute(
+            "SELECT * FROM crawl_runs WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchone()
+
+        self.assertEqual(row["outcome"], "error")
+        self.assertIsNotNone(row["completed_at"])
+
+        metadata = json.loads(row["metadata_json"])
+
+        self.assertEqual(
+            metadata["error_type"],
+            "RuntimeError",
+        )
+        self.assertEqual(
+            metadata["error_message"],
+            "Unexpected crawler failure",
+        )
+
+
+    def test_complete_crawl_rolls_back_on_invalid_page(self):
+        crawl_id = self.create_crawl_attempt()
+
+        record = {
+            "outcome": "ok",
+            "pages": [
+                {
+                    "url": "https://example.com",
+                    "status": "ok",
+                    "file": "page_0.html",
+                },
+                {
+                    "url": None,
+                    "status": "ok",
+                    "file": "page_1.html",
+                },
+            ],
+        }
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            complete_crawl(
+                crawl_id,
+                record,
+                Path(self.temp_dir.name),
+                db_path=self.db_path,
+            )
+
+        row = self.connection.execute(
+            "SELECT * FROM crawl_runs WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchone()
+
+        self.assertEqual(row["outcome"], "running")
+        self.assertIsNone(row["completed_at"])
+
+        pages = self.connection.execute(
+            "SELECT * FROM pages WHERE crawl_id = ?",
+            (crawl_id,),
+        ).fetchall()
+
+        self.assertEqual(len(pages), 0)
 
 
 if __name__ == "__main__":

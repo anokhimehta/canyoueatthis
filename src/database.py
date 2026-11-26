@@ -4,6 +4,9 @@
 import sqlite3
 from pathlib import Path
 
+import json
+from datetime import datetime, timezone
+from uuid import uuid4
 import config
 
 
@@ -149,6 +152,156 @@ def upsert_restaurants(
                     for restaurant in restaurants
                 ],
             )
+    finally:
+        connection.close()
+
+def utc_now() -> str:
+    """Return the current UTC timestamp."""
+    return datetime.now(timezone.utc).isoformat(
+        timespec="seconds"
+    )
+
+
+def start_crawl(
+    restaurant: dict,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
+) -> str:
+    """Register a new crawl attempt and return its ID."""
+
+    crawl_id = str(uuid4())
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            connection.execute(
+                """
+                INSERT INTO crawl_runs (
+                    crawl_id,
+                    camis,
+                    run_id,
+                    website_url,
+                    started_at,
+                    outcome
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    crawl_id,
+                    restaurant["camis"],
+                    run_id,
+                    restaurant.get("url"),
+                    utc_now(),
+                    "running",
+                ),
+            )
+    finally:
+        connection.close()
+
+    return crawl_id
+
+def complete_crawl(
+    crawl_id: str,
+    record: dict,
+    raw_folder: Path,
+    db_path: Path = config.DATABASE_PATH,
+) -> None:
+    """Save a crawl's final outcome and page records."""
+
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            cursor = connection.execute(
+                """
+                UPDATE crawl_runs
+                SET completed_at = ?,
+                    outcome = ?,
+                    menu_discovery_status = ?,
+                    metadata_json = ?
+                WHERE crawl_id = ?
+                    AND outcome = 'running'
+                """,
+                (
+                    utc_now(),
+                    record["outcome"],
+                    record.get("menu_discovery_status"),
+                    json.dumps(record),
+                    crawl_id,
+                ),
+            )
+
+            if cursor.rowcount != 1:
+                raise ValueError(
+                    f"No running crawl found: {crawl_id}"
+                )
+
+            connection.executemany(
+                """
+                INSERT INTO pages (
+                    page_id,
+                    crawl_id,
+                    url,
+                    status,
+                    file_path,
+                    discovery_method,
+                    depth
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        str(uuid4()),
+                        crawl_id,
+                        page["url"],
+                        page["status"],
+                        str(raw_folder / page["file"])
+                        if page.get("file")
+                        else None,
+                        page.get("discovery_method"),
+                        page.get("depth"),
+                    )
+                    for page in record["pages"]
+                ],
+            )
+    finally:
+        connection.close()
+
+def fail_crawl(
+    crawl_id: str,
+    error: Exception,
+    db_path: Path = config.DATABASE_PATH,
+) -> None:
+    """Record an unexpected crawl exception."""
+
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            cursor = connection.execute(
+                """
+                UPDATE crawl_runs
+                SET completed_at = ?,
+                    outcome = ?,
+                    metadata_json = ?
+                WHERE crawl_id = ?
+                    AND outcome = 'running'
+                """,
+                (
+                    utc_now(),
+                    "error",
+                    json.dumps({
+                        "error_type": type(error).__name__,
+                        "error_message": str(error),
+                    }),
+                    crawl_id,
+                ),
+            )
+
+            if cursor.rowcount != 1:
+                raise ValueError(
+                    f"No running crawl found: {crawl_id}"
+                )
     finally:
         connection.close()
 
