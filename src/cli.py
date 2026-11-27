@@ -159,7 +159,13 @@ def run_crawl(args, parser) -> None:
     if args.render != "never":
         crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
 
-    for restaurant, record in crawl_batch(restaurants, force=args.force, crawl_fn=crawl_fn):
+    for restaurant, record in crawl_batch(
+    restaurants,
+    force=args.force,
+    crawl_fn=crawl_fn,
+    persist=True,
+    run_id=args.run_id if args.run_id else config.RUN_ID,
+    ):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
         if record is None:

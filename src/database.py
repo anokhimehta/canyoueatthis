@@ -305,6 +305,34 @@ def fail_crawl(
     finally:
         connection.close()
 
+def has_completed_crawl(
+    camis: str,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
+) -> bool:
+    """Check whether a restaurant has a finished crawl in this run."""
+
+    connection = connect(db_path)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT 1
+            FROM crawl_runs
+            WHERE camis = ?
+                AND run_id = ?
+                AND completed_at IS NOT NULL
+                AND outcome NOT IN ('running', 'error')
+            LIMIT 1
+            """,
+            (camis, run_id),
+        ).fetchone()
+
+        return row is not None
+
+    finally:
+        connection.close()
+        
 if __name__ == "__main__":
     initialize_database()
     print(f"Database initialized: {config.DATABASE_PATH}")
