@@ -800,6 +800,69 @@ class DatabaseTests(unittest.TestCase):
 
         self.assertEqual(count, 0)
 
+    def test_complete_extraction_not_evaluated(self):
+        extraction_id = self.create_extraction_attempt()
+
+        result = {
+            "camis": "test_001",
+            "reason": "no_readable_text",
+            "pages": [],
+        }
+
+        complete_extraction(
+            extraction_id,
+            result,
+            db_path=self.db_path,
+            status="not_evaluated",
+        )
+
+        row = self.connection.execute(
+            """
+            SELECT status, result_json
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "not_evaluated")
+        self.assertEqual(
+            json.loads(row["result_json"]),
+            result,
+        )
+
+        count = self.connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM signals
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()[0]
+
+        self.assertEqual(count, 0)
+
+    def test_complete_extraction_rejects_invalid_status(self):
+        extraction_id = self.create_extraction_attempt()
+
+        with self.assertRaises(ValueError):
+            complete_extraction(
+                extraction_id,
+                {"pages": []},
+                db_path=self.db_path,
+                status="invalid",
+            )
+
+        row = self.connection.execute(
+            """
+            SELECT status
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "running")
 
 if __name__ == "__main__":
     unittest.main()

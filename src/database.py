@@ -400,13 +400,17 @@ def start_extraction(
 
     return extraction_id
 
-
 def complete_extraction(
     extraction_id: str,
     result: dict,
     db_path: Path = config.DATABASE_PATH,
+    *,
+    status: str = "completed",
 ) -> None:
     """Persist extraction results and page-level signals."""
+
+    if status not in {"completed", "not_evaluated"}:
+        raise ValueError(f"Invalid extraction status: {status}")
 
     connection = connect(db_path)
 
@@ -490,7 +494,7 @@ def complete_extraction(
                 WHERE extraction_id = ?
                 """,
                 (
-                    "completed",
+                    status,
                     json.dumps(result),
                     extraction_id,
                 ),
