@@ -8,6 +8,13 @@ from fetch import fetch_page
 from find_links import find_page_links, section_menu_urls
 from urllib.parse import urlsplit, urlunsplit
 
+from database import (
+    start_crawl,
+    complete_crawl,
+    fail_crawl,
+    has_completed_crawl,
+)
+
 def _extension(content_type: str) -> str:
     content_type = (content_type or "").lower()
     if "pdf" in content_type:
@@ -215,22 +222,120 @@ def crawl_site(
     return record
 
 
+def crawl_with_persistence(
+    restaurant: dict,
+    *,
+    crawl_fn=None,
+    raw_dir: Path = config.RAW_DIR,
+    outcomes_dir: Path = config.OUTCOMES_DIR,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
+    **crawl_kwargs,
+) -> dict:
+    """Execute and persist one logical crawl attempt."""
+
+    crawl_id = start_crawl(
+        restaurant,
+        run_id=run_id,
+        db_path=db_path,
+    )
+
+    attempt_raw_dir = Path(raw_dir) / crawl_id
+    attempt_outcomes_dir = Path(outcomes_dir) / crawl_id
+
+    try:
+        record = (crawl_fn or crawl_site)(
+            restaurant["camis"],
+            restaurant["name"],
+            restaurant["url"],
+            raw_dir=attempt_raw_dir,
+            outcomes_dir=attempt_outcomes_dir,
+            **crawl_kwargs,
+        )
+
+        record["crawl_id"] = crawl_id
+        record["run_id"] = run_id
+
+        raw_folder = attempt_raw_dir / restaurant["camis"]
+
+        # Include the identifiers in the saved outcome JSON.
+        outcome_file = (
+            attempt_outcomes_dir / f"{restaurant['camis']}.json"
+        )
+        outcome_file.write_text(
+            json.dumps(record, indent=2),
+            encoding="utf-8",
+        )
+
+        complete_crawl(
+            crawl_id,
+            record,
+            raw_folder.resolve().relative_to(
+                config.PROJECT_ROOT.resolve()
+            ),
+            db_path=db_path,
+        )
+
+    except Exception as error:
+        fail_crawl(
+            crawl_id,
+            error,
+            db_path=db_path,
+        )
+        raise
+
+    return record
+
+
+
 def crawl_batch(
     restaurants,
     *,
     force: bool = False,
     outcomes_dir: Path = config.OUTCOMES_DIR,
     crawl_fn=None,
+    persist: bool = False,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
     **crawl_kwargs,
 ):
-    """Yield (restaurant, record); record is None when already completed."""
+    """Yield (restaurant, record); None means already completed."""
+
     for restaurant in restaurants:
-        already_done = (outcomes_dir / f"{restaurant['camis']}.json").exists()
+        camis = restaurant["camis"]
+
+        if persist:
+            already_done = has_completed_crawl(
+                camis,
+                run_id=run_id,
+                db_path=db_path,
+            )
+        else:
+            already_done = (
+                Path(outcomes_dir) / f"{camis}.json"
+            ).exists()
+
         if already_done and not force:
             yield restaurant, None
             continue
-        record = (crawl_fn or crawl_site)(
-            restaurant["camis"], restaurant["name"], restaurant["url"],
-            outcomes_dir=outcomes_dir, **crawl_kwargs,
-        )
+
+        if persist:
+            record = crawl_with_persistence(
+                restaurant,
+                crawl_fn=crawl_fn,
+                outcomes_dir=outcomes_dir,
+                run_id=run_id,
+                db_path=db_path,
+                **crawl_kwargs,
+            )
+        else:
+            record = (crawl_fn or crawl_site)(
+                camis,
+                restaurant["name"],
+                restaurant["url"],
+                outcomes_dir=outcomes_dir,
+                **crawl_kwargs,
+            )
+
         yield restaurant, record
+

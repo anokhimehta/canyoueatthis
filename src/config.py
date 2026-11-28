@@ -129,3 +129,8 @@ SIGNAL_LABELS = {
     "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
     "cross_contact": "Cross-contact or cross-contamination warnings",
 }
+
+DATABASE_DIR = PROJECT_ROOT / "data" / "database"
+DATABASE_PATH = DATABASE_DIR / "restaurants.db"
+
+DETECTOR_VERSION = "1.0"
