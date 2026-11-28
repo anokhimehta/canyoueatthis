@@ -13,7 +13,7 @@ sys.path.insert(
 )
 
 import config
-from cli import build_parser, run_extract
+from cli import build_parser, run_crawl, run_extract
 
 
 class CLITests(unittest.TestCase):
@@ -69,7 +69,29 @@ class CLITests(unittest.TestCase):
                     run_extract(args)
 
         return output.getvalue(), extractor
+    def run_cli_crawl(self, extra_args=None):
+        args = self.parser.parse_args([
+            "crawl",
+            "--camis", "test_001",
+            "--name", "Test Restaurant",
+            "--url", "https://example.com",
+            "--run-id", "test_run",
+            *(extra_args or []),
+        ])
 
+        output = io.StringIO()
+
+        with mock.patch("cli.initialize_database"):
+            with mock.patch("cli.upsert_restaurants"):
+                with mock.patch(
+                    "cli.crawl_batch",
+                    return_value=[],
+                ) as crawler:
+                    with redirect_stdout(output):
+                        run_crawl(args, self.parser)
+
+        return output.getvalue(), crawler
+    
     def test_default_run_id(self):
         args = self.parser.parse_args([
             "extract",
@@ -87,6 +109,41 @@ class CLITests(unittest.TestCase):
 
         self.assertEqual(args.run_id, "custom_run")
 
+    def test_crawl_forwards_worker_count(self):
+        _, crawler = self.run_cli_crawl([
+            "--workers", "8",
+        ])
+
+        crawler.assert_called_once()
+
+        self.assertEqual(
+            crawler.call_args.kwargs["workers"],
+            8,
+        )
+
+    def test_crawl_uses_isolated_browser(self):
+        with mock.patch(
+            "cli.crawl_site_isolated"
+        ) as isolated_crawler:
+
+            _, crawler = self.run_cli_crawl([
+                "--render", "auto",
+            ])
+
+            crawler.assert_called_once()
+
+            crawl_fn = crawler.call_args.kwargs["crawl_fn"]
+
+            self.assertIs(
+                crawl_fn.func,
+                isolated_crawler,
+            )
+
+            self.assertEqual(
+                crawl_fn.keywords["mode"],
+                "auto",
+            )
+        
     def test_extraction_uses_run_directories(self):
         result = self.make_result()
 

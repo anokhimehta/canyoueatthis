@@ -5,8 +5,11 @@ from pathlib import Path
 
 import config
 from fetch import fetch_page
-from find_links import find_page_links, section_menu_urls
 from urllib.parse import urlsplit, urlunsplit
+from find_links import find_page_links, section_menu_urls
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from threading import Lock
 
 from database import (
     start_crawl,
@@ -286,8 +289,6 @@ def crawl_with_persistence(
 
     return record
 
-
-
 def crawl_batch(
     restaurants,
     *,
@@ -297,45 +298,124 @@ def crawl_batch(
     persist: bool = False,
     run_id: str = config.RUN_ID,
     db_path: Path = config.DATABASE_PATH,
+    workers: int = 1,
     **crawl_kwargs,
 ):
-    """Yield (restaurant, record); None means already completed."""
+    """Process restaurants sequentially or concurrently."""
+
+    if workers < 1:
+        raise ValueError("workers must be at least 1")
+
+    options = {
+        "force": force,
+        "outcomes_dir": outcomes_dir,
+        "crawl_fn": crawl_fn,
+        "persist": persist,
+        "run_id": run_id,
+        "db_path": db_path,
+        **crawl_kwargs,
+    }
+
+    def safe_crawl(restaurant):
+        try:
+            return _crawl_one(restaurant, **options)
+        except Exception as error:
+            return restaurant, {
+                "outcome": "error",
+                "error_type": type(error).__name__,
+                "error_message": str(error),
+                "pages": [],
+                "platforms": [],
+            }
+
+    if workers == 1:
+        for restaurant in restaurants:
+            yield safe_crawl(restaurant)
+        return
+
+    restaurants = list(restaurants)
+
+    domain_locks = {}
 
     for restaurant in restaurants:
-        camis = restaurant["camis"]
+        domain = _get_domain(restaurant["url"])
 
-        if persist:
-            already_done = has_completed_crawl(
-                camis,
-                run_id=run_id,
-                db_path=db_path,
-            )
-        else:
-            already_done = (
-                Path(outcomes_dir) / f"{camis}.json"
-            ).exists()
+        if domain and domain not in domain_locks:
+            domain_locks[domain] = Lock()
 
-        if already_done and not force:
-            yield restaurant, None
-            continue
+    def crawl_with_lock(restaurant):
+        domain = _get_domain(restaurant["url"])
 
-        if persist:
-            record = crawl_with_persistence(
-                restaurant,
-                crawl_fn=crawl_fn,
-                outcomes_dir=outcomes_dir,
-                run_id=run_id,
-                db_path=db_path,
-                **crawl_kwargs,
-            )
-        else:
-            record = (crawl_fn or crawl_site)(
-                camis,
-                restaurant["name"],
-                restaurant["url"],
-                outcomes_dir=outcomes_dir,
-                **crawl_kwargs,
-            )
+        if not domain:
+            return safe_crawl(restaurant)
 
-        yield restaurant, record
+        with domain_locks[domain]:
+            return safe_crawl(restaurant)
 
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = [
+            executor.submit(crawl_with_lock, restaurant)
+            for restaurant in restaurants
+        ]
+
+        for future in as_completed(futures):
+            yield future.result()
+            
+def _get_domain(url: str) -> str:
+    """Return a normalized hostname for crawl coordination."""
+
+    hostname = (urlsplit(url).hostname or "").lower()
+
+    if hostname.startswith("www."):
+        hostname = hostname[4:]
+
+    return hostname
+
+def _crawl_one(
+    restaurant: dict,
+    *,
+    force: bool = False,
+    outcomes_dir: Path = config.OUTCOMES_DIR,
+    crawl_fn=None,
+    persist: bool = False,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
+    **crawl_kwargs,
+) -> tuple:
+    """Process one restaurant, skipping completed crawls."""
+
+    camis = restaurant["camis"]
+
+    if persist:
+        already_done = has_completed_crawl(
+            camis,
+            run_id=run_id,
+            db_path=db_path,
+        )
+    else:
+        already_done = (
+            Path(outcomes_dir) / f"{camis}.json"
+        ).exists()
+
+    if already_done and not force:
+        return restaurant, None
+
+    if persist:
+        record = crawl_with_persistence(
+            restaurant,
+            crawl_fn=crawl_fn,
+            outcomes_dir=outcomes_dir,
+            run_id=run_id,
+            db_path=db_path,
+            **crawl_kwargs,
+        )
+    else:
+        record = (crawl_fn or crawl_site)(
+            camis,
+            restaurant["name"],
+            restaurant["url"],
+            outcomes_dir=outcomes_dir,
+            **crawl_kwargs,
+        )
+
+    return restaurant, record

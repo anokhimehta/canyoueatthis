@@ -254,6 +254,26 @@ def crawl_site_auto(camis, name, url, *, render_fn, mode="auto", **crawl_kwargs)
     return _write_render_info(record, outcomes_dir, info)
 
 
+def crawl_site_isolated(
+    camis,
+    name,
+    url,
+    *,
+    mode="auto",
+    **crawl_kwargs,
+) -> dict:
+    """Crawl with an isolated browser fetcher."""
+
+    with RenderedFetcher() as render_fn:
+        return crawl_site_auto(
+            camis,
+            name,
+            url,
+            render_fn=render_fn,
+            mode=mode,
+            **crawl_kwargs,
+        )
+    
 def render_summary(outcomes_dir=config.OUTCOMES_DIR) -> dict:
     """Summarize browser usage across saved crawl attempts."""
     total = needed = used = helped = 0
