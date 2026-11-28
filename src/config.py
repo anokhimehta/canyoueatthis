@@ -84,9 +84,8 @@ SIGNAL_PATTERNS = {
         r"please alert (?:your )?server",
     ],
     "allergen_disclosure": [
-        r"allergy information",
         r"allergen(?:s)?\s*[:\-]",
-        rf"\b(?:contains|may contain|made with|prepared with)\s+(?:the )?(?:{ALLERGEN_WORDS})\b",
+        rf"\b(?:contains|may contain)\s+(?:the )?(?:{ALLERGEN_WORDS})\b",
         BRACKETED_ALLERGEN_TAG,
     ],
     "named_allergens": [
@@ -105,7 +104,7 @@ SIGNAL_PATTERNS = {
     "dish_markers": [
         r"\bGF\b",
         r"\bDF\b",
-        r"\bV\b",
+        r"(?<!&)\bV\b(?!&)",
         r"gluten[- ]free",
         r"dairy[- ]free",
         r"vegan",
@@ -114,12 +113,17 @@ SIGNAL_PATTERNS = {
         r"cross[- ]contamination",
         r"cross[- ]contact",
         r"shared (fryer|kitchen|equipment)",
+        r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
     ],
 }
 
 # These tags are uppercase on menus. Matching them case-insensitively
 # would hit ordinary words.
-CASE_SENSITIVE_PATTERNS = {r"\bGF\b", r"\bDF\b", r"\bV\b"}
+CASE_SENSITIVE_PATTERNS = {
+    r"\bGF\b",
+    r"\bDF\b",
+    r"(?<!&)\bV\b(?!&)",
+}
 
 # Plain-English names for reports
 SIGNAL_LABELS = {
@@ -133,4 +137,4 @@ SIGNAL_LABELS = {
 DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
-DETECTOR_VERSION = "1.0"
+DETECTOR_VERSION = "1.2"
