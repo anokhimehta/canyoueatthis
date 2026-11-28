@@ -255,10 +255,10 @@ def crawl_site_auto(camis, name, url, *, render_fn, mode="auto", **crawl_kwargs)
 
 
 def render_summary(outcomes_dir=config.OUTCOMES_DIR) -> dict:
-    """Count how many crawled restaurants needed a browser, from the saved outcome files."""
+    """Summarize browser usage across saved crawl attempts."""
     total = needed = used = helped = 0
     reasons = Counter()
-    for path in sorted(Path(outcomes_dir).glob("*.json")):
+    for path in sorted(Path(outcomes_dir).rglob("*.json")):
         info = json.loads(path.read_text(encoding="utf-8")).get("render")
         if not info:
             continue  # crawled before automatic rendering existed

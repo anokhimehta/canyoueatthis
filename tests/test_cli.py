@@ -165,3 +165,42 @@ class CLITests(unittest.TestCase):
         self.assertIn("Reason: no_website", output)
         self.assertNotIn("0 matches", output)
 
+    def test_summary_custom_run_id(self):
+        args = self.parser.parse_args([
+            "summary",
+            "--run-id", "custom_run",
+        ])
+
+        self.assertEqual(args.run_id, "custom_run")
+
+    def test_summary_reads_nested_outcomes(self):
+        from render import render_summary
+
+        outcomes_dir = self.root / "outcomes"
+
+        for crawl_id in ("crawl_001", "crawl_002"):
+            folder = outcomes_dir / crawl_id
+            folder.mkdir(parents=True)
+
+            record = {
+                "render": {
+                    "needed": True,
+                    "used": True,
+                    "helped": True,
+                    "reasons": {},
+                }
+            }
+
+            (folder / "test_001.json").write_text(
+                json.dumps(record),
+                encoding="utf-8",
+            )
+
+        result = render_summary(
+            outcomes_dir=outcomes_dir
+        )
+
+        self.assertEqual(result["restaurants"], 2)
+        self.assertEqual(result["needed_browser"], 2)
+        self.assertEqual(result["browser_used"], 2)
+        self.assertEqual(result["browser_helped"], 2)

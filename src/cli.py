@@ -71,24 +71,46 @@ def build_parser() -> argparse.ArgumentParser:
         description="Crawl restaurant websites and look for allergen information."
     )
 
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(
+        dest="command",
+        required=True,
+    )
 
     # Crawl command
     crawl = commands.add_parser(
         "crawl",
-        help="download a restaurant's homepage and menu pages"
+        help="download a restaurant's homepage and menu pages",
     )
 
-    crawl.add_argument("--camis", help="restaurant ID. With --table, crawls only this restaurant")
-    crawl.add_argument("--name", help="restaurant name (single restaurant mode)")
-    crawl.add_argument("--url", help="restaurant website (single restaurant mode)")
-    crawl.add_argument("--table", type=Path, help="CSV with columns camis, name, url")
-    crawl.add_argument("--limit", type=int, help="with --table, crawl at most this many restaurants")
-    crawl.add_argument("--force", action="store_true", help="crawl again even if results already exist")
     crawl.add_argument(
-        "--render", nargs="?", const="always", default="auto", choices=["auto", "always", "never"],
-        help="headless browser for menus built by JavaScript. auto (default): only when a page "
-             "looks like an empty shell. always: every page. never: plain downloads only")
+        "--camis",
+        help="restaurant ID. With --table, crawls only this restaurant",
+    )
+    crawl.add_argument("--name", help="restaurant name")
+    crawl.add_argument("--url", help="restaurant website")
+    crawl.add_argument(
+        "--table",
+        type=Path,
+        help="CSV with columns camis, name, url",
+    )
+    crawl.add_argument(
+        "--limit",
+        type=int,
+        help="with --table, crawl at most this many restaurants",
+    )
+    crawl.add_argument(
+        "--force",
+        action="store_true",
+        help="crawl again even if results already exist",
+    )
+    crawl.add_argument(
+        "--render",
+        nargs="?",
+        const="always",
+        default="auto",
+        choices=["auto", "always", "never"],
+        help="headless browser rendering mode",
+    )
     crawl.add_argument(
         "--run-id",
         default=config.RUN_ID,
@@ -98,32 +120,42 @@ def build_parser() -> argparse.ArgumentParser:
     # Extract command
     extract = commands.add_parser(
         "extract",
-        help="look for allergen language in saved pages"
+        help="look for allergen language in saved pages",
     )
 
-    extract_group = extract.add_mutually_exclusive_group(required=True)
+    extract_group = extract.add_mutually_exclusive_group(
+        required=True
+    )
 
     extract_group.add_argument(
         "--camis",
         nargs="+",
-        help="one or more restaurant IDs to extract"
+        help="one or more restaurant IDs to extract",
     )
-
     extract_group.add_argument(
         "--table",
         type=Path,
-        help="CSV containing restaurants to extract"
+        help="CSV containing restaurants to extract",
     )
     extract.add_argument(
         "--run-id",
         default=config.RUN_ID,
         help="Identifier of the crawl batch to analyze",
     )
-    
-    commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
+
+    # Summary command
+    summary = commands.add_parser(
+        "summary",
+        help="summarize browser usage across crawl attempts",
+    )
+
+    summary.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier of the crawl batch to summarize",
+    )
 
     return parser
-
 
 def restaurants_from_args(args, parser) -> list:
     if args.table:
@@ -338,8 +370,18 @@ def main(argv=None) -> None:
     if args.command == "crawl":
         run_crawl(args, parser)
     elif args.command == "summary":
-        result = render_summary()
-        print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")
+        outcomes_dir = (
+            config.PROJECT_ROOT
+            / "data"
+            / "outcomes"
+            / args.run_id
+        )
+
+        result = render_summary(outcomes_dir=outcomes_dir)
+        print(
+            f"Crawl attempts with render metadata: "
+            f"{result['restaurants']}"
+        )
         print(f"  Needed a browser: {result['needed_browser']}")
         print(f"  Browser actually used: {result['browser_used']}")
         print(f"  Browser found more text: {result['browser_helped']}")
