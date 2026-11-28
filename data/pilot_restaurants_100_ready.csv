@@ -1,0 +1,101 @@
+camis,name,url,borough,cuisine,zip_code,verification_status
+test_missada,Miss Ada,https://www.missadanyc.com/,,,,previous_test_input
+test_smor,Smor,https://www.smornyc.com/,,,,previous_test_input
+test_bungalow,Bungalow,https://www.bungalowny.com/,,,,previous_test_input
+test_goldendiner,Golden Diner,https://www.goldendinerny.com/,,,,previous_test_input
+test_torrisi,Torrisi,https://torrisinyc.com/,,,,previous_test_input
+test_munchies,The Munchies - Brooklyn,https://the-munchies.shop/,,,,previous_test_input
+test_bcd_tofu,BCD Tofu House,https://www.bcdtofuhouse.com/,,,,previous_test_input
+test_win_son,Win Son Bakery,https://winsonbrooklyn.com/bakery,,,,previous_test_input
+test_theodora,Theodora,https://www.theodoranyc.com/,,,,previous_test_input
+test_kebab_aur_sharab,Kebab Aur Sharab,https://kebabaursharab.com/,,,,previous_test_input
+test_kashi,Kashi,https://www.kashiny.com/,,,,previous_test_input
+test_hangawi,Hangawi,https://hangawirestaurant.com/,,,,previous_test_input
+test_lemongrass,Lemongrass Brooklyn,https://www.lemongrassbrooklyn.com/,,,,previous_test_input
+pilot_014,Brooklyn Curry Project,https://brooklyncurryproject.com/,,,,unverified_url
+pilot_015,La Caverna,https://lacavernanyc.com/,,,,unverified_url
+pilot_016,Rhythm Zero,https://rhythmzero.com/,,,,unverified_url
+pilot_017,Barbalu Brooklyn,https://barbalu.com/,,,,unverified_url
+pilot_018,Carbone,https://carbonenewyork.com/,Manhattan,Italian-American,10012,official_site_verified
+pilot_019,Russ & Daughters Cafe,https://www.russanddaughterscafe.com/,Manhattan,Jewish,10002,official_site_verified
+pilot_020,Momo Crave,https://momocrave.com/,,,,unverified_url
+pilot_021,Katz's Delicatessen,https://katzsdelicatessen.com/,Manhattan,Deli,10002,official_site_verified
+pilot_022,Via Carota,https://viacarota.com/,,,,unverified_url
+pilot_023,Din Tai Fung,https://dtf.com/,,,,unverified_url
+pilot_024,Her Name Is Han,https://hernameishan.com/,,,,unverified_url
+pilot_025,White Noise Coffee Company,https://whitenoisecoffeeco.com/,,,,unverified_url
+pilot_026,Boutros,https://boutrosbrooklyn.com/,,,,unverified_url
+pilot_027,Librae Bakery,https://libraebakery.com/,,,,unverified_url
+pilot_028,Milady's,https://miladysnyc.com/,,,,unverified_url
+pilot_029,Gage & Tollner,https://www.gageandtollner.com/,,,,candidate_official_url
+pilot_030,Maman,https://mamannyc.com/,,,,unverified_url
+pilot_031,Birds of a Feather,https://birdsofafeathernyc.com/,,,,unverified_url
+pilot_032,Union Square Cafe,https://www.unionsquarecafe.com/,,,,candidate_official_url
+pilot_033,Radio Bakery,https://radiobakery.nyc/,,,,unverified_url
+pilot_034,Gramercy Tavern,https://www.gramercytavern.com/,,,,candidate_official_url
+pilot_035,Don Udon,https://donudonyc.com/,,,,website_located
+pilot_036,Home Sweet Home,https://homesweethomebar.com/,,,,unverified_url
+pilot_037,Spicy Moon Bowery,https://spicymoonnyc.com/,,,,unverified_url
+pilot_038,Rolo's,https://www.rolosnyc.com/,,,,candidate_official_url
+pilot_039,Warude,https://warude.com/,,,,unverified_url
+pilot_040,Fumo Chelsea,https://fumorestaurant.com/,,,,unverified_url
+pilot_041,L'Industrie Pizzeria,https://lindustriebk.com/,,,,unverified_url
+pilot_042,Ramen Danbo,https://ramendanbo.com/,,,,unverified_url
+pilot_043,Drunken Munkey,https://drunkenmunkey.com/,,,,website_located
+pilot_044,Huge Thai,https://hugethai.com/,,,,unverified_url
+pilot_045,Laser Wolf Brooklyn,https://www.laserwolfbrooklyn.com/,,,,candidate_official_url
+pilot_046,Sunday in Brooklyn,https://www.sundayinbrooklyn.com/,,,,candidate_official_url
+pilot_047,Mile End Deli,https://www.mileenddeli.com/,,,,candidate_official_url
+pilot_048,Black Cat LES,https://blackcatles.com/,,,,unverified_url
+pilot_049,Little Myanmar,https://littlemyanmarnyc.com/,,,,unverified_url
+pilot_050,12 Chairs Cafe,https://12chairscafe.com/,,,,unverified_url
+pilot_051,Shake Shack,https://shakeshack.com/,,,,candidate_official_url
+pilot_052,Chavela's,https://chavelas.com/,,,,unverified_url
+pilot_053,Greenpoint Fish and Lobster Company,https://greenpointfish.com/,,,,unverified_url
+pilot_054,Dig Inn,https://www.diginn.com/,,,,candidate_official_url
+pilot_055,Nitehawk Cinema,https://nitehawkcinema.com/,,,,unverified_url
+pilot_056,Conwell Coffee and Cocktail Hall,https://conwellcoffeehall.com/,,,,unverified_url
+pilot_057,Sweetgreen,https://www.sweetgreen.com/,,,,candidate_official_url
+pilot_058,Doughnut Plant,https://doughnutplant.com/,,,,unverified_url
+pilot_059,Lisbonata,https://lisbonata.com/,,,,unverified_url
+pilot_060,Forma Pasta Factory,https://formapastafactory.com/,,,,unverified_url
+pilot_061,Xi'an Famous Foods,https://www.xianfoods.com/,,,,official_site_verified
+pilot_062,Malai,https://malai.co/,,,,unverified_url
+pilot_063,Magnolia Bakery,https://www.magnoliabakery.com/,,,,candidate_official_url
+pilot_064,Little Cupcake Bakeshop,https://littlecupcakebakeshop.com/,,,,unverified_url
+pilot_065,K'Far Brooklyn,https://www.kfarbrooklyn.com/,,,,candidate_official_url
+pilot_066,PopUp Bagels,https://popupbagels.com/,,,,unverified_url
+pilot_067,Ippudo,https://ippudony.com/,,,,unverified_url
+pilot_068,Atomix,https://www.atomixnyc.com/,,,,candidate_official_url
+pilot_069,Trapizzino,https://trapizzinonyc.com/,,,,unverified_url
+pilot_070,The Crabby Shack,https://thecrabbyshack.com/,,,,unverified_url
+pilot_071,Bagel Pub,https://bagelpub.com/,,,,unverified_url
+pilot_072,PlantShed,https://plantshed.com/,,,,unverified_url
+pilot_073,The Grey Dog,https://thegreydog.com/,,,,unverified_url
+pilot_074,Lincoln Station,https://lincolnstationbk.com/,,,,unverified_url
+pilot_075,The Modern,https://www.themodernnyc.com/,,,,candidate_official_url
+pilot_076,Super Burrito,https://superburritonyc.com/,,,,unverified_url
+pilot_077,Superiority Burger,https://superiorityburger.com/,,,,unverified_url
+pilot_078,Baby Blues Luncheonette,https://babybluesluncheonette.com/,,,,unverified_url
+pilot_079,Cafe Reggio,https://cafereggio.com/,,,,unverified_url
+pilot_080,Ali Mama Tea,https://alimamatea.com/,,,,unverified_url
+pilot_081,Daniel,https://www.danielnyc.com/,,,,candidate_official_url
+pilot_082,The Kati Roll Company,https://thekatirollcompany.com/,,,,unverified_url
+pilot_083,Cotra,https://cotrabrooklyn.com/,,,,unverified_url
+pilot_084,Upside Pizza,https://upsidepizza.com/,,,,unverified_url
+pilot_085,Empanada Mama LES,https://empanadamama.com/,,,,unverified_url
+pilot_086,Jefe Tacos,https://www.eatjefetacos.com/,,,,website_located
+pilot_087,Eleven Madison Park,https://www.elevenmadisonpark.com/,,,,candidate_official_url
+pilot_088,Jungsik,https://www.jungsik.com/,,,,candidate_official_url
+pilot_089,Cafe Mogador,https://www.cafemogador.com/,,,,candidate_official_url
+pilot_090,Joe's Pizza,https://www.joespizzanyc.com/,,,,candidate_official_url
+pilot_091,Dirt Candy,https://dirtcandynyc.com/,,,,unverified_url
+pilot_092,abcV,https://abcv.nyc/,,,,unverified_url
+pilot_093,Balthazar,https://balthazarny.com/,,,,unverified_url
+pilot_094,Lilia,https://lilianewyork.com/,,,,unverified_url
+pilot_095,Misi,https://misinewyork.com/,,,,unverified_url
+pilot_096,Thai Diner,https://thaidiner.com/,,,,unverified_url
+pilot_097,Sofreh,https://sofrehnyc.com/,,,,unverified_url
+pilot_098,Dhamaka,https://dhamaka.nyc/,,,,unverified_url
+pilot_099,Semma,https://semma.nyc/,,,,unverified_url
+pilot_100,Tatiana,https://tatiananyc.com/,,,,unverified_url
