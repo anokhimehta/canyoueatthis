@@ -13,6 +13,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "src")
 )
 
+import config
 from database import (
     connect,
     initialize_database,
@@ -20,6 +21,11 @@ from database import (
     start_crawl,
     complete_crawl,
     fail_crawl,
+    has_completed_crawl,
+    get_latest_completed_crawl,
+    start_extraction,
+    complete_extraction,
+    fail_extraction,
 )
 
 class DatabaseTests(unittest.TestCase):
@@ -34,6 +40,37 @@ class DatabaseTests(unittest.TestCase):
 
         self.connection = connect(self.db_path)
         self.addCleanup(self.connection.close)
+
+    def create_extraction_attempt(self):
+        crawl_id = self.create_crawl_attempt()
+
+        record = {
+            "outcome": "ok",
+            "menu_discovery_status": "menu_candidates_retrieved",
+            "platforms": [],
+            "pages": [
+                {
+                    "url": "https://example.com/menu",
+                    "status": "ok",
+                    "file": "page_0.html",
+                    "discovery_method": "homepage_link",
+                    "depth": 1,
+                }
+            ],
+        }
+
+        complete_crawl(
+            crawl_id,
+            record,
+            Path(self.temp_dir.name) / crawl_id,
+            db_path=self.db_path,
+        )
+
+        return start_extraction(
+            crawl_id,
+            detector_version="1.0",
+            db_path=self.db_path,
+        )
 
     def create_crawl_attempt(self):
         restaurant = {
@@ -452,6 +489,316 @@ class DatabaseTests(unittest.TestCase):
         ).fetchall()
 
         self.assertEqual(len(pages), 0)
+
+    def test_latest_crawl_returns_none_when_not_completed(self):
+        self.create_crawl_attempt()
+
+        result = get_latest_completed_crawl(
+            "test_001",
+            run_id="test_run",
+            db_path=self.db_path,
+        )
+
+        self.assertIsNone(result)
+
+    def test_latest_crawl_returns_most_recent(self):
+        first_id = self.create_crawl_attempt()
+        second_id = self.create_crawl_attempt()
+
+        record = {
+            "outcome": "ok",
+            "menu_discovery_status": "menu_candidates_retrieved",
+            "pages": [],
+            "platforms": [],
+        }
+
+        for crawl_id in (first_id, second_id):
+            complete_crawl(
+                crawl_id,
+                record,
+                Path(self.temp_dir.name) / crawl_id,
+                db_path=self.db_path,
+            )
+
+        result = get_latest_completed_crawl(
+            "test_001",
+            run_id="test_run",
+            db_path=self.db_path,
+        )
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["crawl_id"], second_id)
+
+    def test_latest_crawl_ignores_failed_and_other_runs(self):
+        completed_id = self.create_crawl_attempt()
+
+        record = {
+            "outcome": "ok",
+            "menu_discovery_status": "menu_candidates_retrieved",
+            "pages": [],
+            "platforms": [],
+        }
+
+        complete_crawl(
+            completed_id,
+            record,
+            Path(self.temp_dir.name) / completed_id,
+            db_path=self.db_path,
+        )
+
+        failed_id = self.create_crawl_attempt()
+
+        fail_crawl(
+            failed_id,
+            RuntimeError("Simulated failure"),
+            db_path=self.db_path,
+        )
+
+        restaurant = {
+            "camis": "test_001",
+            "name": "Test Restaurant",
+            "url": "https://example.com",
+        }
+
+        other_id = start_crawl(
+            restaurant,
+            run_id="different_run",
+            db_path=self.db_path,
+        )
+
+        complete_crawl(
+            other_id,
+            record,
+            Path(self.temp_dir.name) / other_id,
+            db_path=self.db_path,
+        )
+
+        result = get_latest_completed_crawl(
+            "test_001",
+            run_id="test_run",
+            db_path=self.db_path,
+        )
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["crawl_id"], completed_id)
+
+    def test_start_extraction_creates_running_attempt(self):
+        extraction_id = self.create_extraction_attempt()
+
+        row = self.connection.execute(
+            """
+            SELECT *
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertIsNotNone(row)
+        self.assertEqual(row["status"], "running")
+        self.assertEqual(row["detector_version"], "1.0")
+        self.assertIsNotNone(row["crawl_id"])
+        self.assertIsNotNone(row["created_at"])
+        self.assertIsNone(row["result_json"])
+
+    def test_complete_extraction_saves_results_and_signals(self):
+        extraction_id = self.create_extraction_attempt()
+
+        result = {
+            "camis": "test_001",
+            "pages": [
+                {
+                    "file": "page_0.html",
+                    "signals": {
+                        "named_allergens": {
+                            "peanuts": 2,
+                            "milk": 1,
+                        },
+                        "cross_contact": {
+                            "shared equipment": 1,
+                        },
+                    },
+                }
+            ],
+        }
+
+        complete_extraction(
+            extraction_id,
+            result,
+            db_path=self.db_path,
+        )
+
+        row = self.connection.execute(
+            """
+            SELECT *
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "completed")
+        self.assertEqual(
+            json.loads(row["result_json"]),
+            result,
+        )
+
+        signals = self.connection.execute(
+            """
+            SELECT *
+            FROM signals
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchall()
+
+        self.assertEqual(len(signals), 3)
+
+        counts = {
+            (row["signal_group"], row["pattern"]):
+                row["match_count"]
+            for row in signals
+        }
+
+        self.assertEqual(
+            counts[("named_allergens", "peanuts")], 2
+        )
+        self.assertEqual(
+            counts[("named_allergens", "milk")], 1
+        )
+        self.assertEqual(
+            counts[("cross_contact", "shared equipment")], 1
+        )
+
+    def test_complete_extraction_without_signals(self):
+        extraction_id = self.create_extraction_attempt()
+
+        result = {
+            "camis": "test_001",
+            "pages": [
+                {
+                    "file": "page_0.html",
+                    "signals": {
+                        "named_allergens": {},
+                        "cross_contact": {},
+                    },
+                }
+            ],
+        }
+
+        complete_extraction(
+            extraction_id,
+            result,
+            db_path=self.db_path,
+        )
+
+        row = self.connection.execute(
+            """
+            SELECT status
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "completed")
+
+        count = self.connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM signals
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()[0]
+
+        self.assertEqual(count, 0)
+
+    def test_fail_extraction_records_error(self):
+        extraction_id = self.create_extraction_attempt()
+
+        fail_extraction(
+            extraction_id,
+            RuntimeError("Simulated extraction failure"),
+            db_path=self.db_path,
+        )
+
+        row = self.connection.execute(
+            """
+            SELECT *
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "error")
+
+        error = json.loads(row["result_json"])
+
+        self.assertEqual(
+            error["error_type"],
+            "RuntimeError",
+        )
+        self.assertEqual(
+            error["error_message"],
+            "Simulated extraction failure",
+        )
+
+    def test_complete_extraction_rejects_unknown_page(self):
+        extraction_id = self.create_extraction_attempt()
+
+        result = {
+            "camis": "test_001",
+            "pages": [
+                {
+                    "file": "page_0.html",
+                    "signals": {
+                        "named_allergens": {
+                            "peanuts": 2,
+                        },
+                    },
+                },
+                {
+                    "file": "unknown_page.html",
+                    "signals": {
+                        "named_allergens": {
+                            "milk": 1,
+                        },
+                    },
+                },
+            ],
+        }
+
+        with self.assertRaises(ValueError):
+            complete_extraction(
+                extraction_id,
+                result,
+                db_path=self.db_path,
+            )
+
+        row = self.connection.execute(
+            """
+            SELECT status, result_json
+            FROM extraction_runs
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()
+
+        self.assertEqual(row["status"], "running")
+        self.assertIsNone(row["result_json"])
+
+        count = self.connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM signals
+            WHERE extraction_id = ?
+            """,
+            (extraction_id,),
+        ).fetchone()[0]
+
+        self.assertEqual(count, 0)
 
 
 if __name__ == "__main__":

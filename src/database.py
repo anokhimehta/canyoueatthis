@@ -5,8 +5,8 @@ import sqlite3
 from pathlib import Path
 
 import json
-from datetime import datetime, timezone
 from uuid import uuid4
+from datetime import datetime, timezone
 import config
 
 
@@ -332,7 +332,211 @@ def has_completed_crawl(
 
     finally:
         connection.close()
-        
+
+
+def get_latest_completed_crawl(
+    camis: str,
+    run_id: str = config.RUN_ID,
+    db_path: Path = config.DATABASE_PATH,
+) -> dict | None:
+    """Retrieve the latest completed crawl for a restaurant."""
+
+    connection = connect(db_path)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT *
+            FROM crawl_runs
+            WHERE camis = ?
+                AND run_id = ?
+                AND completed_at IS NOT NULL
+                AND outcome NOT IN ('running', 'error')
+            ORDER BY completed_at DESC, rowid DESC
+            LIMIT 1
+            """,
+            (camis, run_id),
+        ).fetchone()
+
+        return dict(row) if row is not None else None
+
+    finally:
+        connection.close()
+
+
+def start_extraction(
+    crawl_id: str,
+    detector_version: str = config.DETECTOR_VERSION,
+    db_path: Path = config.DATABASE_PATH,
+) -> str:
+    """Create a new extraction attempt."""
+
+    extraction_id = str(uuid4())
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            connection.execute(
+                """
+                INSERT INTO extraction_runs (
+                    extraction_id,
+                    crawl_id,
+                    detector_version,
+                    created_at,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    extraction_id,
+                    crawl_id,
+                    detector_version,
+                    utc_now(),
+                    "running",
+                ),
+            )
+    finally:
+        connection.close()
+
+    return extraction_id
+
+
+def complete_extraction(
+    extraction_id: str,
+    result: dict,
+    db_path: Path = config.DATABASE_PATH,
+) -> None:
+    """Persist extraction results and page-level signals."""
+
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            extraction = connection.execute(
+                """
+                SELECT crawl_id
+                FROM extraction_runs
+                WHERE extraction_id = ?
+                    AND status = 'running'
+                """,
+                (extraction_id,),
+            ).fetchone()
+
+            if extraction is None:
+                raise ValueError(
+                    f"No running extraction found: {extraction_id}"
+                )
+
+            pages = connection.execute(
+                """
+                SELECT page_id, file_path
+                FROM pages
+                WHERE crawl_id = ?
+                    AND file_path IS NOT NULL
+                """,
+                (extraction["crawl_id"],),
+            ).fetchall()
+
+            page_ids = {
+                Path(page["file_path"]).name: page["page_id"]
+                for page in pages
+            }
+
+            signal_rows = []
+
+            for page in result["pages"]:
+                filename = page["file"]
+
+                if filename not in page_ids:
+                    raise ValueError(
+                        f"No database page found for {filename}"
+                    )
+
+                page_id = page_ids[filename]
+
+                for group, patterns in page["signals"].items():
+                    for pattern, count in patterns.items():
+                        if count > 0:
+                            signal_rows.append(
+                                (
+                                    str(uuid4()),
+                                    extraction_id,
+                                    page_id,
+                                    group,
+                                    pattern,
+                                    count,
+                                )
+                            )
+
+            connection.executemany(
+                """
+                INSERT INTO signals (
+                    signal_id,
+                    extraction_id,
+                    page_id,
+                    signal_group,
+                    pattern,
+                    match_count
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                signal_rows,
+            )
+
+            connection.execute(
+                """
+                UPDATE extraction_runs
+                SET status = ?, result_json = ?
+                WHERE extraction_id = ?
+                """,
+                (
+                    "completed",
+                    json.dumps(result),
+                    extraction_id,
+                ),
+            )
+
+    finally:
+        connection.close()
+
+
+def fail_extraction(
+    extraction_id: str,
+    error: Exception,
+    db_path: Path = config.DATABASE_PATH,
+) -> None:
+    """Record an unexpected extraction failure."""
+
+    connection = connect(db_path)
+
+    try:
+        with connection:
+            cursor = connection.execute(
+                """
+                UPDATE extraction_runs
+                SET status = ?, result_json = ?
+                WHERE extraction_id = ?
+                    AND status = 'running'
+                """,
+                (
+                    "error",
+                    json.dumps({
+                        "error_type": type(error).__name__,
+                        "error_message": str(error),
+                    }),
+                    extraction_id,
+                ),
+            )
+
+            if cursor.rowcount != 1:
+                raise ValueError(
+                    f"No running extraction found: {extraction_id}"
+                )
+
+    finally:
+        connection.close()
+
+
 if __name__ == "__main__":
     initialize_database()
     print(f"Database initialized: {config.DATABASE_PATH}")
