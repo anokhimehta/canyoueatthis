@@ -19,7 +19,7 @@ import argparse
 
 import config
 from crawl import crawl_batch
-from extract import analyze_restaurant
+from extract import extract_with_persistence
 from render import RenderedFetcher, crawl_site_auto, render_summary
 from database import initialize_database, upsert_restaurants
 
@@ -89,6 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--render", nargs="?", const="always", default="auto", choices=["auto", "always", "never"],
         help="headless browser for menus built by JavaScript. auto (default): only when a page "
              "looks like an empty shell. always: every page. never: plain downloads only")
+    crawl.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier for this crawl batch",
+    )
 
     # Extract command
     extract = commands.add_parser(
@@ -109,6 +114,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="CSV containing restaurants to extract"
     )
+    extract.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier of the crawl batch to analyze",
+    )
+    
     commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
 
     return parser
@@ -150,6 +161,11 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
+    run_id = args.run_id
+
+    raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
+    outcomes_dir = config.PROJECT_ROOT / "data" / "outcomes" / run_id
+
     initialize_database()
     upsert_restaurants(restaurants)
 
@@ -160,11 +176,13 @@ def run_crawl(args, parser) -> None:
         crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
 
     for restaurant, record in crawl_batch(
-    restaurants,
-    force=args.force,
-    crawl_fn=crawl_fn,
-    persist=True,
-    run_id=args.run_id if args.run_id else config.RUN_ID,
+        restaurants,
+        force=args.force,
+        crawl_fn=crawl_fn,
+        persist=True,
+        run_id=run_id,
+        raw_dir=raw_dir,
+        outcomes_dir=outcomes_dir,
     ):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
@@ -192,47 +210,90 @@ def run_crawl(args, parser) -> None:
 
     print(f"\nFinished: {done} crawled, {skipped} skipped.")
 
-
 def run_extract(args) -> None:
-    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    initialize_database()
+
+    run_id = args.run_id
+
+    raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
+    outcomes_dir = config.PROJECT_ROOT / "data" / "outcomes" / run_id
+    processed_dir = config.PROJECT_ROOT / "data" / "processed" / run_id
+
+    processed_dir.mkdir(parents=True, exist_ok=True)
 
     # Get restaurant IDs from either the CSV or --camis.
     if args.table:
         restaurants = load_table(args.table)
-        camis_list = [restaurant["camis"] for restaurant in restaurants]
+        camis_list = [
+            restaurant["camis"]
+            for restaurant in restaurants
+        ]
     else:
         camis_list = args.camis
 
-    done = skipped = 0
+    done = skipped = not_evaluated = failed = 0
 
     for camis in camis_list:
         try:
-            result = analyze_restaurant(
+            result = extract_with_persistence(
                 camis,
-                raw_dir=config.RAW_DIR,
-                outcomes_dir=config.OUTCOMES_DIR,
+                run_id=run_id,
+                raw_dir=raw_dir,
+                outcomes_dir=outcomes_dir,
             )
-        except FileNotFoundError as error:
-            print(f"\n{camis}: {error}")
-            skipped += 1
+
+            if result is None:
+                print(f"\n{camis}: no completed crawl in {run_id}")
+                skipped += 1
+                continue
+
+            # Preserve the JSON output for each extraction attempt.
+            output_dir = (
+                processed_dir
+                / result["crawl_id"]
+                / result["extraction_id"]
+            )
+
+            output_dir.mkdir(parents=True, exist_ok=True)
+
+            output_file = output_dir / f"{camis}.json"
+
+            output_file.write_text(
+                json.dumps(result, indent=2),
+                encoding="utf-8",
+            )
+
+        except Exception as error:
+            print(f"\n{camis}: extraction failed: {error}")
+            failed += 1
+            continue
+
+        print(f"\n{camis}")
+        print(f"  Saved processed results: {output_file}")
+        print(f"  Extraction status: {result['status']}")
+        print(f"  Crawl outcome: {result['crawl_outcome']}")
+        print(f"  Menu discovery: {result['menu_discovery_status']}")
+
+        if result["status"] == "not_evaluated":
+            not_evaluated += 1
+            print(f"  Reason: {result['reason']}")
             continue
 
         done += 1
 
-        output_file = config.PROCESSED_DIR / f"{camis}.json"
-        output_file.write_text(
-            json.dumps(result, indent=2),
-            encoding="utf-8",
-        )
-        print(f"  Saved processed results: {output_file}")
-        print(f"\n{camis}")
         print("  Restaurant-wide results:")
-        print(f"    Text length: {result['text_length']} characters "
-              f"({result['unique_text_length']} unique, {result['duplicate_page_count']} duplicate page(s))")
+        print(
+            f"    Text length: {result['text_length']} characters "
+            f"({result['unique_text_length']} unique, "
+            f"{result['duplicate_page_count']} duplicate page(s))"
+        )
 
         for group, label in config.SIGNAL_LABELS.items():
             total = result["signal_counts"].get(group, 0)
-            print(f"    {label}: {'YES' if total else 'no'} ({total} matches)")
+            print(
+                f"    {label}: "
+                f"{'YES' if total else 'no'} ({total} matches)"
+            )
 
         print("\n  Page-level results:")
 
@@ -244,12 +305,19 @@ def run_extract(args) -> None:
                 f"{page['discovery_method'] or 'Unknown'}"
             )
             print(f"      Text length: {page['text_length']} characters")
+
             if page.get("duplicate_of"):
-                print(f"      Duplicate of: {page['duplicate_of']} (not counted again)")
+                print(
+                    f"      Duplicate of: {page['duplicate_of']} "
+                    "(not counted again)"
+                )
 
             for group, label in config.SIGNAL_LABELS.items():
                 total = page["signal_counts"].get(group, 0)
-                print(f"      {label}: {'YES' if total else 'no'} ({total} matches)")
+                print(
+                    f"      {label}: "
+                    f"{'YES' if total else 'no'} ({total} matches)"
+                )
 
         if result["skipped_files"]:
             print(
@@ -257,9 +325,12 @@ def run_extract(args) -> None:
                 f"{', '.join(result['skipped_files'])}"
             )
 
-    print(f"\nFinished: {done} extracted, {skipped} skipped.")
-
-
+    print(
+        f"\nFinished: {done} extracted, "
+        f"{not_evaluated} not evaluated, "
+        f"{skipped} skipped, {failed} failed."
+    )
+    
 def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
