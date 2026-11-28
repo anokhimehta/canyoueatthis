@@ -17,10 +17,11 @@ from functools import partial
 from pathlib import Path
 import argparse
 
+
 import config
 from crawl import crawl_batch
 from extract import extract_with_persistence
-from render import RenderedFetcher, crawl_site_auto, render_summary
+from render import crawl_site_isolated, render_summary
 from database import initialize_database, upsert_restaurants
 
 
@@ -116,6 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=config.RUN_ID,
         help="Identifier for this crawl batch",
     )
+    crawl.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of concurrent restaurant crawls (default: 1)",
+    )
 
     # Extract command
     extract = commands.add_parser(
@@ -193,6 +200,9 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
+    if args.workers < 1:
+        arser.error("--workers must be at least 1")
+
     run_id = args.run_id
 
     raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
@@ -201,11 +211,18 @@ def run_crawl(args, parser) -> None:
     initialize_database()
     upsert_restaurants(restaurants)
 
-    done = skipped = 0
+    done = skipped = failed = 0
     
     crawl_fn = None
+
     if args.render != "never":
-        crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
+        crawl_fn = partial(
+            crawl_site_isolated,
+            mode=args.render,
+        )
+
+    if args.render != "never":
+        crawl_fn = partial(crawl_site_isolated, mode=args.render)
 
     for restaurant, record in crawl_batch(
         restaurants,
@@ -215,12 +232,22 @@ def run_crawl(args, parser) -> None:
         run_id=run_id,
         raw_dir=raw_dir,
         outcomes_dir=outcomes_dir,
+        workers=args.workers,
     ):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
         if record is None:
             skipped += 1
             print(f"{label}: skipped, already crawled (use --force to redo)")
+            continue
+
+        if record["outcome"] == "error":
+            failed += 1
+            print(
+                f"{label}: failed - "
+                f"{record.get('error_type', 'Error')}: "
+                f"{record.get('error_message', 'Unknown error')}"
+            )
             continue
 
         done += 1
@@ -240,7 +267,10 @@ def run_crawl(args, parser) -> None:
             f"{len(files)} page(s) saved, platforms: {platforms}{note}"
         )
 
-    print(f"\nFinished: {done} crawled, {skipped} skipped.")
+    print(
+        f"\nFinished: {done} crawled, "
+        f"{skipped} skipped, {failed} failed."
+    )
 
 def run_extract(args) -> None:
     initialize_database()

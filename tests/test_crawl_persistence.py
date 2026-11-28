@@ -198,13 +198,18 @@ class CrawlPersistenceTests(unittest.TestCase):
 
         self.assertEqual(page_count, 2)
 
-
     def test_failed_crawl_can_be_retried(self):
         def broken_fetch(url):
             raise RuntimeError("Simulated crawler failure")
 
-        with self.assertRaises(RuntimeError):
-            self.run_crawl(fetch_fn=broken_fetch)
+        error_record = self.run_crawl(fetch_fn=broken_fetch)
+
+        self.assertEqual(error_record["outcome"], "error")
+        self.assertEqual(error_record["error_type"], "RuntimeError")
+        self.assertEqual(
+            error_record["error_message"],
+            "Simulated crawler failure",
+        )
 
         failed = self.connection.execute(
             "SELECT * FROM crawl_runs"
@@ -230,7 +235,6 @@ class CrawlPersistenceTests(unittest.TestCase):
         ).fetchone()[0]
 
         self.assertEqual(count, 2)
-
 
     def test_new_run_allows_another_crawl(self):
         first = self.run_crawl()
