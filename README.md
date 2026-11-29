@@ -55,6 +55,24 @@ print(df.shape)  # should be (295292, 27)
 
 If the numbers are different, you've got a different version of the file.
 
+## Why we use Google Places
+
+The inspection data tells us which restaurants exist and where they are, but not what their websites are. The crawler needs a website for every restaurant, so we use the Google Places API to look each one up by name and address.
+
+```text
+Inspection data (name, address)  ->  Google Places (website)  ->  crawl  ->  extract
+```
+
+Places also tells us when a restaurant has no website, or only a social or delivery page. That share is a result in itself, since those restaurants cannot disclose allergens on a site.
+
+Before using Places on the full list we check how often it returns the right website for restaurants whose sites we already know:
+
+```bash
+python src/places_smoke.py     # one request, checks the key works
+python src/places_pilot.py     # checks matches against data/test_restaurants.csv
+```
+
+Put your key in `.env` as `GOOGLE_PLACES_KEY=...` (never commit it). Each lookup costs money and is billed to the account, so the pilot caches responses in `data/processed/places_pilot/`. Get your own key from the Google Cloud console and restrict it to Places API (New).
 ## Cleaning the raw data
 
 ```bash
