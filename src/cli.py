@@ -214,7 +214,7 @@ def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
     if args.workers < 1:
-        arser.error("--workers must be at least 1")
+        parser.error("--workers must be at least 1")
 
     run_id = args.run_id
 
