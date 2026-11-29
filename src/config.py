@@ -9,9 +9,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 RUN_ID = "pilot_2026-11-24"
 
-RAW_DIR = PROJECT_ROOT / "data" / "raw" / RUN_ID
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
+RAW_DIR = RAW_DATA_DIR / RUN_ID
 OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes" / RUN_ID
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / RUN_ID
+CLEANED_DIR = PROJECT_ROOT / "data" / "cleaned"
 
 # Polite crawling
 USER_AGENT = "NYU-BigData-AllergenStudy/0.1 (am16455@nyu.edu)"
@@ -138,3 +140,15 @@ DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
 DETECTOR_VERSION = "1.2"
+
+# Cleaning the raw inspection file (src/clean.py)
+RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"
+RAW_DATE_FORMAT = "%m/%d/%Y"       # how inspection dates are written in the raw file
+NOT_INSPECTED_YEAR = 1900          # 1900-01-01 is the file's "not inspected yet" placeholder
+MAX_UNREADABLE_DATE_SHARE = 0.01   # stop if more than this share of dates cannot be read
+
+# "Too old" cutoff: a restaurant whose latest real inspection is older than this many months
+# (counted back from the date of the raw file) is probably closed. Set to None for no cutoff.
+# Routine inspections are about a year apart (95% within 21 months), so 24 months keeps
+# open restaurants that are just overdue. Change it here and re-run: python src/cli.py clean
+INSPECTION_CUTOFF_MONTHS = 24

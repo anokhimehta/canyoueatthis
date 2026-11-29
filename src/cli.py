@@ -8,6 +8,7 @@ Examples (run from the project folder):
   python src/cli.py crawl --table data/test_restaurants.csv --limit 1
   python src/cli.py extract --camis test_smor test_missada
   python src/cli.py extract --table data/test_restaurants.csv
+  python src/cli.py clean
 """
 
 import csv
@@ -161,6 +162,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=config.RUN_ID,
         help="Identifier of the crawl batch to summarize",
     )
+
+    # Clean command
+    clean = commands.add_parser(
+        "clean",
+        help="turn the raw inspection file into one clean row per restaurant"
+    )
+    clean.add_argument("--input", type=Path, help="raw inspection CSV (default: newest file in data/raw)")
+    clean.add_argument("--output-dir", type=Path, help="where to write the table (default: data/cleaned)")
+    clean.add_argument(
+        "--cutoff-months", type=int,
+        help="mark restaurants whose latest inspection is older than this as too old "
+             f"(default: {config.INSPECTION_CUTOFF_MONTHS}, set in src/config.py)")
 
     return parser
 
@@ -393,12 +406,37 @@ def run_extract(args) -> None:
         f"{skipped} skipped, {failed} failed."
     )
     
+def run_clean(args) -> None:
+    # pandas is only needed here, so crawling still works without it
+    from clean import clean_file
+
+    cutoff = args.cutoff_months or config.INSPECTION_CUTOFF_MONTHS
+    _, report, paths = clean_file(args.input, args.output_dir, cutoff_months=cutoff)
+
+    print(f"Source: {report['source_file']} (snapshot {report['snapshot_date']})")
+    print(f"  Raw rows: {report['raw_rows']} ({report['duplicate_rows_dropped']} exact duplicates dropped)")
+    print(f"  Restaurants: {report['restaurants']}")
+    print(f"  Missing borough: {report['restaurants_missing_borough']}")
+    print(f"  Missing zipcode: {report['restaurants_missing_zipcode']}")
+    print(f"  Missing phone: {report['restaurants_missing_phone']}")
+    print(f"  No valid coordinates: {report['restaurants_without_valid_coords']}")
+    print(f"  No real inspection date: {report['restaurants_without_real_inspection_date']}")
+    print(f"\nIn the study: {report['restaurants_in_study']}")
+    print(f"  Left out, not yet inspected: {report['excluded_not_yet_inspected']}")
+    print(f"  Left out, last inspection before {report['inspection_cutoff_date']} "
+          f"({report['inspection_cutoff_months']} months): {report['excluded_inspection_too_old']}")
+    print(f"\nWrote {paths['table']}")
+    print(f"Wrote {paths['report']}")
+
+
 def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "crawl":
         run_crawl(args, parser)
+    elif args.command == "clean":
+        run_clean(args)
     elif args.command == "summary":
         outcomes_dir = (
             config.PROJECT_ROOT

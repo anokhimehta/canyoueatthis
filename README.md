@@ -55,6 +55,16 @@ print(df.shape)  # should be (295292, 27)
 
 If the numbers are different, you've got a different version of the file.
 
+## Cleaning the raw data
+
+Turn the raw inspection file (one row per violation) into one clean row per restaurant:
+
+```bash
+python src/cli.py clean
+```
+
+This reads the newest file in `data/raw/` and writes `data/cleaned/restaurants_<snapshot date>.csv` plus a report of restaurant-level counts. Details are in `docs/raw_restaurant_data.md`. The `data/cleaned/` folder is not committed; everyone rebuilds it with this command.
+
 ## Running the pipeline
 
 The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
@@ -375,7 +385,7 @@ The pilot is a manually selected sample and is not representative of all NYC res
 
 ## Please never commit
 
-- the raw data and downloaded website files (`data/raw/`)
+- the raw data and downloaded website files (`data/raw/`) or the cleaned table (`data/cleaned/`)
 - generated crawl outcomes (`data/outcomes/`)
 - generated extraction results (`data/processed/`)
 - local SQLite databases (`data/database/`)
