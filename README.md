@@ -57,13 +57,11 @@ If the numbers are different, you've got a different version of the file.
 
 ## Cleaning the raw data
 
-Turn the raw inspection file (one row per violation) into one clean row per restaurant:
-
 ```bash
 python src/cli.py clean
 ```
 
-This reads the newest file in `data/raw/` and writes `data/cleaned/restaurants_<snapshot date>.csv` plus a report of restaurant-level counts. Details are in `docs/raw_restaurant_data.md`. The `data/cleaned/` folder is not committed; everyone rebuilds it with this command.
+Turns the raw inspection file (one row per violation) into one row per restaurant in `data/cleaned/` (not committed, rebuild any time). No restaurant is deleted: the `exclude_reason` column marks the ones left out of the study, either `not_yet_inspected` or `inspection_too_old` (cutoff is `INSPECTION_CUTOFF_MONTHS` in `src/config.py`, currently 24). Details and counts: `docs/raw_restaurant_data.md`.
 
 ## Running the pipeline
 
