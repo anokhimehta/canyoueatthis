@@ -11,88 +11,157 @@ Examples (run from the project folder):
   python src/cli.py clean
 """
 
-import argparse
 import csv
+import json
 import sys
 from functools import partial
 from pathlib import Path
+import argparse
+
 
 import config
 from crawl import crawl_batch
-from extract import analyze_restaurant
-from render import RenderedFetcher, crawl_site_auto, render_summary
+from extract import extract_with_persistence
+from render import crawl_site_isolated, render_summary
+from database import initialize_database, upsert_restaurants
+
 
 
 def load_table(path: Path) -> list:
-    """Read a CSV with columns camis, name, url (column names are not case-sensitive)."""
+    """Read restaurant records from a CSV."""
+
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
 
         if reader.fieldnames is None:
             raise ValueError(f"{path} is empty")
 
-        columns = {name.strip().lower(): name for name in reader.fieldnames}
+        columns = {
+            name.strip().lower(): name
+            for name in reader.fieldnames
+        }
+
         missing = {"camis", "name", "url"} - set(columns)
 
         if missing:
             raise ValueError(
-                f"{path} is missing column(s): {', '.join(sorted(missing))}"
+                f"{path} is missing column(s): "
+                f"{', '.join(sorted(missing))}"
             )
 
-        return [
-            {
+        restaurants = []
+
+        for row in reader:
+            restaurant = {
                 "camis": row[columns["camis"]].strip(),
                 "name": row[columns["name"]].strip(),
                 "url": (row[columns["url"]] or "").strip(),
             }
-            for row in reader
-        ]
 
+            for field in ("borough", "cuisine", "zip_code"):
+                if field in columns:
+                    restaurant[field] = (
+                        row[columns[field]] or ""
+                    ).strip() or None
+
+            restaurants.append(restaurant)
+
+        return restaurants
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Crawl restaurant websites and look for allergen information."
     )
 
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(
+        dest="command",
+        required=True,
+    )
 
     # Crawl command
     crawl = commands.add_parser(
         "crawl",
-        help="download a restaurant's homepage and menu pages"
+        help="download a restaurant's homepage and menu pages",
     )
 
-    crawl.add_argument("--camis", help="restaurant ID. With --table, crawls only this restaurant")
-    crawl.add_argument("--name", help="restaurant name (single restaurant mode)")
-    crawl.add_argument("--url", help="restaurant website (single restaurant mode)")
-    crawl.add_argument("--table", type=Path, help="CSV with columns camis, name, url")
-    crawl.add_argument("--limit", type=int, help="with --table, crawl at most this many restaurants")
-    crawl.add_argument("--force", action="store_true", help="crawl again even if results already exist")
     crawl.add_argument(
-        "--render", nargs="?", const="always", default="auto", choices=["auto", "always", "never"],
-        help="headless browser for menus built by JavaScript. auto (default): only when a page "
-             "looks like an empty shell. always: every page. never: plain downloads only")
+        "--camis",
+        help="restaurant ID. With --table, crawls only this restaurant",
+    )
+    crawl.add_argument("--name", help="restaurant name")
+    crawl.add_argument("--url", help="restaurant website")
+    crawl.add_argument(
+        "--table",
+        type=Path,
+        help="CSV with columns camis, name, url",
+    )
+    crawl.add_argument(
+        "--limit",
+        type=int,
+        help="with --table, crawl at most this many restaurants",
+    )
+    crawl.add_argument(
+        "--force",
+        action="store_true",
+        help="crawl again even if results already exist",
+    )
+    crawl.add_argument(
+        "--render",
+        nargs="?",
+        const="always",
+        default="auto",
+        choices=["auto", "always", "never"],
+        help="headless browser rendering mode",
+    )
+    crawl.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier for this crawl batch",
+    )
+    crawl.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of concurrent restaurant crawls (default: 1)",
+    )
 
     # Extract command
     extract = commands.add_parser(
         "extract",
-        help="look for allergen language in saved pages"
+        help="look for allergen language in saved pages",
     )
 
-    extract_group = extract.add_mutually_exclusive_group(required=True)
+    extract_group = extract.add_mutually_exclusive_group(
+        required=True
+    )
 
     extract_group.add_argument(
         "--camis",
         nargs="+",
-        help="one or more restaurant IDs to extract"
+        help="one or more restaurant IDs to extract",
     )
-
     extract_group.add_argument(
         "--table",
         type=Path,
-        help="CSV containing restaurants to extract"
+        help="CSV containing restaurants to extract",
     )
-    commands.add_parser("summary", help="count how many crawled restaurants needed a headless browser")
+    extract.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier of the crawl batch to analyze",
+    )
+
+    # Summary command
+    summary = commands.add_parser(
+        "summary",
+        help="summarize browser usage across crawl attempts",
+    )
+
+    summary.add_argument(
+        "--run-id",
+        default=config.RUN_ID,
+        help="Identifier of the crawl batch to summarize",
+    )
 
     # Clean command
     clean = commands.add_parser(
@@ -107,7 +176,6 @@ def build_parser() -> argparse.ArgumentParser:
              f"(default: {config.INSPECTION_CUTOFF_MONTHS}, set in src/config.py)")
 
     return parser
-
 
 def restaurants_from_args(args, parser) -> list:
     if args.table:
@@ -145,17 +213,54 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
-    done = skipped = 0
-    crawl_fn = None
-    if args.render != "never":
-        crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
+    if args.workers < 1:
+        arser.error("--workers must be at least 1")
 
-    for restaurant, record in crawl_batch(restaurants, force=args.force, crawl_fn=crawl_fn):
+    run_id = args.run_id
+
+    raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
+    outcomes_dir = config.PROJECT_ROOT / "data" / "outcomes" / run_id
+
+    initialize_database()
+    upsert_restaurants(restaurants)
+
+    done = skipped = failed = 0
+    
+    crawl_fn = None
+
+    if args.render != "never":
+        crawl_fn = partial(
+            crawl_site_isolated,
+            mode=args.render,
+        )
+
+    if args.render != "never":
+        crawl_fn = partial(crawl_site_isolated, mode=args.render)
+
+    for restaurant, record in crawl_batch(
+        restaurants,
+        force=args.force,
+        crawl_fn=crawl_fn,
+        persist=True,
+        run_id=run_id,
+        raw_dir=raw_dir,
+        outcomes_dir=outcomes_dir,
+        workers=args.workers,
+    ):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
         if record is None:
             skipped += 1
             print(f"{label}: skipped, already crawled (use --force to redo)")
+            continue
+
+        if record["outcome"] == "error":
+            failed += 1
+            print(
+                f"{label}: failed - "
+                f"{record.get('error_type', 'Error')}: "
+                f"{record.get('error_message', 'Unknown error')}"
+            )
             continue
 
         done += 1
@@ -175,37 +280,95 @@ def run_crawl(args, parser) -> None:
             f"{len(files)} page(s) saved, platforms: {platforms}{note}"
         )
 
-    print(f"\nFinished: {done} crawled, {skipped} skipped.")
-
+    print(
+        f"\nFinished: {done} crawled, "
+        f"{skipped} skipped, {failed} failed."
+    )
 
 def run_extract(args) -> None:
+    initialize_database()
+
+    run_id = args.run_id
+
+    raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
+    outcomes_dir = config.PROJECT_ROOT / "data" / "outcomes" / run_id
+    processed_dir = config.PROJECT_ROOT / "data" / "processed" / run_id
+
+    processed_dir.mkdir(parents=True, exist_ok=True)
+
     # Get restaurant IDs from either the CSV or --camis.
     if args.table:
         restaurants = load_table(args.table)
-        camis_list = [restaurant["camis"] for restaurant in restaurants]
+        camis_list = [
+            restaurant["camis"]
+            for restaurant in restaurants
+        ]
     else:
         camis_list = args.camis
 
-    done = skipped = 0
+    done = skipped = not_evaluated = failed = 0
 
     for camis in camis_list:
         try:
-            result = analyze_restaurant(camis)
-        except FileNotFoundError as error:
-            print(f"\n{camis}: {error}")
-            skipped += 1
+            result = extract_with_persistence(
+                camis,
+                run_id=run_id,
+                raw_dir=raw_dir,
+                outcomes_dir=outcomes_dir,
+            )
+
+            if result is None:
+                print(f"\n{camis}: no completed crawl in {run_id}")
+                skipped += 1
+                continue
+
+            # Preserve the JSON output for each extraction attempt.
+            output_dir = (
+                processed_dir
+                / result["crawl_id"]
+                / result["extraction_id"]
+            )
+
+            output_dir.mkdir(parents=True, exist_ok=True)
+
+            output_file = output_dir / f"{camis}.json"
+
+            output_file.write_text(
+                json.dumps(result, indent=2),
+                encoding="utf-8",
+            )
+
+        except Exception as error:
+            print(f"\n{camis}: extraction failed: {error}")
+            failed += 1
+            continue
+
+        print(f"\n{camis}")
+        print(f"  Saved processed results: {output_file}")
+        print(f"  Extraction status: {result['status']}")
+        print(f"  Crawl outcome: {result['crawl_outcome']}")
+        print(f"  Menu discovery: {result['menu_discovery_status']}")
+
+        if result["status"] == "not_evaluated":
+            not_evaluated += 1
+            print(f"  Reason: {result['reason']}")
             continue
 
         done += 1
 
-        print(f"\n{camis}")
         print("  Restaurant-wide results:")
-        print(f"    Text length: {result['text_length']} characters "
-              f"({result['unique_text_length']} unique, {result['duplicate_page_count']} duplicate page(s))")
+        print(
+            f"    Text length: {result['text_length']} characters "
+            f"({result['unique_text_length']} unique, "
+            f"{result['duplicate_page_count']} duplicate page(s))"
+        )
 
         for group, label in config.SIGNAL_LABELS.items():
             total = result["signal_counts"].get(group, 0)
-            print(f"    {label}: {'YES' if total else 'no'} ({total} matches)")
+            print(
+                f"    {label}: "
+                f"{'YES' if total else 'no'} ({total} matches)"
+            )
 
         print("\n  Page-level results:")
 
@@ -217,12 +380,19 @@ def run_extract(args) -> None:
                 f"{page['discovery_method'] or 'Unknown'}"
             )
             print(f"      Text length: {page['text_length']} characters")
+
             if page.get("duplicate_of"):
-                print(f"      Duplicate of: {page['duplicate_of']} (not counted again)")
+                print(
+                    f"      Duplicate of: {page['duplicate_of']} "
+                    "(not counted again)"
+                )
 
             for group, label in config.SIGNAL_LABELS.items():
                 total = page["signal_counts"].get(group, 0)
-                print(f"      {label}: {'YES' if total else 'no'} ({total} matches)")
+                print(
+                    f"      {label}: "
+                    f"{'YES' if total else 'no'} ({total} matches)"
+                )
 
         if result["skipped_files"]:
             print(
@@ -230,9 +400,12 @@ def run_extract(args) -> None:
                 f"{', '.join(result['skipped_files'])}"
             )
 
-    print(f"\nFinished: {done} extracted, {skipped} skipped.")
-
-
+    print(
+        f"\nFinished: {done} extracted, "
+        f"{not_evaluated} not evaluated, "
+        f"{skipped} skipped, {failed} failed."
+    )
+    
 def run_clean(args) -> None:
     # pandas is only needed here, so crawling still works without it
     from clean import clean_file
@@ -265,8 +438,18 @@ def main(argv=None) -> None:
     elif args.command == "clean":
         run_clean(args)
     elif args.command == "summary":
-        result = render_summary()
-        print(f"Restaurants crawled with automatic rendering: {result['restaurants']}")
+        outcomes_dir = (
+            config.PROJECT_ROOT
+            / "data"
+            / "outcomes"
+            / args.run_id
+        )
+
+        result = render_summary(outcomes_dir=outcomes_dir)
+        print(
+            f"Crawl attempts with render metadata: "
+            f"{result['restaurants']}"
+        )
         print(f"  Needed a browser: {result['needed_browser']}")
         print(f"  Browser actually used: {result['browser_used']}")
         print(f"  Browser found more text: {result['browser_helped']}")

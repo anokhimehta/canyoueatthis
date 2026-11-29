@@ -1,0 +1,102 @@
+{
+  "camis": "test_smor",
+  "text_length": 19531,
+  "unique_text_length": 19529,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 0,
+    "named_allergens": 43,
+    "dish_markers": 11,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.smornyc.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 2251,
+      "content_hash": "41e7cd8d523a4a0b94371d10d2b13126970b87f8168cd92f24d3d6c15533dd60",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://www.smornyc.com/new-york-menu/",
+      "discovery_method": "homepage_link",
+      "text_length": 8527,
+      "content_hash": "671c3243002195c17461dedcd5295f521022502b7ac3dfd975797489c424fc92",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 18,
+        "dish_markers": 6,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\btree nut": 1,
+          "\\bnuts?\\b": 1,
+          "\\beggs?\\b": 11,
+          "\\bsesame\\b": 2,
+          "\\bfish\\b": 3
+        },
+        "dish_markers": {
+          "\\bV\\b": 1,
+          "vegan": 5
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.html",
+      "format": "html",
+      "url": "https://www.smornyc.com/brooklyn-menu/",
+      "discovery_method": "homepage_link",
+      "text_length": 8751,
+      "content_hash": "7607a7a8816f80adee72f7725ef7723adc4fee9064e65aa59d2ccd47afd04332",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 25,
+        "dish_markers": 5,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bnuts?\\b": 1,
+          "\\beggs?\\b": 20,
+          "\\bsesame\\b": 3,
+          "\\bfish\\b": 1
+        },
+        "dish_markers": {
+          "vegan": 5
+        },
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 3,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}

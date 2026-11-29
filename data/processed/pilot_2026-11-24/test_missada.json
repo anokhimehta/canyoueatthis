@@ -1,0 +1,59 @@
+{
+  "camis": "test_missada",
+  "text_length": 12193,
+  "unique_text_length": 12193,
+  "signal_counts": {
+    "allergy_instructions": 1,
+    "allergen_disclosure": 1,
+    "named_allergens": 24,
+    "dish_markers": 103,
+    "cross_contact": 2
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://www.missadanyc.com/",
+      "discovery_method": "restaurant_website",
+      "text_length": 12193,
+      "content_hash": "8c0fa33e2daf9ffe49fb03109ddf06ef19f0a95ace98853b24f8273f63ea759c",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 1,
+        "allergen_disclosure": 1,
+        "named_allergens": 24,
+        "dish_markers": 103,
+        "cross_contact": 2
+      },
+      "signals": {
+        "allergy_instructions": {
+          "let your server know": 1
+        },
+        "allergen_disclosure": {
+          "allergy information": 1
+        },
+        "named_allergens": {
+          "\\bnuts?\\b": 1,
+          "\\bdairy\\b": 2,
+          "\\beggs?\\b": 15,
+          "\\bsesame\\b": 4,
+          "\\bgluten\\b": 2
+        },
+        "dish_markers": {
+          "\\bGF\\b": 46,
+          "\\bDF\\b": 38,
+          "\\bV\\b": 16,
+          "gluten[- ]free": 1,
+          "dairy[- ]free": 1,
+          "vegan": 1
+        },
+        "cross_contact": {
+          "cross[- ]contamination": 2
+        }
+      }
+    }
+  ],
+  "unique_page_count": 1,
+  "duplicate_page_count": 0,
+  "skipped_files": []
+}

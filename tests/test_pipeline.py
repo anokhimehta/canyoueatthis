@@ -65,7 +65,32 @@ class TempDirTestCase(unittest.TestCase):
 
 
 class ExtractTests(TempDirTestCase):
-    def test_miss_ada_has_all_signal_categories(self):
+
+    def test_generic_allergy_information_is_not_explicit_disclosure(self):
+        signals = find_signals(
+            "All allergy information is subject to change."
+        )
+        self.assertFalse(signals["allergen_disclosure"])
+
+    def test_ingredient_description_is_not_explicit_disclosure(self):
+        signals = find_signals("Fresh pasta made with eggs.")
+        self.assertFalse(signals["allergen_disclosure"])
+        self.assertTrue(signals["named_allergens"])
+
+    def test_explicit_allergen_disclosures_are_detected(self):
+        for text in ["Salad contains soy", "[Dairy, Gluten, Vegetarian]"]:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertTrue(signals["allergen_disclosure"])
+
+    def test_dietary_marker_excludes_wine_producer_name(self):
+        signals = find_signals("M&V Tricot")
+        self.assertFalse(signals["dish_markers"])
+
+        signals = find_signals("Roasted vegetables (GF, DF, V)")
+        self.assertEqual(sum(signals["dish_markers"].values()), 3)
+        
+    def test_miss_ada_has_dietary_and_allergy_guidance(self):
         self.put_pages("ada", MISSADA_HOME)
         result = analyze_restaurant("ada", raw_dir=self.raw)
 
@@ -73,11 +98,17 @@ class ExtractTests(TempDirTestCase):
 
         counts = result["signal_counts"]
         self.assertGreater(counts["allergy_instructions"], 0)
-        self.assertGreater(counts["allergen_disclosure"], 0)
+        self.assertEqual(counts["allergen_disclosure"], 0)
         self.assertGreater(counts["named_allergens"], 0)
         self.assertGreater(counts["dish_markers"], 0)
         self.assertGreater(counts["cross_contact"], 0)
         self.assertEqual(counts["cross_contact"], 2)
+
+    def test_allergen_free_environment_warning(self):
+        signals = find_signals(
+            "We cannot provide an allergen free environment."
+        )
+        self.assertTrue(signals["cross_contact"])
 
     def test_smor_homepage_has_no_signals(self):
         self.put_pages("smor", SMOR_HOME)
@@ -107,6 +138,14 @@ class ExtractTests(TempDirTestCase):
 
 
 class DetectorPatternTests(unittest.TestCase):
+
+    def test_every_signal_group_has_exactly_one_label(self):
+        """Every signal group must have exactly one corresponding label."""
+        self.assertEqual(
+            set(config.SIGNAL_PATTERNS),
+            set(config.SIGNAL_LABELS),
+        )
+
     def test_named_allergens_alone_are_not_disclosures(self):
         signals = find_signals(
             "Sesame noodles with soy sauce and roasted peanuts."

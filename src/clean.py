@@ -41,7 +41,7 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def find_raw_file(raw_dir: Path = config.RAW_DIR) -> Path:
+def find_raw_file(raw_dir: Path = config.RAW_DATA_DIR) -> Path:
     """The newest inspection file in data/raw (the filename ends with its date)."""
     files = sorted(Path(raw_dir).glob(config.RAW_INSPECTION_GLOB))
     if not files:

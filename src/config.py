@@ -6,8 +6,13 @@ from pathlib import Path
 
 # Folders are relative to the project root, so scripts work from any directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
-OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes"
+
+RUN_ID = "pilot_2026-11-24"
+
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
+RAW_DIR = RAW_DATA_DIR / RUN_ID
+OUTCOMES_DIR = PROJECT_ROOT / "data" / "outcomes" / RUN_ID
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / RUN_ID
 CLEANED_DIR = PROJECT_ROOT / "data" / "cleaned"
 
 # Polite crawling
@@ -81,9 +86,8 @@ SIGNAL_PATTERNS = {
         r"please alert (?:your )?server",
     ],
     "allergen_disclosure": [
-        r"allergy information",
         r"allergen(?:s)?\s*[:\-]",
-        rf"\b(?:contains|may contain|made with|prepared with)\s+(?:the )?(?:{ALLERGEN_WORDS})\b",
+        rf"\b(?:contains|may contain)\s+(?:the )?(?:{ALLERGEN_WORDS})\b",
         BRACKETED_ALLERGEN_TAG,
     ],
     "named_allergens": [
@@ -102,7 +106,7 @@ SIGNAL_PATTERNS = {
     "dish_markers": [
         r"\bGF\b",
         r"\bDF\b",
-        r"\bV\b",
+        r"(?<!&)\bV\b(?!&)",
         r"gluten[- ]free",
         r"dairy[- ]free",
         r"vegan",
@@ -111,12 +115,17 @@ SIGNAL_PATTERNS = {
         r"cross[- ]contamination",
         r"cross[- ]contact",
         r"shared (fryer|kitchen|equipment)",
+        r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
     ],
 }
 
 # These tags are uppercase on menus. Matching them case-insensitively
 # would hit ordinary words.
-CASE_SENSITIVE_PATTERNS = {r"\bGF\b", r"\bDF\b", r"\bV\b"}
+CASE_SENSITIVE_PATTERNS = {
+    r"\bGF\b",
+    r"\bDF\b",
+    r"(?<!&)\bV\b(?!&)",
+}
 
 # Plain-English names for reports
 SIGNAL_LABELS = {
@@ -125,8 +134,12 @@ SIGNAL_LABELS = {
     "named_allergens": "Ingredient mentions of named allergens",
     "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
     "cross_contact": "Cross-contact or cross-contamination warnings",
-    "named_allergens": "Named allergens",
 }
+
+DATABASE_DIR = PROJECT_ROOT / "data" / "database"
+DATABASE_PATH = DATABASE_DIR / "restaurants.db"
+
+DETECTOR_VERSION = "1.2"
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"

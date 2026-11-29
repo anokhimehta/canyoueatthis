@@ -10,6 +10,12 @@ from pypdf import PdfReader
 
 import config
 
+from database import (
+    get_latest_completed_crawl,
+    start_extraction,
+    complete_extraction,
+    fail_extraction,
+)
 
 def normalize_text(text: str) -> str:
     """Normalize whitespace so equivalent extracted text hashes consistently."""
@@ -132,7 +138,7 @@ def analyze_page(path: Path, page_metadata: dict = None) -> dict:
     }
 
 
-def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
+def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR, outcomes_dir: Path = config.OUTCOMES_DIR,) -> dict:
     """Analyze saved HTML and PDF files and identify duplicate content."""
     folder = Path(raw_dir) / camis
 
@@ -142,7 +148,7 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
     text, skipped = load_restaurant_text(folder)
 
     # Load crawl metadata to match each saved file with its URL.
-    outcome_file = config.OUTCOMES_DIR / f"{camis}.json"
+    outcome_file = Path(outcomes_dir) / f"{camis}.json"
     page_metadata = {}
 
     if outcome_file.exists():
@@ -207,6 +213,111 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR) -> dict:
         "duplicate_page_count": len(pages) - len(unique_pages),
         "skipped_files": skipped,
     }
+
+def extract_with_persistence(
+    camis: str,
+    *,
+    run_id: str = config.RUN_ID,
+    detector_version: str = config.DETECTOR_VERSION,
+    db_path: Path = config.DATABASE_PATH,
+    raw_dir: Path = config.RAW_DIR,
+    outcomes_dir: Path = config.OUTCOMES_DIR,
+) -> dict | None:
+    """Analyze and persist results from a completed crawl."""
+
+    crawl = get_latest_completed_crawl(
+        camis,
+        run_id=run_id,
+        db_path=db_path,
+    )
+
+    if crawl is None:
+        return None
+
+    crawl_id = crawl["crawl_id"]
+
+    extraction_id = start_extraction(
+        crawl_id,
+        detector_version=detector_version,
+        db_path=db_path,
+    )
+
+    try:
+        record = json.loads(crawl["metadata_json"])
+
+        saved_files = [
+            page["file"]
+            for page in record["pages"]
+            if page.get("file")
+        ]
+
+        status = "completed"
+        reason = None
+
+        if not saved_files:
+            status = "not_evaluated"
+            reason = crawl["outcome"]
+
+            result = {
+                "camis": camis,
+                "text_length": 0,
+                "unique_text_length": 0,
+                "signal_counts": {},
+                "pages": [],
+                "unique_page_count": 0,
+                "duplicate_page_count": 0,
+                "skipped_files": [],
+            }
+
+        else:
+            attempt_raw_dir = Path(raw_dir) / crawl_id
+            attempt_outcomes_dir = Path(outcomes_dir) / crawl_id
+
+            for filename in saved_files:
+                path = attempt_raw_dir / camis / filename
+
+                if not path.is_file():
+                    raise FileNotFoundError(
+                        f"Missing saved crawl file: {path}"
+                    )
+
+            result = analyze_restaurant(
+                camis,
+                raw_dir=attempt_raw_dir,
+                outcomes_dir=attempt_outcomes_dir,
+            )
+
+            if result["unique_text_length"] == 0:
+                status = "not_evaluated"
+                reason = "no_readable_text"
+
+        result.update({
+            "crawl_id": crawl_id,
+            "extraction_id": extraction_id,
+            "run_id": run_id,
+            "detector_version": detector_version,
+            "status": status,
+            "reason": reason,
+            "crawl_outcome": crawl["outcome"],
+            "menu_discovery_status": crawl["menu_discovery_status"],
+        })
+
+        complete_extraction(
+            extraction_id,
+            result,
+            db_path=db_path,
+            status=status,
+        )
+
+    except Exception as error:
+        fail_extraction(
+            extraction_id,
+            error,
+            db_path=db_path,
+        )
+        raise
+
+    return result
 
 def format_report(result: dict) -> str:
     """Format restaurant analysis into a readable file-by-file report."""

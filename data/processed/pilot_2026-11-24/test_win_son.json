@@ -1,0 +1,247 @@
+{
+  "camis": "test_win_son",
+  "text_length": 16777,
+  "unique_text_length": 13243,
+  "signal_counts": {
+    "allergy_instructions": 0,
+    "allergen_disclosure": 1,
+    "named_allergens": 54,
+    "dish_markers": 6,
+    "cross_contact": 0
+  },
+  "pages": [
+    {
+      "file": "page_0.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/bakery",
+      "discovery_method": "restaurant_website",
+      "text_length": 612,
+      "content_hash": "1493d9d428d2af119b20aaa293d008e41cfd0c70fc659d74b842230639315d27",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_1.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/bakery/menu",
+      "discovery_method": "homepage_link",
+      "text_length": 3963,
+      "content_hash": "f273066bc12e5f2c40611dd356c8cd2874e25be81af57581178695a0c2342f8a",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 1,
+        "named_allergens": 17,
+        "dish_markers": 2,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {
+          "\\b(?:contains|may contain|made with|prepared with)\\s+(?:the )?(?:peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|wheat|soy|shellfish|fish)\\b": 1
+        },
+        "named_allergens": {
+          "\\bpeanut": 1,
+          "\\beggs?\\b": 6,
+          "\\bsesame\\b": 3,
+          "\\bgluten\\b": 1,
+          "\\bsoy\\b": 4,
+          "\\bshellfish\\b": 1,
+          "\\bfish\\b": 1
+        },
+        "dish_markers": {
+          "gluten[- ]free": 1,
+          "vegan": 1
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_2.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/restaurant",
+      "discovery_method": "section_link",
+      "text_length": 983,
+      "content_hash": "49a8196d8e0985b27c5244c1e7cd93d88bdef92cc7b2e3ada0cd37b3ef414842",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_3.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/bakery/cakes",
+      "discovery_method": "section_link",
+      "text_length": 1211,
+      "content_hash": "e4b48caac94f9ccf40d073ba73d508e8143c1afa39e15c38bd4aee27c2f9b23c",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 2,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bsesame\\b": 2
+        },
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_4.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/bakery/catering",
+      "discovery_method": "section_link",
+      "text_length": 467,
+      "content_hash": "e5f9064a8bffa5a0a8df5d515202ab12bf22c2e39eb0b71e6daee04ba4b1f660",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 0,
+        "dish_markers": 0,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {},
+        "dish_markers": {},
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_5.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/restaurant/dinner",
+      "discovery_method": "url_pattern",
+      "text_length": 3527,
+      "content_hash": "5cc4a06419695faebd76947b69abaa3170358ac7047d5de31601c161a2ca7658",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 17,
+        "dish_markers": 2,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 6,
+          "\\beggs?\\b": 4,
+          "\\bsesame\\b": 4,
+          "\\bgluten\\b": 1,
+          "\\bsoy\\b": 1,
+          "\\bshellfish\\b": 1
+        },
+        "dish_markers": {
+          "gluten[- ]free": 1,
+          "vegan": 1
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_6.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/restaurant/brunch",
+      "discovery_method": "url_pattern",
+      "text_length": 2480,
+      "content_hash": "828b4a0906460f5f31c904a681ec9b5860e2c055d1fc5152c3fd4e0844d5c4e0",
+      "duplicate_of": null,
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 18,
+        "dish_markers": 2,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 2,
+          "\\beggs?\\b": 6,
+          "\\bsesame\\b": 5,
+          "\\bgluten\\b": 1,
+          "\\bsoy\\b": 2,
+          "\\bshellfish\\b": 1,
+          "\\bfish\\b": 1
+        },
+        "dish_markers": {
+          "gluten[- ]free": 1,
+          "vegan": 1
+        },
+        "cross_contact": {}
+      }
+    },
+    {
+      "file": "page_8.html",
+      "format": "html",
+      "url": "https://winsonbrooklyn.com/restaurant/menu",
+      "discovery_method": "url_pattern",
+      "text_length": 3527,
+      "content_hash": "5cc4a06419695faebd76947b69abaa3170358ac7047d5de31601c161a2ca7658",
+      "duplicate_of": "page_5.html",
+      "signal_counts": {
+        "allergy_instructions": 0,
+        "allergen_disclosure": 0,
+        "named_allergens": 17,
+        "dish_markers": 2,
+        "cross_contact": 0
+      },
+      "signals": {
+        "allergy_instructions": {},
+        "allergen_disclosure": {},
+        "named_allergens": {
+          "\\bpeanut": 6,
+          "\\beggs?\\b": 4,
+          "\\bsesame\\b": 4,
+          "\\bgluten\\b": 1,
+          "\\bsoy\\b": 1,
+          "\\bshellfish\\b": 1
+        },
+        "dish_markers": {
+          "gluten[- ]free": 1,
+          "vegan": 1
+        },
+        "cross_contact": {}
+      }
+    }
+  ],
+  "unique_page_count": 7,
+  "duplicate_page_count": 1,
+  "skipped_files": []
+}
