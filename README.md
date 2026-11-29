@@ -1,3 +1,4 @@
+
 # canyoueatthis
 
 How much allergen info do NYC restaurants actually put online? This is our Big Data final project (NYU, Fall 2026).
@@ -12,7 +13,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Only needed for `--render` (menus built by JavaScript): download the browser once.
+Needed for browser-assisted crawling (menus built by JavaScript): download the browser once.
 
 ```bash
 playwright install chromium
@@ -28,7 +29,7 @@ You need to run the `source` line again each time you open a new terminal. The `
 
 ## Getting the raw data
 
-The raw restaurant file is too big for GitHub (about 159 MB, and GitHub stops at 100 MB), so it is **not** in the repo. For now we can each keep our own copy, don't commit it. Once we figure out database stuff we can obviously make this more seamless.
+The raw restaurant file is too big for GitHub (about 159 MB, and GitHub stops at 100 MB), so it is **not** in the repo. For now we can each keep our own copy, don't commit it.
 
 **The dataset:** [DOHMH NYC Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data) from NYC Open Data.
 
@@ -72,36 +73,56 @@ python src/places_pilot.py     # checks matches against data/test_restaurants.cs
 ```
 
 Put your key in `.env` as `GOOGLE_PLACES_KEY=...` (never commit it). Each lookup costs money and is billed to the account, so the pilot caches responses in `data/processed/places_pilot/`. Get your own key from the Google Cloud console and restrict it to Places API (New).
+## Cleaning the raw data
+
+Turn the raw inspection file (one row per violation) into one clean row per restaurant:
+
+```bash
+python src/cli.py clean
+```
+
+This reads the newest file in `data/raw/` and writes `data/cleaned/restaurants_<snapshot date>.csv` plus a report of restaurant-level counts. Details are in `docs/raw_restaurant_data.md`. The `data/cleaned/` folder is not committed; everyone rebuilds it with this command.
 
 ## Running the pipeline
 
 The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
 
-**### Run ID configuration**
+We are also working on Google Places API integration to match restaurants from NYC Open Data to their websites. The output of that step will be used as input for the crawling pipeline.
+
+### Run ID configuration
 
 Each pipeline run is organized using a `RUN_ID`, configured in `src/config.py`.
 
-Before starting a new data collection run, update the `RUN_ID` in that file:
-
 ```python
 RUN_ID = "pilot_2026-11-24"
+```
+
+You can also specify a run ID directly from the command line without changing the config file:
+
+```bash
+python src/cli.py crawl --table path/to/restaurants.csv --run-id pilot_100_v1
 ```
 
 The `RUN_ID` determines where the pipeline saves its files:
 
 ```text
 data/
-├── raw/<RUN_ID>/
-├── outcomes/<RUN_ID>/
-└── processed/<RUN_ID>/
+├── raw/<RUN_ID>/<crawl_id>/<camis>/
+├── outcomes/<RUN_ID>/<crawl_id>/
+├── processed/<RUN_ID>/<crawl_id>/<extraction_id>/
+└── database/
+    └── restaurants.db
 ```
 
-- **New data collection:** Change the `RUN_ID` to create separate folders for the new run.
-- **Rerunning the same collection:** Keep the existing `RUN_ID`. The pipeline will reuse the same folders, and files for restaurants being crawled or extracted again may be overwritten.
+- **New data collection:** Use a new `RUN_ID` to keep the results separate from previous runs.
+- **Rerunning the same collection:** Keep the existing `RUN_ID`. Completed crawls will be skipped unless you use `--force`.
+- **Re-extracting results:** Keep the same `RUN_ID` to extract information from previously saved pages without crawling the websites again.
 
-Keeping the same `RUN_ID` is useful when testing changes or rerunning a collection. Use a new `RUN_ID` when you want to keep a separate copy of a previous collection.
+Each crawl and extraction attempt gets its own ID, so previous results are preserved.
 
-**### Crawl restaurant websites**
+Make sure to use the same run ID for crawling, extraction, and summaries.
+
+### Crawl restaurant websites
 
 To crawl one restaurant, provide its restaurant ID, name, and website:
 
@@ -123,15 +144,55 @@ The CSV needs these columns:
 - `name`
 - `url`
 
+Optional columns include `borough`, `cuisine`, and `zip_code`.
+
 You can limit the number of restaurants crawled:
 
 ```bash
 python src/cli.py crawl --table path/to/restaurants.csv --limit 20
 ```
 
-By default, the crawler skips restaurants that already have saved crawl results. Use `--force` to crawl them again.
+By default, the crawler skips restaurants that already have completed crawls for the same run ID. Use `--force` to crawl them again.
 
-**### Extract allergen-related information**
+### Concurrent crawling
+
+By default, restaurants are crawled one at a time. You can use `--workers` to crawl multiple restaurants at once:
+
+```bash
+python src/cli.py crawl --table path/to/restaurants.csv --run-id pilot_100_v1 --workers 8
+```
+
+We tested different worker counts on the same 10 restaurants:
+
+| Workers | Runtime | Speedup |
+|---|---|---|
+| 1 | 115.57 seconds | 1x |
+| 4 | 35.09 seconds | 3.29x |
+| 8 | 26.34 seconds | 4.39x |
+
+Using 8 workers reduced crawling time by about 77% while retrieving the same number of pages in our benchmark.
+
+Restaurants sharing the same domain are crawled one at a time within the batch to avoid sending simultaneous requests to the same domain. If one restaurant fails, the rest of the batch can continue.
+
+If you interrupt a crawl, you can run the same command again with the same run ID to resume it.
+
+### Browser-assisted crawling
+
+Some websites use JavaScript to load their menus. The crawler can use Playwright to retrieve additional content when needed.
+
+There are three rendering options:
+
+- `--render auto`: Use the browser when needed (default).
+- `--render always`: Use browser rendering.
+- `--render never`: Only use regular HTTP requests.
+
+For example:
+
+```bash
+python src/cli.py crawl --table path/to/restaurants.csv --render auto --workers 8
+```
+
+### Extract allergen-related information
 
 After crawling, extract information for one or more restaurants using their IDs:
 
@@ -151,6 +212,12 @@ Or extract results for restaurants listed in a CSV:
 python src/cli.py extract --table path/to/restaurants.csv
 ```
 
+If you specified a custom run ID when crawling, use it again when extracting:
+
+```bash
+python src/cli.py extract --table path/to/restaurants.csv --run-id pilot_100_v1
+```
+
 The extractor processes saved HTML and PDF files and looks for:
 
 - Explicit allergen disclosures
@@ -161,7 +228,84 @@ The extractor processes saved HTML and PDF files and looks for:
 
 Results include restaurant-wide counts and page-level details, including the source URL, discovery method, text length, and detected signals.
 
+Exact duplicate pages are identified and excluded from restaurant-wide signal counts.
+
 **Important:** A named allergen appearing on a menu does not necessarily mean the restaurant explicitly discloses allergen information. These signal categories are tracked separately.
+
+Extraction results also have a status:
+
+- `completed`: Readable website content was extracted and evaluated.
+- `not_evaluated`: No readable content was available to evaluate.
+- `error`: An unexpected error occurred during extraction.
+
+A restaurant with no detected signals is different from a restaurant that could not be evaluated. Also, a completed extraction does not necessarily mean we successfully retrieved the actual food menu.
+
+### Run summary
+
+To see a summary of browser-assisted crawling for a particular run:
+
+```bash
+python src/cli.py summary --run-id pilot_100_v1
+```
+
+This shows how many crawl attempts needed a browser, how many used one, and how many recovered additional text.
+
+## Database and storage
+
+We use SQLite to store structured pipeline results. The database is created automatically when running the pipeline, so there is no separate database setup needed.
+
+The database is stored at:
+
+```text
+data/database/restaurants.db
+```
+
+The database contains five main tables:
+
+- `restaurants`: Restaurant IDs, names, website URLs, and available metadata.
+- `crawl_runs`: Crawl attempts, run IDs, and crawl outcomes.
+- `pages`: Retrieved pages, source URLs, file paths, and retrieval statuses.
+- `extraction_runs`: Extraction attempts, detector versions, and extraction results.
+- `signals`: Detected allergen-related patterns and match counts.
+
+Raw HTML and PDF files are still saved locally rather than inside the database. Crawl outcomes and processed extraction results are also saved as JSON files so we can inspect them without querying the database.
+
+For now, we each have our own local database. We can consolidate our results when we finish collecting the full dataset.
+
+## Allergen detector versioning
+
+The detector version is defined in `src/config.py`:
+
+```python
+DETECTOR_VERSION = "1.2"
+```
+
+Each extraction result records which detector version was used. This helps us keep track of changes to our detection patterns and compare results across different versions.
+
+### Version history
+
+| Version | Changes |
+|---|---|
+| 1.0 | Initial implementation of the five allergen signal categories. |
+| 1.1 | Refined explicit allergen disclosure patterns and reduced false positives from dietary labels. |
+| 1.2 | Added detection of warnings about restaurants being unable to provide or guarantee an allergen-free environment. |
+
+### Updating the detector
+
+Whenever we make changes that affect how allergen signals are detected or counted:
+
+1. Update the relevant detection patterns or extraction logic.
+2. Add or update regression tests.
+3. Run the automated test suite.
+4. Increment `DETECTOR_VERSION` in `src/config.py`.
+5. Re-run extraction on previously saved benchmark data and compare the results.
+6. Update the version history and record the date and results of the validation.
+
+For example, the next small detector update would change the version from `1.2` to `1.3`.
+
+Changes to documentation, crawling performance, or database storage that do not affect signal detection do not require a detector version update.
+
+We do not need to crawl websites again just because the detector changes. We can re-extract information from the saved HTML and PDF files.
 
 ## Running tests
 
@@ -171,14 +315,103 @@ Run the automated tests from the project folder:
 python -m pytest -q
 ```
 
-The tests cover crawling, menu discovery, HTML and PDF extraction, allergen signal detection, and duplicate content handling.
+You can also run the tests using unittest:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover crawling, menu discovery, HTML and PDF extraction, allergen signal detection, duplicate content handling, SQLite persistence, concurrent crawling, and CLI functionality.
+
+### Testing and validation history
+
+| Date | Changes tested | Results |
+|---|---|---|
+| By 2026-11-27 | SQLite integration | 125 tests passed |
+| By 2026-11-27 | Concurrent crawling and CLI integration | 132 tests passed |
+| By 2026-11-27 | Detector v1.1 | 136 tests passed |
+| 2026-11-27 | Detector v1.2 | Validated against the 10-restaurant benchmark |
+| 2026-11-27 | 100-restaurant pilot | 85 completed extractions, 15 not evaluated, 0 unexpected processing failures |
+
+When making significant changes to the pipeline, update this table with the date, what was tested, and the results.
+
+Passing automated tests does not necessarily mean that all allergen information is being detected correctly. We also need to manually validate our results against actual restaurant websites and menus.
+
+## Pilot results
+
+### 100-restaurant pilot (November 27, 2026)
+
+We created a manually selected sample of 100 NYC restaurants to test the pipeline on a larger variety of websites and menu formats.
+
+The input CSV is located at:
+
+```text
+data/pilot_restaurants_100_ready.csv
+```
+
+The pilot used:
+
+- Run ID: `pilot_100_v1`
+- Detector version: `1.2`
+- Workers: `8`
+- Restaurants: `100`
+
+To reproduce the pilot:
+
+```bash
+python src/cli.py crawl --table data/pilot_restaurants_100_ready.csv --run-id pilot_100_v1 --workers 8
+
+python src/cli.py extract --table data/pilot_restaurants_100_ready.csv --run-id pilot_100_v1
+
+python src/cli.py summary --run-id pilot_100_v1
+```
+
+### Crawl and extraction results
+
+| Metric | Count |
+|---|---|
+| Total restaurants | 100 |
+| Successfully retrieved websites | 87 |
+| Completed extractions | 85 |
+| Not evaluated | 15 |
+| Menu candidates retrieved | 65 |
+| Homepage inaccessible | 13 |
+| No menu links found | 12 |
+| External platform found | 10 |
+| Duplicate pages identified | 12 |
+| Unexpected processing failures | 0 |
+
+The final crawling invocation took about 2 minutes and 30 seconds (76 newly crawled restaurants and 24 previously completed restaurants skipped). Extraction across all 100 restaurants took about 47 seconds.
+
+### Preliminary allergen signals
+
+Of the 85 restaurants with completed extractions:
+
+| Signal category | Restaurants | Percentage |
+|---|---|---|
+| Explicit allergen disclosures | 9 | 10.6% |
+| Named allergens | 55 | 64.7% |
+| Dietary labels | 42 | 49.4% |
+| Instructions to notify staff | 7 | 8.2% |
+| Cross-contact warnings | 10 | 11.8% |
+
+These are preliminary automated results and have not been manually validated yet.
+
+The pilot suggests that restaurants may provide ingredient information more often than explicit allergen disclosures. However, we still need to account for incomplete menu retrieval, incorrect website matches, and detector limitations.
+
+The pilot is a manually selected sample and is not representative of all NYC restaurants. It also uses temporary restaurant IDs rather than actual CAMIS identifiers.
 
 ## Please never commit
 
-- the raw data (`data/raw/`)
+- the raw data and downloaded website files (`data/raw/`) or the cleaned table (`data/cleaned/`)
+- generated crawl outcomes (`data/outcomes/`)
+- generated extraction results (`data/processed/`)
+- local SQLite databases (`data/database/`)
 - API keys (`.env`)
 - your virtual environment (`.venv/`)
 
-These are already in `.gitignore`, so you're covered as long as you don't force-add them.
+Make sure these are covered by `.gitignore` before committing changes.
+
+Input CSVs used for testing, such as the 100-restaurant pilot CSV, can be committed as long as they do not contain sensitive information.
 
 Also, don't edit the raw CSV. All our cleaning happens in code and gets saved to new files.

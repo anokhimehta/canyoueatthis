@@ -86,7 +86,7 @@ def connect(db_path: Path = config.DATABASE_PATH):
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
-    connection = sqlite3.connect(db_path)
+    connection = sqlite3.connect(db_path, timeout=30)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
 
@@ -100,11 +100,12 @@ def initialize_database(
     connection = connect(db_path)
 
     try:
+        connection.execute("PRAGMA journal_mode = WAL")
+
         with connection:
             connection.executescript(SCHEMA)
     finally:
         connection.close()
-
 
 def upsert_restaurants(
     restaurants: list,

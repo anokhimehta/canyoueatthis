@@ -8,6 +8,7 @@ Examples (run from the project folder):
   python src/cli.py crawl --table data/test_restaurants.csv --limit 1
   python src/cli.py extract --camis test_smor test_missada
   python src/cli.py extract --table data/test_restaurants.csv
+  python src/cli.py clean
 """
 
 import csv
@@ -17,10 +18,11 @@ from functools import partial
 from pathlib import Path
 import argparse
 
+
 import config
 from crawl import crawl_batch
 from extract import extract_with_persistence
-from render import RenderedFetcher, crawl_site_auto, render_summary
+from render import crawl_site_isolated, render_summary
 from database import initialize_database, upsert_restaurants
 
 
@@ -116,6 +118,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=config.RUN_ID,
         help="Identifier for this crawl batch",
     )
+    crawl.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Number of concurrent restaurant crawls (default: 1)",
+    )
 
     # Extract command
     extract = commands.add_parser(
@@ -155,6 +163,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Identifier of the crawl batch to summarize",
     )
 
+    # Clean command
+    clean = commands.add_parser(
+        "clean",
+        help="turn the raw inspection file into one clean row per restaurant"
+    )
+    clean.add_argument("--input", type=Path, help="raw inspection CSV (default: newest file in data/raw)")
+    clean.add_argument("--output-dir", type=Path, help="where to write the table (default: data/cleaned)")
+    clean.add_argument(
+        "--cutoff-months", type=int,
+        help="mark restaurants whose latest inspection is older than this as too old "
+             f"(default: {config.INSPECTION_CUTOFF_MONTHS}, set in src/config.py)")
+
     return parser
 
 def restaurants_from_args(args, parser) -> list:
@@ -193,6 +213,9 @@ def restaurants_from_args(args, parser) -> list:
 def run_crawl(args, parser) -> None:
     restaurants = restaurants_from_args(args, parser)
 
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
+
     run_id = args.run_id
 
     raw_dir = config.PROJECT_ROOT / "data" / "raw" / run_id
@@ -201,11 +224,18 @@ def run_crawl(args, parser) -> None:
     initialize_database()
     upsert_restaurants(restaurants)
 
-    done = skipped = 0
+    done = skipped = failed = 0
     
     crawl_fn = None
+
     if args.render != "never":
-        crawl_fn = partial(crawl_site_auto, render_fn=RenderedFetcher(), mode=args.render)
+        crawl_fn = partial(
+            crawl_site_isolated,
+            mode=args.render,
+        )
+
+    if args.render != "never":
+        crawl_fn = partial(crawl_site_isolated, mode=args.render)
 
     for restaurant, record in crawl_batch(
         restaurants,
@@ -215,12 +245,22 @@ def run_crawl(args, parser) -> None:
         run_id=run_id,
         raw_dir=raw_dir,
         outcomes_dir=outcomes_dir,
+        workers=args.workers,
     ):
         label = f"{restaurant['camis']} ({restaurant['name']})"
 
         if record is None:
             skipped += 1
             print(f"{label}: skipped, already crawled (use --force to redo)")
+            continue
+
+        if record["outcome"] == "error":
+            failed += 1
+            print(
+                f"{label}: failed - "
+                f"{record.get('error_type', 'Error')}: "
+                f"{record.get('error_message', 'Unknown error')}"
+            )
             continue
 
         done += 1
@@ -240,7 +280,10 @@ def run_crawl(args, parser) -> None:
             f"{len(files)} page(s) saved, platforms: {platforms}{note}"
         )
 
-    print(f"\nFinished: {done} crawled, {skipped} skipped.")
+    print(
+        f"\nFinished: {done} crawled, "
+        f"{skipped} skipped, {failed} failed."
+    )
 
 def run_extract(args) -> None:
     initialize_database()
@@ -363,12 +406,37 @@ def run_extract(args) -> None:
         f"{skipped} skipped, {failed} failed."
     )
     
+def run_clean(args) -> None:
+    # pandas is only needed here, so crawling still works without it
+    from clean import clean_file
+
+    cutoff = args.cutoff_months or config.INSPECTION_CUTOFF_MONTHS
+    _, report, paths = clean_file(args.input, args.output_dir, cutoff_months=cutoff)
+
+    print(f"Source: {report['source_file']} (snapshot {report['snapshot_date']})")
+    print(f"  Raw rows: {report['raw_rows']} ({report['duplicate_rows_dropped']} exact duplicates dropped)")
+    print(f"  Restaurants: {report['restaurants']}")
+    print(f"  Missing borough: {report['restaurants_missing_borough']}")
+    print(f"  Missing zipcode: {report['restaurants_missing_zipcode']}")
+    print(f"  Missing phone: {report['restaurants_missing_phone']}")
+    print(f"  No valid coordinates: {report['restaurants_without_valid_coords']}")
+    print(f"  No real inspection date: {report['restaurants_without_real_inspection_date']}")
+    print(f"\nIn the study: {report['restaurants_in_study']}")
+    print(f"  Left out, not yet inspected: {report['excluded_not_yet_inspected']}")
+    print(f"  Left out, last inspection before {report['inspection_cutoff_date']} "
+          f"({report['inspection_cutoff_months']} months): {report['excluded_inspection_too_old']}")
+    print(f"\nWrote {paths['table']}")
+    print(f"Wrote {paths['report']}")
+
+
 def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "crawl":
         run_crawl(args, parser)
+    elif args.command == "clean":
+        run_clean(args)
     elif args.command == "summary":
         outcomes_dir = (
             config.PROJECT_ROOT
