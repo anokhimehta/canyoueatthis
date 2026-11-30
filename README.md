@@ -81,6 +81,19 @@ python src/cli.py clean
 
 Turns the raw inspection file (one row per violation) into one row per restaurant in `data/cleaned/` (not committed, rebuild any time). No restaurant is deleted: the `exclude_reason` column marks the ones left out of the study, either `not_yet_inspected` or `inspection_too_old` (cutoff is `INSPECTION_CUTOFF_MONTHS` in `src/config.py`, currently 24). Details and counts: `docs/raw_restaurant_data.md`.
 
+## Testing Google Places on a random sample
+
+`src/places_sample_pilot.py` checks whether Google Places finds the right website for restaurants picked at random from the cleaned table (only those in the study). Nothing is crawled.
+
+```bash
+python src/places_sample_pilot.py                       # draw 100 restaurants, no API calls
+python src/places_sample_pilot.py --lookup --limit 3    # look up 3 first (billed)
+python src/places_sample_pilot.py --lookup              # look up all of them (billed)
+python src/places_sample_pilot.py --score               # after you fill in the review column
+```
+
+Each lookup searches Places for the restaurant's name and address and keeps the top result's name, address and website. The `website_type` column says whether that website is the restaurant's own site, a social or listing page, an ordering or booking site, or missing. Open `review.csv`, check each website, and type `correct`, `wrong` or `unsure` in the `review` column. Responses are cached, so rerunning does not bill twice, and `--lookup` refuses to run once `review.csv` has your answers in it. Results are in `data/processed/places_random_pilot/seed<S>_n<N>/` (not committed). The seed (`--seed`, default 42) makes the same sample every time.
+
 ## Running the pipeline
 
 The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
