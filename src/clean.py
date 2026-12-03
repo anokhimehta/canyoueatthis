@@ -12,7 +12,9 @@ Nothing is deleted. A restaurant that should be left out of the study gets a rea
   not_yet_inspected   only the 1900-01-01 placeholder date, so no real inspection
   inspection_too_old  latest real inspection is older than config.INSPECTION_CUTOFF_MONTHS
 
-Other rules (which cuisines count, chains) come later and will read this table.
+It also adds `brand_key`, the name tidied so that spellings of the same brand match ("DUNKIN'",
+"DUNKIN DONUTS #1234" and so on). It is a label only: it never removes a restaurant. Which cuisines
+count comes later and will read this table.
 
 Run it with: python src/cli.py clean
 """
@@ -34,11 +36,34 @@ TEXT_COLUMNS = ["DBA", "BORO", "BUILDING", "STREET", "ZIPCODE", "PHONE", "CUISIN
 STRING_COLUMNS = {"CAMIS": str, "BUILDING": str, "ZIPCODE": str, "PHONE": str}
 
 OUTPUT_COLUMNS = [
-    "camis", "name", "borough", "building", "street", "zipcode", "phone", "cuisine",
+    "camis", "name", "brand_key", "borough", "building", "street", "zipcode", "phone", "cuisine",
     "latitude", "longitude", "has_valid_coords",
     "last_inspection", "has_real_inspection_date", "n_inspection_dates", "exclude_reason",
     "source_file", "snapshot_date",
 ]
+
+
+# Legal endings that say nothing about the brand. Dropped from brand_key.
+LEGAL_SUFFIXES = {"inc", "incorporated", "llc", "llp", "corp", "corporation", "ltd", "limited", "co"}
+
+
+def brand_key(name) -> str:
+    """The name tidied so that spellings of the same brand match.
+
+    Lowercase, apostrophes removed (DOMINO'S -> dominos), "&" -> "and", store numbers such as
+    "#3685" or "(#3321)" removed, other punctuation -> spaces, legal endings such as INC and
+    CORP removed. Missing names give "".
+    """
+    if name is None or (isinstance(name, float) and pd.isna(name)):
+        return ""
+    text = str(name).lower().replace("&", " and ")
+    text = re.sub(r"['\u2019`]", "", text)               # apostrophes: remove, do not split
+    text = re.sub(r"\(\s*#?\s*\d+\s*\)", " ", text)       # (#3321) or (123)
+    text = re.sub(r"#\s*[a-z0-9-]*\d[a-z0-9-]*", " ", text)  # #3685 or # 18093
+    text = re.sub(r"[^a-z0-9]+", " ", text).strip()
+    words = text.split()
+    kept = [word for word in words if word not in LEGAL_SUFFIXES]
+    return " ".join(kept or words)                          # never reduce a name to nothing
 
 
 def find_raw_file(raw_dir: Path = config.RAW_DATA_DIR) -> Path:
@@ -147,6 +172,7 @@ def clean_inspections(df: pd.DataFrame, source_file=None,
     if not restaurants["camis"].is_unique:
         raise ValueError("More than one row for the same CAMIS after grouping")
 
+    restaurants["brand_key"] = restaurants["name"].map(brand_key)
     restaurants["has_valid_coords"] = restaurants["latitude"].notna() & restaurants["longitude"].notna()
     restaurants["has_real_inspection_date"] = restaurants["last_inspection"].notna()
     restaurants["source_file"] = Path(source_file).name if source_file else None

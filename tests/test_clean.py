@@ -15,7 +15,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import config  # noqa: E402
-from clean import clean_file, clean_inspections, find_raw_file, snapshot_date_from_name  # noqa: E402
+from clean import brand_key, clean_file, clean_inspections, find_raw_file, snapshot_date_from_name  # noqa: E402
 
 COLUMNS = [
     "CAMIS", "DBA", "BORO", "BUILDING", "STREET", "ZIPCODE", "PHONE",
@@ -107,6 +107,56 @@ class CleanTests(unittest.TestCase):
         self.assertEqual(set(restaurants["source_file"]), {"Results_20261110.csv"})
         self.assertEqual(set(restaurants["snapshot_date"]), {"2026-11-10"})
         self.assertEqual(report["snapshot_date"], "2026-11-10")
+
+
+class BrandKeyTests(unittest.TestCase):
+    def test_spellings_of_one_brand_match(self):
+        keys = {brand_key(n) for n in ["DUNKIN", "Dunkin'", "DUNKIN' #1234", "dunkin  ", "DUNKIN (#3321)"]}
+        self.assertEqual(keys, {"dunkin"})
+
+    def test_apostrophes_are_removed_not_turned_into_spaces(self):
+        self.assertEqual(brand_key("DOMINO'S"), "dominos")
+        self.assertEqual(brand_key("DOMINOS"), "dominos")
+        self.assertEqual(brand_key("DOMINO\u2019S PIZZA #3685"), "dominos pizza")
+        self.assertEqual(brand_key("L'INDUSTRIE PIZZERIA"), "lindustrie pizzeria")
+
+    def test_store_numbers_are_removed(self):
+        self.assertEqual(brand_key("MCDONALDS # 18093"), "mcdonalds")
+        self.assertEqual(brand_key("MCDONALD'S #13068"), "mcdonalds")
+        self.assertEqual(brand_key("DOMINO'S (#3321)"), "dominos")
+        self.assertEqual(brand_key("STARBUCKS #7277"), "starbucks")
+
+    def test_a_number_that_is_part_of_the_name_stays(self):
+        self.assertEqual(brand_key("7 ELEVEN"), "7 eleven")
+        self.assertEqual(brand_key("FOOD GALLERY 32"), "food gallery 32")
+
+    def test_legal_endings_and_ampersand(self):
+        self.assertEqual(brand_key("STARBUCKS CORPORATION"), "starbucks")
+        self.assertEqual(brand_key("TUNG TUNG RESTAURANT INC"), "tung tung restaurant")
+        self.assertEqual(brand_key("HALF & HALF"), "half and half")
+        self.assertEqual(brand_key("PRINCE STREET PIZZA"), "prince street pizza")
+
+    def test_similar_but_different_names_stay_apart(self):
+        keys = {brand_key(n) for n in ["L'INDUSTRIE PIZZERIA", "BURLINGTON INDUSTRIE", "GYP INDUSTRIES INC"]}
+        self.assertEqual(len(keys), 3)
+        self.assertNotEqual(brand_key("MCDONALDS"), brand_key("MCDONALD AVENUE DINER"))
+
+    def test_variants_that_differ_in_words_stay_separate(self):
+        self.assertNotEqual(brand_key("DUNKIN"), brand_key("DUNKIN DONUTS"))
+        self.assertNotEqual(brand_key("DUNKIN"), brand_key("DUNKIN' / BASKIN ROBBINS"))
+
+    def test_missing_and_odd_names(self):
+        self.assertEqual(brand_key(None), "")
+        self.assertEqual(brand_key(float("nan")), "")
+        self.assertEqual(brand_key(""), "")
+        self.assertEqual(brand_key("INC"), "inc")   # a name made only of a legal ending is kept
+        self.assertEqual(brand_key("###"), "")
+
+    def test_column_is_added_and_no_restaurant_is_dropped(self):
+        restaurants, report = clean(row("1", name="DUNKIN' #1"), row("2", name="Dunkin"), row("3", name="Smor"))
+        self.assertEqual(list(restaurants["brand_key"]), ["dunkin", "dunkin", "smor"])
+        self.assertEqual(report["restaurants"], 3)
+        self.assertEqual(list(restaurants.columns[:3]), ["camis", "name", "brand_key"])
 
 
 class ExcludeReasonTests(unittest.TestCase):
