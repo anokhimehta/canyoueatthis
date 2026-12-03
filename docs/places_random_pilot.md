@@ -27,6 +27,8 @@ Bigger ones, roughly in the order they could hurt:
 - **Website is the wrong place.** Seen in the name check: Happy Cuisine matched "Golden Bay Parkway", Gimgane matched "Food Gallery 32". Only the hand review says how often this happens.
 - **No website at all (about 1 in 4).** Google cannot fix these. They need another source, or get reported as "no website found" in the funnel.
 - **Chains and institutions.** Chains return a corporate or location page. Stands inside Citi Field, Fordham, BMCC and Midway Cinemas returned the institution's site, not a food page. Needs a rule (ties to the scope rule and `brand_key` work).
+- **One brand can still be crawled several times (found in the chain test).** Groups are made from `brand_key` plus the website's main domain, so `dunkindonuts.com` and `locations.dunkindonuts.com` now group together. But names that differ in actual words get different keys: `dunkin`, `dunkin donuts` and `dunkin baskin robbins` are three groups, and the first two use the same website. At full scale that means a handful of crawls of one site, not one. A hand-made list merging known variants would fix it.
+- **A group is crawled from one store's page (found in the chain test).** The crawl URL is the first member's Places link, which for chains is often one store's page with tracking parameters (`utm_source=...`), not the home page. For chains the home page is probably a better starting point. Check when the first chain crawl runs.
 - **Non-restaurants in the data** (for example a cinema). Needs the scope rule.
 - **Top result only.** If the right place was Google's second result we never see it.
 - **Social pages can't be crawled for menus.** A single Instagram post (Giralda Bakery) is not a site.
