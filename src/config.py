@@ -79,11 +79,19 @@ BRACKETED_ALLERGEN_TAG = (
 # Allergen signal detector. These groups measure different kinds of evidence.
 SIGNAL_PATTERNS = {
     "allergy_instructions": [
-        r"tell your server",
-        r"inform your server",
-        r"let your server know",
-        r"notify your server",
-        r"please alert (?:your )?server",
+        # Instruction followed by allergy-related wording
+        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
+        r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
+        r"(?:server|staff|team))\s+know)"
+        r"\b[^.!?]{0,100}\ballerg(?:y|ies|ens?|ic)\b",
+
+        # Allergy-related wording followed by an instruction
+        r"\ballerg(?:y|ies|ens?|ic)\b[^.!?]{0,100}"
+        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
+        r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
+        r"(?:server|staff|team))\s+know)\b",
     ],
     "allergen_disclosure": [
         r"allergen(?:s)?\s*[:\-]",

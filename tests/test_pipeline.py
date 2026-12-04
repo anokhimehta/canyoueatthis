@@ -172,6 +172,56 @@ class DetectorPatternTests(unittest.TestCase):
             sum(signals["allergy_instructions"].values()), 0
         )
         self.assertEqual(signals["allergen_disclosure"], {})
+        
+    def test_allergy_instruction_variations(self):
+        examples = [
+            "Please inform us if you have a food allergy.",
+            "Please let your server know if you have food allergies.",
+            "Please notify our staff of any food allergies.",
+            "Tell our team if you have an allergy.",
+            "Please alert your server to any food allergies.",
+            "Ask your server about allergens.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertEqual(
+                    sum(signals["allergy_instructions"].values()),
+                    1,
+                )
+
+    def test_allergy_instruction_reversed_order(self):
+        examples = [
+            "If you have any allergies, please inform us.",
+            "For food allergies, please notify our staff.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertEqual(
+                    sum(signals["allergy_instructions"].values()),
+                    1,
+                )
+
+    def test_unrelated_instructions_are_not_allergy_instructions(self):
+        examples = [
+            "Please tell your server if you need more water.",
+            "Please inform us of your reservation time.",
+            "Our staff is happy to help.",
+            "Food allergy information is available online.",
+            "Ask your server about today's specials.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertFalse(signals["allergy_instructions"])
+                
 
     def test_egg_matches_the_word_but_not_eggplant(self):
         self.assertEqual(
