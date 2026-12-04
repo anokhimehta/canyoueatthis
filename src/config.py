@@ -79,11 +79,19 @@ BRACKETED_ALLERGEN_TAG = (
 # Allergen signal detector. These groups measure different kinds of evidence.
 SIGNAL_PATTERNS = {
     "allergy_instructions": [
-        r"tell your server",
-        r"inform your server",
-        r"let your server know",
-        r"notify your server",
-        r"please alert (?:your )?server",
+        # Instruction followed by allergy-related wording
+        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
+        r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
+        r"(?:server|staff|team))\s+know)"
+        r"\b[^.!?]{0,100}\ballerg(?:y|ies|ens?|ic)\b",
+
+        # Allergy-related wording followed by an instruction
+        r"\ballerg(?:y|ies|ens?|ic)\b[^.!?]{0,100}"
+        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
+        r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
+        r"(?:server|staff|team))\s+know)\b",
     ],
     "allergen_disclosure": [
         r"allergen(?:s)?\s*[:\-]",
@@ -107,9 +115,13 @@ SIGNAL_PATTERNS = {
         r"\bGF\b",
         r"\bDF\b",
         r"(?<!&)\bV\b(?!&)",
-        r"gluten[- ]free",
-        r"dairy[- ]free",
-        r"vegan",
+        r"\bgluten[- ]free\b",
+        r"\bdairy[- ]free\b",
+        r"\bvegan\b",
+        r"\bvegetarian\b",
+        r"\bnut[- ]free\b",
+        r"\bsoy[- ]free\b",
+        r"\begg[- ]free\b",
     ],
     "cross_contact": [
         r"cross[- ]contamination",
@@ -118,6 +130,15 @@ SIGNAL_PATTERNS = {
         r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
     ],
 }
+
+# Supported abbreviated dietary labels and modification options.
+DIETARY_TAG = r"(?:gf|df|vg|v)o?"
+
+# Parentheses containing one or more dietary labels.
+PARENTHESIZED_DIETARY_TAGS = (
+    rf"\(\s*{DIETARY_TAG}\*?"
+    rf"(?:(?:\s*[,/]\s*|\s+){DIETARY_TAG}\*?)*\s*\)"
+)
 
 # These tags are uppercase on menus. Matching them case-insensitively
 # would hit ordinary words.
@@ -139,7 +160,8 @@ SIGNAL_LABELS = {
 DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
-DETECTOR_VERSION = "1.2"
+
+DETECTOR_VERSION = "1.3"
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"

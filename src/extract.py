@@ -106,10 +106,37 @@ def find_signals(text: str) -> dict:
             if count:
                 hits[pattern] = count
 
+        if group == "dish_markers":
+            count = find_parenthesized_dietary_tags(text)
+
+            if count:
+                hits[config.PARENTHESIZED_DIETARY_TAGS] = count
+                            
         results[group] = hits
 
     return results
 
+def find_parenthesized_dietary_tags(text: str) -> int:
+    """Count dietary tags not covered by existing uppercase patterns."""
+    count = 0
+
+    for match in re.finditer(
+        config.PARENTHESIZED_DIETARY_TAGS,
+        text,
+        flags=re.IGNORECASE,
+    ):
+        tags = re.findall(
+            config.DIETARY_TAG + r"\b",
+            match.group(),
+            flags=re.IGNORECASE,
+        )
+
+        for tag in tags:
+            # These are already counted by existing patterns.
+            if tag not in {"GF", "DF", "V"}:
+                count += 1
+
+    return count
 
 def analyze_page(path: Path, page_metadata: dict = None) -> dict:
     """Analyze one HTML or PDF file and return its metadata and signals."""
