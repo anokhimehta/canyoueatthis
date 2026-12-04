@@ -222,7 +222,121 @@ class DetectorPatternTests(unittest.TestCase):
 
                 self.assertFalse(signals["allergy_instructions"])
                 
+    def test_lowercase_parenthesized_dietary_tags(self):
+        examples = [
+            "Avocado Toast (v)",
+            "Tofu Bowl (vg)",
+            "Rice Bowl (gf*)",
+            "Chocolate Cake (df)",
+            "Pasta (gf)",
+        ]
 
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertEqual(
+                    sum(signals["dish_markers"].values()),
+                    1,
+                )
+    def test_individual_dietary_tags(self):
+        examples = [
+            "Avocado Toast (v)",
+            "Tofu Bowl (vg)",
+            "Rice Bowl (gf*)",
+            "Chocolate Cake (df)",
+            "Pasta (gf)",
+            "Pasta (GF)",
+            "Pasta (Gf)",
+            "Salad (VG)",
+            "Salad (V)",
+            "Cake (DF)",
+            "Pasta (gfo)",
+            "Cake (dfo)",
+            "Salad (vo)",
+            "Tofu Bowl (vgo)",
+            "Pasta ( gf )",
+            "Pasta (GF*)",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertEqual(
+                    sum(signals["dish_markers"].values()),
+                    1,
+                )
+
+    def test_combined_dietary_tags(self):
+        examples = [
+            ("Salad (gf, vg)", 2),
+            ("Salad (GF, VG)", 2),
+            ("Rice Bowl (gf/df)", 2),
+            ("Rice Bowl (gf df)", 2),
+            ("Tofu Bowl (gf, df, vg)", 3),
+            ("Salad (gf*, vg)", 2),
+            ("Salad (GF) (vg)", 2),
+        ]
+
+        for text, expected in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertEqual(
+                    sum(signals["dish_markers"].values()),
+                    expected,
+                )
+    def test_full_dietary_terms(self):
+        examples = [
+            "Gluten-free pasta",
+            "Dairy-free chocolate cake",
+            "Vegan tofu bowl",
+            "Vegetarian sandwich",
+            "Nut-free dessert",
+            "Soy-free dressing",
+            "Egg-free pancakes",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertEqual(
+                    sum(signals["dish_markers"].values()),
+                    1,
+                )
+
+    def test_unrelated_text_is_not_a_dietary_marker(self):
+        examples = [
+            "M&V Tricot",
+            "gf",
+            "df",
+            "vg",
+            "v",
+            "Available (daily)",
+            "Soup (small)",
+            "Dessert (optional)",
+            "The veganism movement",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertFalse(signals["dish_markers"])
+                
+    def test_uppercase_parenthesized_tags_count_once(self):
+        examples = [
+            "Avocado Toast (V)",
+            "Rice Bowl (GF)",
+            "Chocolate Cake (DF)",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertEqual(
+                    sum(signals["dish_markers"].values()),
+                    1,
+                )
     def test_egg_matches_the_word_but_not_eggplant(self):
         self.assertEqual(
             find_signals("Eggplant Bharta with smoked onion")["named_allergens"],

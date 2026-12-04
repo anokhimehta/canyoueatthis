@@ -115,9 +115,13 @@ SIGNAL_PATTERNS = {
         r"\bGF\b",
         r"\bDF\b",
         r"(?<!&)\bV\b(?!&)",
-        r"gluten[- ]free",
-        r"dairy[- ]free",
-        r"vegan",
+        r"\bgluten[- ]free\b",
+        r"\bdairy[- ]free\b",
+        r"\bvegan\b",
+        r"\bvegetarian\b",
+        r"\bnut[- ]free\b",
+        r"\bsoy[- ]free\b",
+        r"\begg[- ]free\b",
     ],
     "cross_contact": [
         r"cross[- ]contamination",
@@ -126,6 +130,15 @@ SIGNAL_PATTERNS = {
         r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
     ],
 }
+
+# Supported abbreviated dietary labels and modification options.
+DIETARY_TAG = r"(?:gf|df|vg|v)o?"
+
+# Parentheses containing one or more dietary labels.
+PARENTHESIZED_DIETARY_TAGS = (
+    rf"\(\s*{DIETARY_TAG}\*?"
+    rf"(?:(?:\s*[,/]\s*|\s+){DIETARY_TAG}\*?)*\s*\)"
+)
 
 # These tags are uppercase on menus. Matching them case-insensitively
 # would hit ordinary words.
@@ -147,7 +160,8 @@ SIGNAL_LABELS = {
 DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
-DETECTOR_VERSION = "1.2"
+
+DETECTOR_VERSION = "1.3"
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"
