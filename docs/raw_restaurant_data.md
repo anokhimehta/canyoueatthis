@@ -25,6 +25,7 @@ What it does:
 - Turns the `1900-01-01` "not inspected yet" date into missing, then takes each restaurant's latest real inspection date.
 - Turns borough `0` and latitude/longitude of `0` into missing, and adds `has_valid_coords`.
 - Adds `has_real_inspection_date`, plus `source_file` and `snapshot_date` on every row so we know which download a table came from.
+- Adds `brand_key`: the name in lowercase with apostrophes, store numbers (`#3685`) and endings like Inc or Corp removed, so `DUNKIN'`, `DUNKIN #1234` and `Dunkin` all become `dunkin`. It is a label only and no restaurant is removed. Names that differ in actual words (`dunkin` vs `dunkin donuts`) stay different. Same-name restaurants are only treated as one brand later, when they also share a website (the same main domain).
 - Adds `exclude_reason`: blank means the restaurant is in the study. Otherwise it says why not: `not_yet_inspected` or `inspection_too_old` (the cutoff counts back from the date of the raw file, not from today). To get the study population, keep the rows where `exclude_reason` is blank.
 - Keeps `camis`, `zipcode`, `phone` and `building` as text, so leading zeros survive.
 - Stops with an error if a needed column is missing or more than 1% of dates cannot be read.
