@@ -6,7 +6,7 @@ Code: `src/places_sample_pilot.py` (how to run it is in the README).
 
 ## What we saw (seed 42, 100 restaurants, November 30, 2026)
 
-Google's answers only. Accuracy is not known until `review.csv` is filled in by hand.
+Google's answers first, then the hand review of the links.
 
 | Result | Count |
 |---|---|
@@ -18,7 +18,52 @@ Google's answers only. Accuracy is not known until `review.csv` is filled in by 
 
 With 100 restaurants, the 24% with no website could really be anywhere from about 16% to 33%.
 
-TODO: after reviewing, add the accuracy here (correct / wrong / unsure among the 76 that returned a link).
+Hand review of the 76 links (74 own site + 2 social/listing): 65 correct, 3 wrong, 8 unsure (dead page, blocked, or could not tell). Among the 68 we could decide, 65 are correct (96%). The 8 unsure ones could move that number either way.
+
+## Baseline end-to-end result (run `random_100_v1`)
+
+Crawl table built from the reviewed rows (`src/group_for_crawl.py`), crawled with 8 workers, extracted with detector 1.2. Counts after the crawl step are crawl groups (one per brand + main domain), not restaurants, because the join step that copies a group's result to every location is not built yet.
+
+| Step | Count |
+|---|---|
+| Random sample | 100 |
+| Google returned a link | 76 |
+| Crawl groups | 63 |
+| Homepage retrieved | 55 |
+| Menu pages found | 43 |
+| Explicit allergen language | 12 |
+
+Not retrieved (8): 5 rate limited (HTTP 429), 2 not found (404), 1 blocked by robots.txt. Of the 12 retrieved sites with no menu pages: 8 had no menu links on the homepage, 4 only pointed to an outside ordering platform.
+
+"Explicit allergen language" means at least one match in `allergy_instructions`, `allergen_disclosure` or `cross_contact`: 12 of 55 retrieved sites (22%), 12 of 43 with menu pages (28%). Other signals across the 55: named allergens 34, dish markers 25, nothing at all 20. Named allergens are mostly ingredient words in dish descriptions, so they are not counted as disclosure.
+
+### Spot check of the zeros
+
+We looked at 7 of the 20 sites with no signal at all, comparing the saved pages and the live site. Only 3 were real zeros.
+
+| Site | Real zero? | What the detector missed |
+|---|---|---|
+| Super Burrito | yes | nothing there |
+| Teriyaki One | yes | nothing there |
+| Sophie's Cuban Cuisine | yes (saved pages only, not checked live) | nothing there |
+| La Piazza | no | "Please advise your server if you have ... allergies" (we only match "tell/inform/let ... your server") |
+| Zeff's Pizzeria | borderline | order form asks "Have an allergy, dietary restriction, or special request?" |
+| Papa John's | no | page data links to an "Allergen Guide" and a nutrition and allergen page, but the text is inside embedded JSON, not visible page text |
+| Starbucks | no | an allergen disclaimer about shared equipment is inside embedded JSON, not visible page text |
+
+So the 12 is a lower bound under detector 1.2, and recall is the weakest part of the baseline. Treat the numbers as "found at least" until the detector is checked against hand labels.
+
+## Detector observations to share with Lava
+
+The detector is Lava's area, so these are notes for her, not changes we are making. Each one comes from the spot check above.
+
+- **Phrases are too narrow.** Allergy instructions only match five fixed phrases about telling the server. Variants like "advise your server", "ask your server", "if you have an allergy" are missed.
+- **Text inside embedded JSON is ignored.** Some sites (Starbucks, Papa John's) keep strings and links in script data. That text is not visible page text, so it is never scanned. Decide whether it counts as disclosure.
+- **No signal for a link to an allergen guide or page.** A link labeled "Allergen Guide" is real disclosure but is not matched.
+- **HTTP 429 sites need a retry.** 5 of 63 groups were rate limited. A second pass later, slower or with a different request pattern, might recover some.
+- **One site can cover several businesses.** The Coco Bubble Tea / Crab House Time Square / Pronto Pasta group shares one website, so one crawl result stands for three different restaurants.
+- **Chain pages may be store locators.** Starbucks and Papa John's returned location pages whose menu content is built in the browser, so a 0 may mean we did not see their allergen page.
+- **Non-restaurants still get crawled** (Boyce Technologies, Bessemer Trust Cafe's bank site, BMCC). Needs the scope rule.
 
 ## Issues to look at later (not fixing now)
 
@@ -45,7 +90,12 @@ Smaller ones:
 
 ## Next steps for the baseline
 
-1. Fill in `review` in `review.csv`, then run `--score`.
-2. Build the crawl table (`camis, name, url`) from the reviewed rows that are correct and have a crawlable site.
-3. `python src/cli.py crawl --table ...`, then extract and summarize with a new `RUN_ID`.
-4. Report the funnel: sampled -> website found -> correct -> crawled -> allergen language found.
+Done: reviewed the links, built the crawl table, crawled and extracted (`random_100_v1`), reported the funnel.
+
+Still to do:
+
+1. Build the join step: copy each group's result to every restaurant in the group (by `rep_camis`).
+2. Share the detector observations (and the spot-check table) with Lava. When her detector changes land, re-run extract on `random_100_v1` (no re-crawl needed) and compare with the numbers above.
+3. Hand-check more of the no-signal sites so recall has a real number, not 3 of 7.
+4. Retry the 429 sites.
+5. Improve `summary` to report results (outcomes, discovery status, signal counts) and write a per-site results CSV.

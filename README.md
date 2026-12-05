@@ -94,6 +94,18 @@ python src/places_sample_pilot.py --score               # after you fill in the 
 
 Each lookup searches Places for the restaurant's name and address and keeps the top result's name, address and website. The `website_type` column says whether that website is the restaurant's own site, a social or listing page, an ordering or booking site, or missing. Open `review.csv`, check each website, and type `correct`, `wrong` or `unsure` in the `review` column. Responses are cached, so rerunning does not bill twice, and `--lookup` refuses to run once `review.csv` has your answers in it. Results are in `data/processed/places_random_pilot/seed<S>_n<N>/` (not committed). The seed (`--seed`, default 42) makes the same sample every time.
 
+### Running the crawl on the random sample
+
+After reviewing, build the crawl table and run the normal pipeline on it:
+
+```bash
+python src/group_for_crawl.py
+python src/cli.py crawl --table data/processed/places_random_pilot/seed42_n100/crawl_table.csv --run-id random_100_v1 --workers 8
+python src/cli.py extract --table data/processed/places_random_pilot/seed42_n100/crawl_table.csv --run-id random_100_v1 --workers 8
+```
+
+`group_for_crawl.py` keeps the restaurants whose link was marked `correct`, groups locations of the same brand on the same main website, and writes one row per group to `crawl_table.csv` (plus `groups.csv`, which lists every restaurant and its group). `summary` only reports browser usage for now. The funnel and a spot check of the results are in `docs/places_random_pilot.md`. In the first run (`random_100_v1`), 12 of 55 retrieved sites had explicit allergen language, but a spot check showed the detector misses some, so treat that as a lower bound.
+
 ## Running the pipeline
 
 The pipeline has two main steps: crawling restaurant websites and extracting allergen-related information from the pages that were saved.
