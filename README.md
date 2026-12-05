@@ -1,4 +1,3 @@
-
 # canyoueatthis
 
 How much allergen info do NYC restaurants actually put online? This is our Big Data final project (NYU, Fall 2026).
@@ -63,7 +62,7 @@ The inspection data tells us which restaurants exist and where they are, but not
 Inspection data (name, address)  ->  Google Places (website)  ->  crawl  ->  extract
 ```
 
-Places also tells us when a restaurant has no website, or only a social or delivery page. That share is a result in itself, since those restaurants cannot disclose allergens on a site.
+Places also helps us identify restaurants for which no official website was found, or only a social or delivery page was returned. That share is a result in itself, since it affects our ability to evaluate online allergen disclosure.
 
 Before using Places on the full list we check how often it returns the right website for restaurants whose sites we already know:
 
@@ -300,7 +299,7 @@ For now, we each have our own local database. We can consolidate our results whe
 The detector version is defined in `src/config.py`:
 
 ```python
-DETECTOR_VERSION = "1.2"
+DETECTOR_VERSION = "1.3"
 ```
 
 Each extraction result records which detector version was used. This helps us keep track of changes to our detection patterns and compare results across different versions.
@@ -312,6 +311,7 @@ Each extraction result records which detector version was used. This helps us ke
 | 1.0 | Initial implementation of the five allergen signal categories. |
 | 1.1 | Refined explicit allergen disclosure patterns and reduced false positives from dietary labels. |
 | 1.2 | Added detection of warnings about restaurants being unable to provide or guarantee an allergen-free environment. |
+| 1.3 | Expanded allergy instruction detection and dietary labels, including lowercase and mixed-case abbreviations, combined tags, footnote markers, modification options, and additional dietary terms. Improved word boundaries to reduce false positives. |
 
 ### Updating the detector
 
@@ -323,8 +323,6 @@ Whenever we make changes that affect how allergen signals are detected or counte
 4. Increment `DETECTOR_VERSION` in `src/config.py`.
 5. Re-run extraction on previously saved benchmark data and compare the results.
 6. Update the version history and record the date and results of the validation.
-
-For example, the next small detector update would change the version from `1.2` to `1.3`.
 
 Changes to documentation, crawling performance, or database storage that do not affect signal detection do not require a detector version update.
 
@@ -355,6 +353,7 @@ The tests cover crawling, menu discovery, HTML and PDF extraction, allergen sign
 | By 2026-11-27 | Detector v1.1 | 136 tests passed |
 | 2026-11-27 | Detector v1.2 | Validated against the 10-restaurant benchmark |
 | 2026-11-27 | 100-restaurant pilot | 85 completed extractions, 15 not evaluated, 0 unexpected processing failures |
+| 2026-12-03 | Detector v1.3 | 179 tests and 67 subtests passed. Re-extracted the 100-restaurant pilot and performed targeted manual spot-checks. |
 
 When making significant changes to the pipeline, update this table with the date, what was tested, and the results.
 
@@ -375,11 +374,11 @@ data/pilot_restaurants_100_ready.csv
 The pilot used:
 
 - Run ID: `pilot_100_v1`
-- Detector version: `1.2`
+- Detector version: `1.2` initially, re-extracted with `1.3` on December 3, 2026
 - Workers: `8`
 - Restaurants: `100`
 
-To reproduce the pilot:
+To run the pilot using the current detector version:
 
 ```bash
 python src/cli.py crawl --table data/pilot_restaurants_100_ready.csv --run-id pilot_100_v1 --workers 8
@@ -410,15 +409,19 @@ The final crawling invocation took about 2 minutes and 30 seconds (76 newly craw
 
 Of the 85 restaurants with completed extractions:
 
-| Signal category | Restaurants | Percentage |
-|---|---|---|
-| Explicit allergen disclosures | 9 | 10.6% |
-| Named allergens | 55 | 64.7% |
-| Dietary labels | 42 | 49.4% |
-| Instructions to notify staff | 7 | 8.2% |
-| Cross-contact warnings | 10 | 11.8% |
+| Signal category | v1.2 restaurants | v1.3 restaurants | v1.3 percentage |
+|---|---|---|---|
+| Explicit allergen disclosures | 9 | 9 | 10.6% |
+| Named allergens | 55 | 55 | 64.7% |
+| Dietary labels | 42 | 47 | 55.3% |
+| Instructions to notify staff | 7 | 12 | 14.1% |
+| Cross-contact warnings | 10 | 10 | 11.8% |
 
-These are preliminary automated results and have not been manually validated yet.
+Detector v1.3 was evaluated using the same saved HTML and PDF files as v1.2, without additional crawling. Both versions successfully evaluated 85 restaurants, with 15 not evaluated and no unexpected processing failures.
+
+The updated detector identified dietary labels and allergy instructions in five additional restaurants each, while the other signal categories remained unchanged. Targeted manual spot-checks of saved website text confirmed newly detected dietary tags at Win Son Bakery and allergy instructions at `pilot_032`.
+
+These are preliminary automated results and have not been comprehensively manually validated yet. Match counts may include repeated information within or across pages. Increased detection coverage does not necessarily establish improved detector accuracy.
 
 The pilot suggests that restaurants may provide ingredient information more often than explicit allergen disclosures. However, we still need to account for incomplete menu retrieval, incorrect website matches, and detector limitations.
 
