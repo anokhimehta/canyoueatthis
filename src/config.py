@@ -80,7 +80,7 @@ BRACKETED_ALLERGEN_TAG = (
 SIGNAL_PATTERNS = {
     "allergy_instructions": [
         # Instruction followed by allergy-related wording
-        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"\b(?:(?:inform|tell|notify|alert|ask|advise)\s+"
         r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
         r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
         r"(?:server|staff|team))\s+know)"
@@ -88,10 +88,31 @@ SIGNAL_PATTERNS = {
 
         # Allergy-related wording followed by an instruction
         r"\ballerg(?:y|ies|ens?|ic)\b[^.!?]{0,100}"
-        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"\b(?:(?:inform|tell|notify|alert|ask|advise)\s+"
         r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
         r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
         r"(?:server|staff|team))\s+know)\b",
+
+        # Customer-facing allergy questions
+        r"\b(?:do you\s+)?have\s+"
+        r"(?:(?:an?|any)\s+)?(?:food\s+)?"
+        r"allerg(?:y|ies)\s*\?",
+
+        # Requests to provide allergy information
+        r"\b(?:please\s+)?(?:specify|list|indicate|disclose)\s+"
+        r"(?:(?:any|your)\s+)?(?:food\s+)?"
+        r"allerg(?:y|ies|ens?)\b",
+
+        # Directing customers to ingredients or packaging for allergen information
+        r"\b(?:see|check|read|review|consult|refer\s+to)\s+"
+        r"[^.!?]{0,80}\b(?:ingredients?|packages?|packaging|labels?)\b"
+        r"[^.!?]{0,80}\ballerg(?:y|ies|ens?|ic)\b",
+
+        # Directing customers to allergy-specific information
+        r"\b(?:see|check|read|review|consult|refer\s+to)\s+"
+        r"(?:(?:our|the|your)\s+)?(?:food\s+)?"
+        r"allerg(?:y|en|ens)\s+"
+        r"(?:information|statements?|details|guides?|lists?|menus?)\b",
     ],
     "allergen_disclosure": [
         r"allergen(?:s)?\s*[:\-]",
@@ -126,8 +147,33 @@ SIGNAL_PATTERNS = {
     "cross_contact": [
         r"cross[- ]contamination",
         r"cross[- ]contact",
-        r"shared (fryer|kitchen|equipment)",
+        # Shared facilities followed by allergy-related context
+        rf"\bshared\s+(?:fryers?|kitchens?|equipment)\b"
+        rf"[^.!?]{{0,100}}\b"
+        rf"(?:allerg(?:y|ies|ens?|enic|ic)|{ALLERGEN_WORDS})\b",
+
+        # Allergy-related context followed by shared facilities
+        rf"\b(?:allerg(?:y|ies|ens?|enic|ic)|{ALLERGEN_WORDS})\b"
+        rf"[^.!?]{{0,100}}"
+        rf"\bshared\s+(?:fryers?|kitchens?|equipment)\b",
         r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
+
+        # Products made or stored in facilities handling allergens
+        r"\b(?:produced|manufactured|processed|made|prepared|stored)"
+        r"(?:\s*/\s*(?:produced|manufactured|processed|made|prepared|stored))?"
+        r"\s+in\s+(?:a|the)\s+(?:same\s+)?facility\s+"
+        r"(?:that\s+)?(?:also\s+)?"
+        r"(?:handles|processes|uses|utilizes|contains)\s+"
+        rf"(?:(?:that|the|these)\s+)?"
+        rf"(?:allergens?|{ALLERGEN_WORDS})\b",
+
+        # Shared production lines
+        r"\b(?:produced|manufactured|processed|made|prepared)"
+        r"\s+on\s+(?:the\s+)?same\s+production\s+lines?\b",
+        rf"\bshared\s+(?:fryers?|kitchens?|equipment)\b"
+        rf"[^.!?]{{0,100}}\.\s*"
+        rf"(?:we\s+)?cannot\s+guarantee\b"
+        rf"[^.!?]{{0,150}}\b(?:allergens?|{ALLERGEN_WORDS})\b"
     ],
 }
 
@@ -150,7 +196,7 @@ CASE_SENSITIVE_PATTERNS = {
 
 # Plain-English names for reports
 SIGNAL_LABELS = {
-    "allergy_instructions": "Instructions to notify or ask staff",
+    "allergy_instructions": "Allergy instructions and customer guidance",
     "allergen_disclosure": "Explicit allergen disclosures",
     "named_allergens": "Ingredient mentions of named allergens",
     "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
@@ -161,7 +207,7 @@ DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
 
-DETECTOR_VERSION = "1.3"
+DETECTOR_VERSION = "1.5"
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"
