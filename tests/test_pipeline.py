@@ -155,6 +155,7 @@ class DetectorPatternTests(unittest.TestCase):
                     1,
                 )
                 self.assertFalse(signals["allergen_disclosure"])
+
     def test_order_form_allergy_prompts(self):
         examples = [
             "Have an allergy?",
@@ -470,6 +471,101 @@ class DetectorPatternTests(unittest.TestCase):
         hits = find_signals(text)["allergen_disclosure"]
         self.assertEqual(hits.get(config.BRACKETED_ALLERGEN_TAG), 1)
 
+    def test_shared_facilities_with_allergen_context(self):
+        examples = [
+            "We use a shared kitchen that handles peanuts.",
+            "Our shared equipment may contain allergens.",
+            "Gluten is present in our shared fryer.",
+            "Allergens may be present in shared equipment.",
+            "We cannot guarantee that products are allergen-free because we use shared equipment.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertTrue(signals["cross_contact"])
+
+    def test_unrelated_shared_facility_mentions(self):
+        examples = [
+            "I began baking in a shared kitchen and selling at farmers markets.",
+            "We rent shared kitchen space.",
+            "Our restaurant uses shared equipment.",
+            "We recently purchased a shared fryer.",
+            "We use a shared kitchen. Our menu contains peanuts.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertFalse(signals["cross_contact"])
+
+    def test_ingredient_and_packaging_allergy_guidance(self):
+        examples = [
+            "See ingredient statement or package for allergens.",
+            "Please check packaging for allergen information.",
+            "Refer to the ingredient list for allergens.",
+            "Read the product label for allergens.",
+            "Consult the allergen information before ordering.",
+            "See our food allergy guide.",
+            "Review our allergen menu.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertTrue(signals["allergy_instructions"])
+                self.assertFalse(signals["allergen_disclosure"])
+
+    def test_unrelated_ingredient_and_packaging_guidance(self):
+        examples = [
+            "See packaging for cooking instructions.",
+            "Check the ingredient list for nutritional information.",
+            "Read the label for storage instructions.",
+            "Refer to our dinner menu.",
+            "Consult our nutrition guide.",
+            "See our ingredient list. Food allergies are common.",
+        ]
+
+        for text in examples:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+
+                self.assertFalse(signals["allergy_instructions"])
+                
+    def test_shared_facility_real_world_warnings(self):
+        cases = [
+            (
+                "Our kitchen uses shared equipment, surfaces, "
+                "and cooking oils/water. We cannot guarantee "
+                "anyitem is free of allergens, gluten, or animal products.",
+                True,
+            ),
+            (
+                "Our kitchen uses shared equipment and handles "
+                "multiple allergenic ingredients.",
+                True,
+            ),
+            (
+                "I began baking in a shared kitchen and selling "
+                "at farmers markets, not knowing what to expect.",
+                False,
+            ),
+            (
+                "We use a shared kitchen. Our menu contains peanuts.",
+                False,
+            ),
+        ]
+
+        for text, expected in cases:
+            with self.subTest(text=text):
+                signals = find_signals(text)
+                self.assertEqual(
+                    bool(signals["cross_contact"]),
+                    expected,
+                )
 
 class FindLinksTests(unittest.TestCase):
     def test_miss_ada_has_no_menu_links_but_has_platforms(self):
