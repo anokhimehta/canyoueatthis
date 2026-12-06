@@ -80,7 +80,7 @@ BRACKETED_ALLERGEN_TAG = (
 SIGNAL_PATTERNS = {
     "allergy_instructions": [
         # Instruction followed by allergy-related wording
-        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"\b(?:(?:inform|tell|notify|alert|ask|advise)\s+"
         r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
         r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
         r"(?:server|staff|team))\s+know)"
@@ -88,10 +88,20 @@ SIGNAL_PATTERNS = {
 
         # Allergy-related wording followed by an instruction
         r"\ballerg(?:y|ies|ens?|ic)\b[^.!?]{0,100}"
-        r"\b(?:(?:inform|tell|notify|alert|ask)\s+"
+        r"\b(?:(?:inform|tell|notify|alert|ask|advise)\s+"
         r"(?:us|(?:(?:your|our|the)\s+)?(?:server|staff|team))"
         r"|let\s+(?:us|(?:(?:your|our|the)\s+)?"
         r"(?:server|staff|team))\s+know)\b",
+
+        # Customer-facing allergy questions
+        r"\b(?:do you\s+)?have\s+"
+        r"(?:(?:an?|any)\s+)?(?:food\s+)?"
+        r"allerg(?:y|ies)\s*\?",
+
+        # Requests to provide allergy information
+        r"\b(?:please\s+)?(?:specify|list|indicate|disclose)\s+"
+        r"(?:(?:any|your)\s+)?(?:food\s+)?"
+        r"allerg(?:y|ies|ens?)\b",
     ],
     "allergen_disclosure": [
         r"allergen(?:s)?\s*[:\-]",
@@ -128,6 +138,19 @@ SIGNAL_PATTERNS = {
         r"cross[- ]contact",
         r"shared (fryer|kitchen|equipment)",
         r"cannot (?:provide|guarantee) an? allergen[- ]free environment",
+
+        # Products made or stored in facilities handling allergens
+        r"\b(?:produced|manufactured|processed|made|prepared|stored)"
+        r"(?:\s*/\s*(?:produced|manufactured|processed|made|prepared|stored))?"
+        r"\s+in\s+(?:a|the)\s+(?:same\s+)?facility\s+"
+        r"(?:that\s+)?(?:also\s+)?"
+        r"(?:handles|processes|uses|utilizes|contains)\s+"
+        rf"(?:(?:that|the|these)\s+)?"
+        rf"(?:allergens?|{ALLERGEN_WORDS})\b",
+
+        # Shared production lines
+        r"\b(?:produced|manufactured|processed|made|prepared)"
+        r"\s+on\s+(?:the\s+)?same\s+production\s+lines?\b",
     ],
 }
 
