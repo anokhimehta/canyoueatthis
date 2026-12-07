@@ -1,0 +1,64 @@
+# Notes, Observations, and Steps from testing on 1000 restaurants
+
+sample.csv is the list of the 1,000 randomly chosen restaurants.
+- holds only fields copied from cleaned DOHMH table, such as the restaurant ID (camis), name, address, borough, and zip
+
+review.csv does 2 jobs
+- handoff from Places to crawler
+- used for any manual review by hand for checking the links that google places returned
+
+## Step 1
+python src/places_sample_pilot.py --n 1000 --seed 7 --lookup --limit 50
+- draws the sample (1000 in this case)
+- takes the first 50 and looks them up on Google Places
+- writes review.csv 
+Results: the 50 test came back healthy (39 own site, 9 none, 1 social, 1 no result)
+
+## Step 2
+time python src/places_sample_pilot.py --n 1000 --seed 7 --lookup
+- runs the full Places lookup for 1,000 sample
+- time just reports how long it took, which was 10:02
+- For each restaurant it sends Google Places a Text Search with the name, address, borough and zip, and takes the top result
+- saves each answer in the cache folder, so a rerun doesn't pay again
+- writes review.csv with one row per restaurant (what Google found, the website, and its type)
+Result: 805 own site, 174 none, 16 social or listing, 3 ordering or booking, 2 no result. There were no API errors
+
+## Step 3
+python src/group_for_crawl.py --n 1000 --seed 7 --include-unreviewed
+- reads review.csv and writes crawl_table.csv
+- Restaurants that share a brand and website are combined into one crawl group, so a chain's site is crawled once
+- also marks which restaurants won't be crawled
+Results: 805 can be crawled, in 730 crawl jobs. 97 restaurants share a crawl, which saves 75 crawls. 176 have no website and 19 aren't on their own site. Name variants split some chains into extra groups (Starbucks in 2 groups, Dunkin in 3).
+
+## Step 4
+time caffeinate -i python src/cli.py crawl --table data/processed/places_random_pilot/seed7_n1000/crawl_table.csv --run-id random_1000_v1 --workers 8
+- visits each restaurant's website once and saves the pages to disk
+- For each of the 730 crawl jobs, it:
+1. Downloads the homepage, checking robots.txt first and waiting politely between requests.
+2. Looks through the homepage's links for pages that look like menu or allergen pages.
+3. Downloads those menu pages as well.
+4. Saves the raw pages and records the outcome in the database (data/database/restaurants.db) under the run ID.
+   
+Results: it took 34:37, with 730 crawled and 0 failed. The outcomes were 647 ok, 22 blocked by robots, 18 404s, 17 rate limited (429), 15 broken sites, 9 403s and 2 500s
+
+## Step 5
+time python src/cli.py extract --table data/processed/places_random_pilot/seed7_n1000/crawl_table.csv --run-id random_1000_v1
+- turns the pages the crawl saved into results
+- For each of the 730 crawl jobs, in the random_1000_v1 batch, it:
+1. Opens the saved homepage and menu pages (HTML and PDF) and pulls out the readable text.
+2. Hashes each page's text to spot duplicate pages. Duplicates are recorded and not counted again.
+3. Runs the allergen detector (currently v1.5) over the unique text and counts matches in five groups: allergy_instructions, allergen_disclosure, named_allergens, dish_markers, cross_contact.
+4. Stores those counts and the extraction status in the database. The status says whether extraction completed or why it didn't, for example when no homepage was retrieved.
+   
+Results: it took 2:21. 644 were extracted and 86 not evaluated.
+
+## Step 6
+python src/join_results.py --run-id random_1000_v1 --n 1000 --seed 7
+- copies each group's result to every restaurant in the group
+- output is results.csv.
+
+## Step 7
+python src/funnel.py --n 1000 --seed 7 --out data/processed/places_random_pilot/seed7_n1000/funnel.md
+
+### Total Time
+Total time: about 47 minutes
