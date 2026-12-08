@@ -259,3 +259,32 @@ MAX_UNREADABLE_DATE_SHARE = 0.01   # stop if more than this share of dates canno
 # Routine inspections are about a year apart (95% within 21 months), so 24 months keeps
 # open restaurants that are just overdue. Change it here and re-run: python src/cli.py clean
 INSPECTION_CUTOFF_MONTHS = 24
+
+# Places that are in the inspection file but are not ordinary restaurants: schools and colleges,
+# employee cafeterias, caterers, cinemas, stadiums and arenas. Nothing in the file marks them, so we
+# match on the name (lowercase, whole words). A match sets exclude_reason to the rule's "reason".
+# The first matching rule wins. Optional keys on a rule:
+#   "unless":   a name that also matches this is NOT excluded (a real restaurant that happens to match)
+#   "cuisines": the rule only applies to these cuisines
+# Every restaurant that gets excluded this way is listed in excluded_venues_<date>.csv
+# next to the cleaned table, so the rules can be checked by eye. Change them here and re-run clean.
+VENUE_RULES = [
+    {"reason": "school",
+     "pattern": r"\b(?:school|p\.?s\.? ?\d+|elementary|preschool|pre-k|college(?! point)|university"
+                r"|kindergarten|day ?care|montessori)\b",
+     "unless": r"\buniversity club\b"},
+    # Only clear signals count: employee, staff or executive dining, dining halls and commissaries.
+    # A bare "cafeteria" is kept, because it is often a real diner (Tico's Cafeteria, La Cafeteria).
+    {"reason": "cafeteria",
+     "pattern": r"\b(?:employee'?s?|staff|executive) (?:cafeteria|dining)\b|\bdining hall\b|\bcommissary\b"},
+    {"reason": "cinema", "pattern": r"\b(?:cinemas?|amc|regal|cinepolis|imax)\b"},
+    {"reason": "stadium_arena",
+     "pattern": r"^madison square garden|\b(?:stadium|arena|ballpark|citi field|metlife|barclays)\b",
+     "unless": r"\bstadium deli\b"},
+    # Catering only: a name that also says restaurant, cafe, deli, bakery and so on is kept.
+    {"reason": "caterer",
+     "pattern": r"\b(?:catering|caterers?)\b",
+     "unless": r"\b(?:restaurant|cafe|diner|deli|bakery|pizza|pizzeria|grill|bar|bistro|sweets|takeout"
+               r"|bbq|buffet|noodle|bagel|coffee)\b"},
+]
+VENUE_REASONS = sorted({rule["reason"] for rule in VENUE_RULES})

@@ -236,6 +236,84 @@ class ExcludeReasonTests(unittest.TestCase):
         self.assertEqual(saved.loc["2", "exclude_reason"], "not_yet_inspected")
 
 
+class VenueTests(unittest.TestCase):
+    """Schools, cafeterias, caterers, cinemas and stadiums are left out by name."""
+    SOURCE = "Results_20261110.csv"
+
+    def reason(self, name, cuisine="American", date="05/01/2026"):
+        restaurants, _ = clean(row("1", name=name, cuisine=cuisine, date=date), source_file=self.SOURCE)
+        value = restaurants.loc[0, "exclude_reason"]
+        return None if pd.isna(value) else value
+
+    def test_ordinary_restaurants_are_kept(self):
+        for name in ["Smor", "Dragon Garden", "Old Taco Shop", "College Point Pizza", "Stadium Deli"]:
+            self.assertIsNone(self.reason(name), name)
+
+    def test_schools_and_colleges(self):
+        self.assertEqual(self.reason("BARNARD COLLEGE - LIZ'S PLACE"), "school")
+        self.assertEqual(self.reason("NEW YORK LAW SCHOOL"), "school")
+        self.assertEqual(self.reason("STARBUCKS (Fordham University)"), "school")
+        self.assertIsNone(self.reason("THE UNIVERSITY CLUB"))
+
+    def test_employee_dining_and_dining_halls(self):
+        self.assertEqual(self.reason("GOOGLE EMPLOYEE CAFETERIA/CAFE"), "cafeteria")
+        self.assertEqual(self.reason("FOUR SEASONS HOTEL EMPLOYEE DINING"), "cafeteria")
+        self.assertEqual(self.reason("JOHN JAY DINING HALL"), "cafeteria")
+    def test_a_bare_cafeteria_is_kept(self):
+        self.assertIsNone(self.reason("MOODY'S CAFETERIA", cuisine="American"))
+        self.assertIsNone(self.reason("TICO'S CAFETERIA", cuisine="Latin American"))
+        self.assertIsNone(self.reason("BARKER CAFETERIA", cuisine="Coffee/Tea"))
+
+    def test_caterers_only_when_catering_is_all_it_is(self):
+        self.assertEqual(self.reason("BASSETT CATERERS"), "caterer")
+        self.assertEqual(self.reason("GENNARO'S CATERING HALL", cuisine="Italian"), "caterer")
+        self.assertIsNone(self.reason("EAST CATERING & RESTAURANT", cuisine="Chinese"))
+        self.assertIsNone(self.reason("L & M ITALIAN DELI & CATERING"))
+
+    def test_cinemas_but_not_stage_theaters(self):
+        self.assertEqual(self.reason("NITEHAWK CINEMA"), "cinema")
+        self.assertEqual(self.reason("AMC THEATRES"), "cinema")
+        self.assertIsNone(self.reason("LYRIC THEATRE"))
+
+    def test_stadiums_and_arenas(self):
+        self.assertEqual(self.reason("CITI FIELD STAND 112"), "stadium_arena")
+        self.assertEqual(self.reason("PAISANO NORTH (BARCLAYS CENTER)"), "stadium_arena")
+        self.assertIsNone(self.reason("HAMPTON INN-MADISON SQUARE GARDEN AREA"))
+
+    def test_an_inspection_reason_wins_over_a_venue_reason(self):
+        self.assertEqual(self.reason("NITEHAWK CINEMA", date="01/01/1900"), "not_yet_inspected")
+        self.assertEqual(self.reason("NITEHAWK CINEMA", date="01/01/2020"), "inspection_too_old")
+
+    def test_report_counts_each_venue_reason(self):
+        _, report = clean(row("1", name="Smor"), row("2", name="NITEHAWK CINEMA"),
+                          row("3", name="BASSETT CATERERS"), source_file=self.SOURCE)
+        self.assertEqual(report["restaurants_in_study"], 1)
+        self.assertEqual(report["excluded_cinema"], 1)
+        self.assertEqual(report["excluded_caterer"], 1)
+        self.assertEqual(report["excluded_school"], 0)
+
+    def test_no_restaurant_is_dropped_and_the_excluded_list_is_written(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        raw = tmp / self.SOURCE
+        table(row("1", name="Smor"), row("2", name="NITEHAWK CINEMA")).to_csv(raw, index=False)
+        restaurants, _, paths = clean_file(raw, output_dir=tmp / "out")
+        self.assertEqual(len(restaurants), 2)
+        listed = pd.read_csv(paths["venues"], dtype=str)
+        self.assertEqual(list(listed["name"]), ["NITEHAWK CINEMA"])
+        self.assertEqual(list(listed["exclude_reason"]), ["cinema"])
+
+    def test_the_review_file_is_not_mistaken_for_the_cleaned_table(self):
+        # The sampler and the map take the newest restaurants_*.csv in the folder as the table.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        raw = tmp / self.SOURCE
+        table(row("1", name="Smor"), row("2", name="NITEHAWK CINEMA")).to_csv(raw, index=False)
+        _, _, paths = clean_file(raw, output_dir=tmp / "out")
+        found = sorted((tmp / "out").glob("restaurants_*.csv"))
+        self.assertEqual(found, [paths["table"]])
+
+
 class CleanFileTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

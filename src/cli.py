@@ -402,6 +402,8 @@ def run_extract(args) -> None:
     # gets progress and a summary, unless --verbose asks for everything.
     log_path = processed_dir / "extract_log.txt"
     warnings_path = processed_dir / "extract_warnings.txt"
+    # The file is only created when there is a warning, so clear any left over from an earlier run.
+    warnings_path.unlink(missing_ok=True)
     total = len(camis_list)
     verbose = getattr(args, "verbose", False)
 
@@ -506,8 +508,11 @@ def run_clean(args) -> None:
     print(f"  Left out, not yet inspected: {report['excluded_not_yet_inspected']}")
     print(f"  Left out, last inspection before {report['inspection_cutoff_date']} "
           f"({report['inspection_cutoff_months']} months): {report['excluded_inspection_too_old']}")
+    for reason in config.VENUE_REASONS:
+        print(f"  Left out, {reason.replace('_', ' ')} (by name): {report['excluded_' + reason]}")
     print(f"\nWrote {paths['table']}")
     print(f"Wrote {paths['report']}")
+    print(f"Wrote {paths['venues']} (check this list of restaurants left out by name)")
 
 
 def main(argv=None) -> None:
