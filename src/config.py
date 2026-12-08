@@ -65,11 +65,45 @@ PLATFORMS = {
 # Social and review sites. Ignored completely
 SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "twitter.com", "x.com", "tiktok.com", "yelp.com"]
 
-# Allergen words that appear inside per-dish tags such as [Dairy, Egg, Gluten]
-ALLERGEN_WORDS = (
-    r"peanuts?|tree nuts?|nuts?|dairy|milk|eggs?|sesame|gluten|"
-    r"wheat|soy|shellfish|fish"
-)
+# Direct allergen names, including specific nuts, fish and crustaceans.
+ALLERGEN_TERMS = [
+    r"milk", r"dairy", r"eggs?",
+    r"fish", r"salmon", r"tuna", r"cod", r"anchov(?:y|ies)",
+    r"tilapia", r"trout", r"halibut",
+    r"shellfish", r"crustaceans?", r"shrimp", r"crabs?",
+    r"lobsters?", r"prawns?", r"crayfish",
+    r"tree[- ]nuts?", r"nuts?", r"almonds?", r"cashews?",
+    r"walnuts?", r"pistachios?", r"pecans?", r"hazelnuts?",
+    r"macadamias?", r"brazil[- ]nuts?",
+    r"peanuts?", r"groundnuts?",
+    r"wheat", r"soybeans?", r"soy", r"soya", r"sesame", r"gluten",
+]
+
+ALLERGEN_WORDS = "|".join(ALLERGEN_TERMS)
+
+# Related ingredients: evidence of mentions, not verified allergen content.
+INGREDIENT_TERMS = [
+    # Dairy-related ingredients (lactose is not a milk protein allergen).
+    r"whey", r"casein", r"curds?", r"yogh?urts?", r"cheese",
+    r"cream", r"butter", r"ghee", r"paneer", r"buttermilk",
+    r"kefir", r"parmesan", r"mozzarella", r"cheddar", r"ricotta", r"feta",
+    # Wheat, soy, sesame and gluten-related ingredients.
+    r"semolina", r"spelt", r"tofu", r"edamame", r"tempeh",
+    r"tahini", r"barley", r"rye",
+]
+
+# The extractor must use the named capture group to suppress only the
+# misleading ingredient match, not the entire phrase or original text.
+INGREDIENT_EXCLUSIONS = [
+    r"\b(?:oat|almond|soy|soya|coconut|rice|cashew|hemp|pea|"
+    r"pistachio|hazelnut)[- ](?P<exclude>milk)\b",
+    r"\b(?:peanut|almond|cashew|nut|cocoa|coconut|apple|sunflower)"
+    r"[- ](?P<exclude>butter)\b",
+    r"\b(?:coconut|oat|soy|almond|cashew)[- ](?P<exclude>cream)\b",
+    r"\bbean[- ](?P<exclude>curds?)\b",
+    r"\b(?:vegan|plant[- ]based|non[- ]dairy|dairy[- ]free)\s+"
+    r"(?P<exclude>milk|cheese|cream|butter|yogh?urts?)\b",
+]
 
 # A square-bracket list with at least one allergen word in it.
 BRACKETED_ALLERGEN_TAG = (
@@ -120,29 +154,30 @@ SIGNAL_PATTERNS = {
         BRACKETED_ALLERGEN_TAG,
     ],
     "named_allergens": [
-        r"\bpeanut",
-        r"\btree nut",
-        r"\bnuts?\b",
-        r"\bdairy\b",
-        r"\beggs?\b",
-        r"\bsesame\b",
-        r"\bgluten\b",
-        r"\bsoy\b",
-        r"\bshellfish\b",
-        r"\bfish\b",
-        r"\bwheat\b",
+        rf"\b(?:{term})\b"
+        for term in ALLERGEN_TERMS + INGREDIENT_TERMS
     ],
-    "dish_markers": [
+    "allergen_labels": [
         r"\bGF\b",
         r"\bDF\b",
-        r"(?<!&)\bV\b(?!&)",
         r"\bgluten[- ]free\b",
         r"\bdairy[- ]free\b",
+        r"\bmilk[- ]free\b",
+        r"\begg[- ]free\b",
+        r"\bfish[- ]free\b",
+        r"\bshellfish[- ]free\b",
+        r"\bcrustacean[- ]free\b",
+        r"\bnut[- ]free\b",
+        r"\btree[- ]nut[- ]free\b",
+        r"\bpeanut[- ]free\b",
+        r"\bwheat[- ]free\b",
+        r"\bsoy[- ]free\b",
+        r"\bsesame[- ]free\b",
+    ],
+    "dietary_labels": [
+        r"(?<!&)\bV\b(?!&)",
         r"\bvegan\b",
         r"\bvegetarian\b",
-        r"\bnut[- ]free\b",
-        r"\bsoy[- ]free\b",
-        r"\begg[- ]free\b",
     ],
     "cross_contact": [
         r"cross[- ]contamination",
@@ -177,13 +212,17 @@ SIGNAL_PATTERNS = {
     ],
 }
 
-# Supported abbreviated dietary labels and modification options.
-DIETARY_TAG = r"(?:gf|df|vg|v)o?"
+# Supported abbreviated allergen and dietary labels.
+ALLERGEN_TAG = r"(?:gf|df)o?"
+DIETARY_TAG = r"(?:vg|v)o?"
 
-# Parentheses containing one or more dietary labels.
+# Combined pattern for identifying parenthesized label groups.
+LABEL_TAG = rf"(?:{ALLERGEN_TAG}|{DIETARY_TAG})"
+
+# Parentheses containing one or more allergen or dietary labels.
 PARENTHESIZED_DIETARY_TAGS = (
-    rf"\(\s*{DIETARY_TAG}\*?"
-    rf"(?:(?:\s*[,/]\s*|\s+){DIETARY_TAG}\*?)*\s*\)"
+    rf"\(\s*{LABEL_TAG}\*?"
+    rf"(?:(?:\s*[,/]\s*|\s+){LABEL_TAG}\*?)*\s*\)"
 )
 
 # These tags are uppercase on menus. Matching them case-insensitively
@@ -198,16 +237,16 @@ CASE_SENSITIVE_PATTERNS = {
 SIGNAL_LABELS = {
     "allergy_instructions": "Allergy instructions and customer guidance",
     "allergen_disclosure": "Explicit allergen disclosures",
-    "named_allergens": "Ingredient mentions of named allergens",
-    "dish_markers": "Dietary labels (GF, DF, V, vegan...)",
+    "named_allergens": "Named allergen mentions",
+    "allergen_labels": "Allergen-specific labels (GF, DF, nut-free...)",
+    "dietary_labels": "General dietary labels (V, VG, vegan...)",
     "cross_contact": "Cross-contact or cross-contamination warnings",
 }
 
 DATABASE_DIR = PROJECT_ROOT / "data" / "database"
 DATABASE_PATH = DATABASE_DIR / "restaurants.db"
 
-
-DETECTOR_VERSION = "1.5"
+DETECTOR_VERSION = "1.6"
 
 # Cleaning the raw inspection file (src/clean.py)
 RAW_INSPECTION_GLOB = "DOHMH_New_York_City_Restaurant_Inspection_Results_*.csv"

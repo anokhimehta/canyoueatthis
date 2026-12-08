@@ -85,10 +85,12 @@ class ExtractTests(TempDirTestCase):
 
     def test_dietary_marker_excludes_wine_producer_name(self):
         signals = find_signals("M&V Tricot")
-        self.assertFalse(signals["dish_markers"])
+        self.assertFalse(signals["allergen_labels"])
+        self.assertFalse(signals["dietary_labels"])
 
         signals = find_signals("Roasted vegetables (GF, DF, V)")
-        self.assertEqual(sum(signals["dish_markers"].values()), 3)
+        self.assertEqual(sum(signals["allergen_labels"].values()), 2)
+        self.assertEqual(sum(signals["dietary_labels"].values()), 1)
         
     def test_miss_ada_has_dietary_and_allergy_guidance(self):
         self.put_pages("ada", MISSADA_HOME)
@@ -100,7 +102,7 @@ class ExtractTests(TempDirTestCase):
         self.assertGreater(counts["allergy_instructions"], 0)
         self.assertEqual(counts["allergen_disclosure"], 0)
         self.assertGreater(counts["named_allergens"], 0)
-        self.assertGreater(counts["dish_markers"], 0)
+        self.assertGreater(counts["allergen_labels"] + counts["dietary_labels"], 0)
         self.assertGreater(counts["cross_contact"], 0)
         self.assertEqual(counts["cross_contact"], 2)
 
@@ -124,7 +126,7 @@ class ExtractTests(TempDirTestCase):
         self.assertEqual(counts["allergy_instructions"], 0)
         self.assertEqual(counts["cross_contact"], 0)
         self.assertGreater(counts["named_allergens"], 0)
-        self.assertGreater(counts["dish_markers"], 0)
+        self.assertGreater(counts["allergen_labels"] + counts["dietary_labels"], 0)
 
     def test_several_pages_are_read_together(self):
         self.put_pages("smor", SMOR_HOME, SMOR_MENU)
@@ -330,121 +332,82 @@ class DetectorPatternTests(unittest.TestCase):
 
                 self.assertFalse(signals["allergy_instructions"])
                 
-    def test_lowercase_parenthesized_dietary_tags(self):
-        examples = [
-            "Avocado Toast (v)",
-            "Tofu Bowl (vg)",
-            "Rice Bowl (gf*)",
-            "Chocolate Cake (df)",
-            "Pasta (gf)",
-        ]
+    def assert_label_counts(self, text, allergen, dietary):
+        signals = find_signals(text)
+        self.assertEqual(sum(signals["allergen_labels"].values()), allergen)
+        self.assertEqual(sum(signals["dietary_labels"].values()), dietary)
 
-        for text in examples:
-            with self.subTest(text=text):
-                signals = find_signals(text)
-
-                self.assertEqual(
-                    sum(signals["dish_markers"].values()),
-                    1,
-                )
     def test_individual_dietary_tags(self):
-        examples = [
-            "Avocado Toast (v)",
-            "Tofu Bowl (vg)",
-            "Rice Bowl (gf*)",
-            "Chocolate Cake (df)",
-            "Pasta (gf)",
-            "Pasta (GF)",
-            "Pasta (Gf)",
-            "Salad (VG)",
-            "Salad (V)",
-            "Cake (DF)",
-            "Pasta (gfo)",
-            "Cake (dfo)",
-            "Salad (vo)",
-            "Tofu Bowl (vgo)",
-            "Pasta ( gf )",
-            "Pasta (GF*)",
-        ]
-
-        for text in examples:
-            with self.subTest(text=text):
-                signals = find_signals(text)
-                self.assertEqual(
-                    sum(signals["dish_markers"].values()),
-                    1,
-                )
+        for tag in ("v", "vg", "VG", "V", "vo", "vgo"):
+            with self.subTest(tag=tag):
+                self.assert_label_counts(f"Salad ({tag})", 0, 1)
+        for tag in ("gf*", "df", "gf", "GF", "Gf", "DF", "gfo", "dfo", " gf ", "GF*"):
+            with self.subTest(tag=tag):
+                self.assert_label_counts(f"Pasta ({tag})", 1, 0)
 
     def test_combined_dietary_tags(self):
         examples = [
-            ("Salad (gf, vg)", 2),
-            ("Salad (GF, VG)", 2),
-            ("Rice Bowl (gf/df)", 2),
-            ("Rice Bowl (gf df)", 2),
-            ("Tofu Bowl (gf, df, vg)", 3),
-            ("Salad (gf*, vg)", 2),
-            ("Salad (GF) (vg)", 2),
+            ("Salad (gf, vg)", 1, 1),
+            ("Salad (GF, VG)", 1, 1),
+            ("Rice Bowl (gf/df)", 2, 0),
+            ("Rice Bowl (gf df)", 2, 0),
+            ("Tofu Bowl (gf, df, vg)", 2, 1),
+            ("Salad (gf*, vg)", 1, 1),
+            ("Salad (GF) (vg)", 1, 1),
+            ("Salad (GF, df, V, vg, GFO)", 3, 2),
         ]
-
-        for text, expected in examples:
+        for text, allergen, dietary in examples:
             with self.subTest(text=text):
-                signals = find_signals(text)
-                self.assertEqual(
-                    sum(signals["dish_markers"].values()),
-                    expected,
-                )
+                self.assert_label_counts(text, allergen, dietary)
+
     def test_full_dietary_terms(self):
-        examples = [
-            "Gluten-free pasta",
-            "Dairy-free chocolate cake",
-            "Vegan tofu bowl",
-            "Vegetarian sandwich",
-            "Nut-free dessert",
-            "Soy-free dressing",
-            "Egg-free pancakes",
-        ]
-
-        for text in examples:
-            with self.subTest(text=text):
-                signals = find_signals(text)
-                self.assertEqual(
-                    sum(signals["dish_markers"].values()),
-                    1,
-                )
+        for term in ("gluten", "dairy", "milk", "egg", "fish", "shellfish",
+                     "crustacean", "nut", "tree-nut", "peanut", "wheat", "soy", "sesame"):
+            with self.subTest(term=term):
+                signals = find_signals(f"{term}-free dish")
+                self.assertTrue(signals["allergen_labels"])
+                self.assertFalse(signals["dietary_labels"])
+        for term in ("vegan", "vegetarian"):
+            with self.subTest(term=term):
+                self.assert_label_counts(f"{term} dish", 0, 1)
 
     def test_unrelated_text_is_not_a_dietary_marker(self):
-        examples = [
-            "M&V Tricot",
-            "gf",
-            "df",
-            "vg",
-            "v",
-            "Available (daily)",
-            "Soup (small)",
-            "Dessert (optional)",
-            "The veganism movement",
-        ]
-
-        for text in examples:
+        for text in ("M&V Tricot", "gf", "df", "vg", "v", "Available (daily)",
+                     "Soup (small)", "Dessert (optional)", "The veganism movement"):
             with self.subTest(text=text):
-                signals = find_signals(text)
-                self.assertFalse(signals["dish_markers"])
-                
+                self.assert_label_counts(text, 0, 0)
+
     def test_uppercase_parenthesized_tags_count_once(self):
+        for tag, allergen, dietary in (("V", 0, 1), ("GF", 1, 0), ("DF", 1, 0)):
+            with self.subTest(tag=tag):
+                self.assert_label_counts(f"Dish ({tag})", allergen, dietary)
+
+    def test_contextual_ingredient_exclusions(self):
+        import re
         examples = [
-            "Avocado Toast (V)",
-            "Rice Bowl (GF)",
-            "Chocolate Cake (DF)",
+            ("Oat milk", []), ("Almond milk", ["almond"]),
+            ("Soy milk", ["soy"]), ("Lactose-free milk", ["milk"]),
+            ("Whole milk", ["milk"]), ("Eggplant", []),
+            ("Eggplant parmesan", ["parmesan"]), ("Egg noodles", ["egg"]),
+            ("Peanut butter", ["peanut"]), ("Coconut cream", []),
+            ("Heavy cream", ["cream"]), ("Bean curd", []),
+            ("Fresh curd", ["curd"]), ("Greek yogurt", ["yogurt"]),
+            ("Greek yoghurt", ["yoghurt"]), ("Vegan cheese", []),
+            ("Oat milk and whole milk", ["milk"]),
         ]
-
-        for text in examples:
+        for text, expected in examples:
             with self.subTest(text=text):
-                signals = find_signals(text)
+                hits = find_signals(text)["named_allergens"]
+                self.assertEqual(sum(hits.values()), len(expected))
+                for word in expected:
+                    self.assertTrue(any(re.fullmatch(p, word, re.I) for p in hits))
 
-                self.assertEqual(
-                    sum(signals["dish_markers"].values()),
-                    1,
-                )
+    def test_contextual_explicit_disclosures(self):
+        self.assertFalse(find_signals("Contains oat milk")["allergen_disclosure"])
+        for text in ("Contains almonds", "Contains shrimp", "Contains milk"):
+            with self.subTest(text=text):
+                self.assertTrue(find_signals(text)["allergen_disclosure"])
+
     def test_egg_matches_the_word_but_not_eggplant(self):
         self.assertEqual(
             find_signals("Eggplant Bharta with smoked onion")["named_allergens"],
@@ -605,7 +568,7 @@ class CrawlTests(TempDirTestCase):
     def test_crawl_then_extract_finds_the_menu_signals(self):
         self.crawl("smor", "Smor", SMOR_URL, self.smor_web())
         result = analyze_restaurant("smor", raw_dir=self.raw)
-        self.assertGreater(result["signal_counts"]["dish_markers"], 0)
+        self.assertGreater(result["signal_counts"]["allergen_labels"] + result["signal_counts"]["dietary_labels"], 0)
 
     def test_blank_url_is_recorded_as_no_website(self):
         web = FakeWeb({})

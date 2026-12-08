@@ -16,6 +16,14 @@ extraction yet shows extraction_status = not_extracted, so run the extract comma
 
 Counts in results.csv are per restaurant. A chain location shares its group's result, so the
 result_from column says whether a row is the representative itself ("self") or got a copy ("group").
+
+Only extraction results matching the current DETECTOR_VERSION in config.py
+are used. Restaurants without a current-version extraction are marked
+not_extracted.
+
+The allergen_information_score column contains the highest applicable
+score from 0 to 4. An empty score means insufficient information to
+assign a score, not that allergen information is absent.
 """
 import argparse
 import csv
@@ -27,19 +35,21 @@ import config
 from database import connect
 from places_sample_pilot import OUT_ROOT, shown
 
-SIGNAL_GROUPS = [
-    "allergy_instructions",
-    "allergen_disclosure",
-    "named_allergens",
-    "dish_markers",
-    "cross_contact",
-]
+from scoring import calculate_score
+
+SIGNAL_GROUPS = list(config.SIGNAL_PATTERNS)
 
 RESULT_COLUMNS = (
-    ["camis", "name", "brand_key", "site", "status", "rep_camis", "group_size", "result_from",
-     "crawl_outcome", "menu_discovery_status", "extraction_status", "extraction_reason",
-     "detector_version", "unique_text_length", "unique_page_count"]
+    [
+        "camis", "name", "brand_key", "site", "status",
+        "rep_camis", "group_size", "result_from",
+        "crawl_outcome", "menu_discovery_status",
+        "extraction_status", "extraction_reason",
+        "detector_version", "unique_text_length",
+        "unique_page_count",
+    ]
     + SIGNAL_GROUPS
+    + ["allergen_information_score"]
 )
 
 NOT_CRAWLED = "not_crawled"        # a crawlable restaurant whose representative has no finished crawl
@@ -52,25 +62,28 @@ def read_groups(path: Path) -> list:
 
 
 def latest_result(connection, rep_camis: str, run_id: str) -> dict:
-    """The newest finished crawl for this restaurant in this run, and its newest extraction.
+    """Return the latest finished crawl and current-version extraction."""
 
-    Uses the same crawl that `extract` uses (the latest completed one), so the two always agree.
-    Returns {} when the restaurant has no finished crawl in the run.
-    """
     row = connection.execute(
         """
         SELECT cr.outcome, cr.menu_discovery_status,
-               er.status AS extraction_status, er.detector_version, er.result_json
+               er.status AS extraction_status,
+               er.detector_version, er.result_json
         FROM crawl_runs cr
         LEFT JOIN extraction_runs er
-               ON er.crawl_id = cr.crawl_id AND er.status IN ('completed', 'not_evaluated')
+               ON er.crawl_id = cr.crawl_id
+               AND er.status IN ('completed', 'not_evaluated')
+               AND er.detector_version = ?
         WHERE cr.camis = ? AND cr.run_id = ?
-          AND cr.completed_at IS NOT NULL AND cr.outcome NOT IN ('running', 'error')
-        ORDER BY cr.completed_at DESC, cr.rowid DESC, er.created_at DESC, er.rowid DESC
+          AND cr.completed_at IS NOT NULL
+          AND cr.outcome NOT IN ('running', 'error')
+        ORDER BY cr.completed_at DESC, cr.rowid DESC,
+                 er.created_at DESC, er.rowid DESC
         LIMIT 1
         """,
-        (rep_camis, run_id),
+        (config.DETECTOR_VERSION, rep_camis, run_id),
     ).fetchone()
+
     if row is None:
         return {}
 
@@ -82,20 +95,37 @@ def latest_result(connection, rep_camis: str, run_id: str) -> dict:
         "detector_version": row["detector_version"] or "",
         "unique_text_length": "",
         "unique_page_count": "",
+        "allergen_information_score": "",
     }
+
     if row["result_json"]:
         extraction = json.loads(row["result_json"])
         counts = extraction.get("signal_counts") or {}
-        result["extraction_reason"] = extraction.get("reason") or ""
-        result["unique_text_length"] = extraction.get("unique_text_length", "")
-        result["unique_page_count"] = extraction.get("unique_page_count", "")
-        # A restaurant that could not be read has no counts. Leave them empty, not 0, so
-        # "nothing found" and "could not read" never look the same.
-        if row["extraction_status"] == "completed":
-            for group in SIGNAL_GROUPS:
-                result[group] = counts.get(group, 0)
-    return result
 
+        result["extraction_reason"] = extraction.get("reason") or ""
+        result["unique_text_length"] = extraction.get(
+            "unique_text_length", ""
+        )
+        result["unique_page_count"] = extraction.get(
+            "unique_page_count", ""
+        )
+
+        if row["extraction_status"] == "completed":
+            # Do not interpret missing signal groups as zero matches.
+            if not all(group in counts for group in SIGNAL_GROUPS):
+                result["extraction_status"] = "incomplete_signals"
+                result["extraction_reason"] = "missing_signal_groups"
+                return result
+
+            for group in SIGNAL_GROUPS:
+                result[group] = counts[group]
+
+            score = calculate_score(result)
+
+            if score is not None:
+                result["allergen_information_score"] = score
+
+    return result
 
 def join_rows(groups: list, results: dict) -> list:
     """One output row per restaurant. `results` maps a representative's camis to its result."""
@@ -136,9 +166,29 @@ def describe(rows: list) -> str:
         lines.append(f"  Crawled but not extracted yet: {waiting} (run the extract command)")
     shared = sum(1 for r in crawlable if r["result_from"] == "group")
     lines.append(f"  Rows that got a copy of another restaurant's result: {shared}")
-    others = Counter(r["status"] for r in rows if r["status"] != "eligible")
+    others = Counter(
+        r["status"] for r in rows
+        if r["status"] != "eligible"
+    )
+
     for reason, count in others.most_common():
         lines.append(f"  Not crawled, {reason}: {count}")
+
+    lines.append("Allergen Information Score distribution:")
+
+    for score in range(5):
+        count = sum(
+            1 for r in rows
+            if r["allergen_information_score"] == score
+        )
+        lines.append(f"  Score {score}: {count}")
+
+    unknown = sum(
+        1 for r in rows
+        if r["allergen_information_score"] == ""
+    )
+    lines.append(f"  N/A: {unknown}")
+
     return "\n".join(lines)
 
 
