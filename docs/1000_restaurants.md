@@ -41,6 +41,27 @@ time caffeinate -i python src/cli.py crawl --table data/processed/places_random_
    
 Results: it took 34:37, with 730 crawled and 0 failed. The outcomes were 647 ok, 22 blocked by robots, 18 404s, 17 rate limited (429), 15 broken sites, 9 403s and 2 500s
 
+## Crawl speed: 8 versus 16 workers
+
+The same 730 crawl jobs were crawled twice with identical settings, once with 8 workers (random_1000_v1) and once with 16 (random_1000_w16).
+
+| | 8 workers | 16 workers |
+|---|---|---|
+| Total time | 34:37 | 25:27 |
+| ok | 647 | 648 |
+| blocked_by_robots | 22 | 22 |
+| http_404 | 18 | 18 |
+| http_429 | 17 | 17 |
+| http_403 | 9 | 9 |
+| http_500 | 2 | 2 |
+| site_broken | 15 | 14 |
+
+Only one site changed outcome between the two runs (site_broken to ok).
+
+16 workers was about 26% faster, with no increase in rate limits or blocks on this sample. Scaled to all 26,592 restaurants, the crawl is estimated at about 11 hours at most, against about 15 at 8 workers.
+
+One site took about 17 minutes in both runs, and 28 of the 730 sites took over 60 seconds. More workers cannot shorten a single site's crawl, so a per-site time limit would be the next way to cut the total.
+
 ## Step 5
 time python src/cli.py extract --table data/processed/places_random_pilot/seed7_n1000/crawl_table.csv --run-id random_1000_v1
 - turns the pages the crawl saved into results
