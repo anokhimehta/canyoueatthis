@@ -11,6 +11,9 @@ Nothing is deleted. A restaurant that should be left out of the study gets a rea
 
   not_yet_inspected   only the 1900-01-01 placeholder date, so no real inspection
   inspection_too_old  latest real inspection is older than config.INSPECTION_CUTOFF_MONTHS
+  school, cafeteria, caterer, cinema, stadium_arena
+                      not an ordinary restaurant, matched on the name (config.VENUE_RULES).
+                      Only restaurants that pass the two checks above get one of these.
 
 It also adds `brand_key`, the name tidied so that spellings of the same brand match ("DUNKIN'",
 "DUNKIN DONUTS #1234" and so on). It is a label only: it never removes a restaurant. Which cuisines
@@ -117,6 +120,20 @@ def _exclude_reasons(restaurants: pd.DataFrame, reference, cutoff_months) -> tup
     return reasons, cutoff
 
 
+def _venue_reasons(restaurants: pd.DataFrame) -> pd.Series:
+    """The kind of non-restaurant venue each restaurant looks like, from its name (missing = none)."""
+    names = restaurants["name"].fillna("").astype(str).str.lower()
+    reasons = pd.Series(pd.NA, index=restaurants.index, dtype="string")
+    for rule in config.VENUE_RULES:
+        hit = names.str.contains(rule["pattern"], regex=True)
+        if rule.get("unless"):
+            hit &= ~names.str.contains(rule["unless"], regex=True)
+        if rule.get("cuisines"):
+            hit &= restaurants["cuisine"].isin(rule["cuisines"])
+        reasons[hit & reasons.isna()] = rule["reason"]
+    return reasons
+
+
 def clean_inspections(df: pd.DataFrame, source_file=None,
                       cutoff_months=config.INSPECTION_CUTOFF_MONTHS) -> tuple:
     """Raw inspection rows -> (one row per restaurant, report of restaurant-level counts)."""
@@ -179,7 +196,9 @@ def clean_inspections(df: pd.DataFrame, source_file=None,
     restaurants["snapshot_date"] = snapshot_date_from_name(source_file) if source_file else None
 
     reference = _reference_date(restaurants)
-    restaurants["exclude_reason"], cutoff_date = _exclude_reasons(restaurants, reference, cutoff_months)
+    reasons, cutoff_date = _exclude_reasons(restaurants, reference, cutoff_months)
+    # A restaurant that already fails an inspection check keeps that reason.
+    restaurants["exclude_reason"] = reasons.fillna(_venue_reasons(restaurants))
     restaurants = restaurants[OUTPUT_COLUMNS]
     reasons = restaurants["exclude_reason"]
 
@@ -201,6 +220,8 @@ def clean_inspections(df: pd.DataFrame, source_file=None,
         "excluded_not_yet_inspected": int((reasons == "not_yet_inspected").sum()),
         "excluded_inspection_too_old": int((reasons == "inspection_too_old").sum()),
     }
+    for reason in config.VENUE_REASONS:
+        report[f"excluded_{reason}"] = int((reasons == reason).sum())
     return restaurants, report
 
 
@@ -219,4 +240,11 @@ def clean_file(input_path=None, output_dir=None, cutoff_months=config.INSPECTION
 
     restaurants.to_csv(table_path, index=False, date_format="%Y-%m-%d")
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return restaurants, report, {"table": table_path, "report": report_path}
+
+    # Every restaurant left out because of its name, so the rules can be checked by eye.
+    # Not named restaurants_*.csv: the sampler and the map pick the newest file with that name as the table.
+    venues_path = output_dir / f"excluded_venues_{report['snapshot_date'] or 'unknown'}.csv"
+    venues = restaurants[restaurants["exclude_reason"].isin(config.VENUE_REASONS)]
+    venues = venues[["camis", "name", "cuisine", "borough", "street", "exclude_reason"]]
+    venues.sort_values(["exclude_reason", "name"]).to_csv(venues_path, index=False)
+    return restaurants, report, {"table": table_path, "report": report_path, "venues": venues_path}

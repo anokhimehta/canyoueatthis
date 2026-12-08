@@ -17,6 +17,7 @@ Run `python src/cli.py clean`. It reads the newest file in `data/raw/` and write
 
 - `restaurants_<snapshot date>.csv`: one row per restaurant, keyed by `camis`.
 - `restaurants_<snapshot date>_report.json`: restaurant-level counts for that run. Use this file for numbers, not this page, because the counts change when the raw file is refreshed.
+- `excluded_venues_<snapshot date>.csv`: every restaurant left out because of its name (see below), so the rules can be checked by eye.
 
 What it does:
 
@@ -26,11 +27,27 @@ What it does:
 - Turns borough `0` and latitude/longitude of `0` into missing, and adds `has_valid_coords`.
 - Adds `has_real_inspection_date`, plus `source_file` and `snapshot_date` on every row so we know which download a table came from.
 - Adds `brand_key`: the name in lowercase with apostrophes, store numbers (`#3685`) and endings like Inc or Corp removed, so `DUNKIN'`, `DUNKIN #1234` and `Dunkin` all become `dunkin`. It is a label only and no restaurant is removed. Names that differ in actual words (`dunkin` vs `dunkin donuts`) stay different. Same-name restaurants are only treated as one brand later, when they also share a website (the same main domain).
-- Adds `exclude_reason`: blank means the restaurant is in the study. Otherwise it says why not: `not_yet_inspected` or `inspection_too_old` (the cutoff counts back from the date of the raw file, not from today). To get the study population, keep the rows where `exclude_reason` is blank.
+- Adds `exclude_reason`: blank means the restaurant is in the study. Otherwise it says why not: `not_yet_inspected` or `inspection_too_old` (the cutoff counts back from the date of the raw file, not from today), or one of the venue reasons below. A restaurant that fails an inspection check keeps that reason, and the venue reasons only apply to the rest. To get the study population, keep the rows where `exclude_reason` is blank.
 - Keeps `camis`, `zipcode`, `phone` and `building` as text, so leading zeros survive.
 - Stops with an error if a needed column is missing or more than 1% of dates cannot be read.
 
-It does not drop any restaurant, so the full list stays available. What counts as a restaurant (which cuisines, chains) is still open and will build on `exclude_reason`.
+It does not drop any restaurant, so the full list stays available.
+
+### What counts as a restaurant
+
+The file has places that are not ordinary restaurants, and nothing in it marks them (the cuisine field has no such category, and most are listed as `American`). So they are matched on the name, with whole-word rules in `VENUE_RULES` in `src/config.py`. A match sets `exclude_reason`:
+
+| `exclude_reason` | What it catches | Kept on purpose |
+|---|---|---|
+| `school` | school, college, university, P.S. followed by a number, preschool, daycare | `College Point` names, `The University Club` |
+| `cafeteria` | employee, staff and executive dining or cafeteria, dining halls, commissaries; a bare `cafeteria` only for American, Other, Coffee/Tea, New American, Continental and Salads cuisines | `Cafeteria` restaurants in Latin American, Spanish, Mexican and other ethnic cuisines |
+| `caterer` | names with catering or caterers | names that also say restaurant, cafe, deli, bakery, pizza, grill, bar, sweets and similar |
+| `cinema` | cinema, AMC, Regal, Cinepolis, IMAX | stage theaters (`Theatre`), which are left in for now |
+| `stadium_arena` | stadium, arena, ballpark, Citi Field, MetLife, Barclays | `Stadium Deli`, hotels near Madison Square Garden |
+
+This is keyword matching, so it will have some misses and a few wrong calls. Open the `excluded_venues_<date>.csv` file after each run and scan it. Change a rule in `config.py` and re-run `clean` to fix one. Counts are in the report (`excluded_school`, `excluded_cafeteria`, and so on).
+
+Colleges count as schools, and only catering-only names count as caterers (a decision with Lava still to confirm). If the study population changes, a random sample drawn earlier no longer matches a fresh draw.
 
 ## Findings so far
 

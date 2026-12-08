@@ -78,7 +78,7 @@ Put your key in `.env` as `GOOGLE_PLACES_KEY=...` (never commit it). Each lookup
 python src/cli.py clean
 ```
 
-Turns the raw inspection file (one row per violation) into one row per restaurant in `data/cleaned/` (not committed, rebuild any time). No restaurant is deleted: the `exclude_reason` column marks the ones left out of the study, either `not_yet_inspected` or `inspection_too_old` (cutoff is `INSPECTION_CUTOFF_MONTHS` in `src/config.py`, currently 24). Details and counts: `docs/raw_restaurant_data.md`.
+Turns the raw inspection file (one row per violation) into one row per restaurant in `data/cleaned/` (not committed, rebuild any time). No restaurant is deleted: the `exclude_reason` column marks the ones left out of the study, either `not_yet_inspected` or `inspection_too_old` (cutoff is `INSPECTION_CUTOFF_MONTHS` in `src/config.py`, currently 24), or a kind of place that is not an ordinary restaurant, matched on its name: `school`, `cafeteria`, `caterer`, `cinema` or `stadium_arena` (rules are `VENUE_RULES` in `src/config.py`). The restaurants left out by name are listed in `excluded_venues_<date>.csv` so they can be checked. Details and counts: `docs/raw_restaurant_data.md`.
 
 ## Testing Google Places on a random sample
 
