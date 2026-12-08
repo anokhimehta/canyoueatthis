@@ -219,8 +219,31 @@ class CLITests(unittest.TestCase):
         output, _ = self.run_cli_extraction(result)
 
         self.assertIn("1 not evaluated", output)
-        self.assertIn("Reason: no_website", output)
+        self.assertIn("no_website: 1", output)
         self.assertNotIn("0 matches", output)
+
+    def test_terminal_output_is_short_and_log_has_the_detail(self):
+        output, _ = self.run_cli_extraction(self.make_result())
+
+        self.assertIn("Finished: 1 extracted", output)
+        self.assertNotIn("Restaurant-wide results", output)
+
+        log = self.root / "data" / "processed" / "test_run" / "extract_log.txt"
+        self.assertIn("Restaurant-wide results", log.read_text(encoding="utf-8"))
+        self.assertIn(str(log), output)
+
+    def test_verbose_prints_the_full_report(self):
+        args = self.parser.parse_args([
+            "extract", "--camis", "test_001", "--run-id", "test_run", "--verbose",
+        ])
+        output = io.StringIO()
+
+        with mock.patch("cli.initialize_database"):
+            with mock.patch("cli.extract_with_persistence", return_value=self.make_result()):
+                with redirect_stdout(output):
+                    run_extract(args)
+
+        self.assertIn("Restaurant-wide results", output.getvalue())
 
     def test_summary_custom_run_id(self):
         args = self.parser.parse_args([
