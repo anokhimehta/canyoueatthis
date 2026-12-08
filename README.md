@@ -328,6 +328,19 @@ Changes to documentation, crawling performance, or database storage that do not 
 
 We do not need to crawl websites again just because the detector changes. We can re-extract information from the saved HTML and PDF files.
 
+## Publishing the map
+
+The map is a single self-contained HTML file. Only `site/index.html` is published, through GitHub Pages, by `.github/workflows/pages.yml` whenever it changes on `main`.
+
+To refresh it, build the map, copy it over, and commit:
+
+```bash
+python src/build_map.py --n 1000 --seed 7
+cp data/processed/places_random_pilot/seed7_n1000/map/index.html site/index.html
+```
+
+In the repository settings, set Pages, Source to "GitHub Actions" once. The map is then served at `https://<owner>.github.io/<repo>/`.
+
 ## Running tests
 
 Run the automated tests from the project folder:
