@@ -40,7 +40,7 @@ The file has places that are not ordinary restaurants, and nothing in it marks t
 | `exclude_reason` | What it catches | Kept on purpose |
 |---|---|---|
 | `school` | school, college, university, P.S. followed by a number, preschool, daycare | `College Point` names, `The University Club` |
-| `cafeteria` | employee, staff and executive dining or cafeteria, dining halls, commissaries; a bare `cafeteria` only for American, Other, Coffee/Tea, New American, Continental and Salads cuisines | `Cafeteria` restaurants in Latin American, Spanish, Mexican and other ethnic cuisines |
+| `cafeteria` | employee, staff and executive dining or cafeteria, dining halls, commissaries | a bare `cafeteria` ("Tico's Cafeteria", "Moody's Cafeteria"), because many are real diners |
 | `caterer` | names with catering or caterers | names that also say restaurant, cafe, deli, bakery, pizza, grill, bar, sweets and similar |
 | `cinema` | cinema, AMC, Regal, Cinepolis, IMAX | stage theaters (`Theatre`), which are left in for now |
 | `stadium_arena` | stadium, arena, ballpark, Citi Field, MetLife, Barclays | `Stadium Deli`, hotels near Madison Square Garden |

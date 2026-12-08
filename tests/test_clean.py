@@ -259,9 +259,10 @@ class VenueTests(unittest.TestCase):
         self.assertEqual(self.reason("GOOGLE EMPLOYEE CAFETERIA/CAFE"), "cafeteria")
         self.assertEqual(self.reason("FOUR SEASONS HOTEL EMPLOYEE DINING"), "cafeteria")
         self.assertEqual(self.reason("JOHN JAY DINING HALL"), "cafeteria")
-    def test_a_bare_cafeteria_depends_on_the_cuisine(self):
-        self.assertEqual(self.reason("MOODY'S CAFETERIA", cuisine="American"), "cafeteria")
+    def test_a_bare_cafeteria_is_kept(self):
+        self.assertIsNone(self.reason("MOODY'S CAFETERIA", cuisine="American"))
         self.assertIsNone(self.reason("TICO'S CAFETERIA", cuisine="Latin American"))
+        self.assertIsNone(self.reason("BARKER CAFETERIA", cuisine="Coffee/Tea"))
 
     def test_caterers_only_when_catering_is_all_it_is(self):
         self.assertEqual(self.reason("BASSETT CATERERS"), "caterer")

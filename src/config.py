@@ -268,17 +268,15 @@ INSPECTION_CUTOFF_MONTHS = 24
 #   "cuisines": the rule only applies to these cuisines
 # Every restaurant that gets excluded this way is listed in excluded_venues_<date>.csv
 # next to the cleaned table, so the rules can be checked by eye. Change them here and re-run clean.
-CAFETERIA_CUISINES = ["American", "Other", "Coffee/Tea", "New American", "Continental", "Salads"]
 VENUE_RULES = [
     {"reason": "school",
      "pattern": r"\b(?:school|p\.?s\.? ?\d+|elementary|preschool|pre-k|college(?! point)|university"
                 r"|kindergarten|day ?care|montessori)\b",
      "unless": r"\buniversity club\b"},
-    # Employee and executive dining, dining halls and commissaries are never restaurants.
+    # Only clear signals count: employee, staff or executive dining, dining halls and commissaries.
+    # A bare "cafeteria" is kept, because it is often a real diner (Tico's Cafeteria, La Cafeteria).
     {"reason": "cafeteria",
      "pattern": r"\b(?:employee'?s?|staff|executive) (?:cafeteria|dining)\b|\bdining hall\b|\bcommissary\b"},
-    # A bare "cafeteria" is a diner in Latin American and other ethnic cuisines, so those are kept.
-    {"reason": "cafeteria", "pattern": r"\bcafeteria\b", "cuisines": CAFETERIA_CUISINES},
     {"reason": "cinema", "pattern": r"\b(?:cinemas?|amc|regal|cinepolis|imax)\b"},
     {"reason": "stadium_arena",
      "pattern": r"^madison square garden|\b(?:stadium|arena|ballpark|citi field|metlife|barclays)\b",
