@@ -74,7 +74,7 @@
     color: var(--muted); user-select: none; transition: background 0.15s, border-color 0.15s;
   }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
-  .chip .dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #34494d; flex: none; opacity: 0.45; }
+  .chip .dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #344966; flex: none; opacity: 0.45; }
   .chip .num { font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
   .chip.on { background: var(--accent-soft); border-color: #e8809f; color: var(--text); }
   .chip.on .dot { opacity: 1; }
@@ -84,7 +84,7 @@
   details.how summary { cursor: pointer; font-weight: 700; }
   details.how ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   details.how li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
-  details.how li .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #34494d; margin-top: 4px; }
+  details.how li .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #344966; margin-top: 4px; }
   details.how li b { color: var(--text); }
   .btn {
     padding: 10px 14px; font: inherit; font-weight: 700; border-radius: 14px; cursor: pointer;
@@ -105,7 +105,7 @@
   }
   ul.list li button:hover { background: var(--cream); }
   ul.list li button.active { background: #ffe9a8; border-color: #e8809f; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #34494d; display: inline-block; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #344966; display: inline-block; }
   .li-name { font-weight: 800; }
   .li-dist { font-size: 12px; font-weight: 700; color: var(--muted); }
   .pill {
@@ -279,7 +279,7 @@
     var tier = TIER_BY_KEY[r.tier];
     r.marker = L.circleMarker([r.lat, r.lon], {
       renderer: renderer, radius: r.tier === "unknown" ? 7 : 9,
-      color: "#34494d", weight: 1.5, fillColor: tier.color, fillOpacity: 0.95
+      color: "#344966", weight: 1.5, fillColor: tier.color, fillOpacity: 0.95
     });
     r.marker.bindPopup(function () { return popupHtml(r); }, { maxWidth: 310, autoPanPadding: [30, 30] });
     r.marker.bindTooltip(esc(r.name), { direction: "top", offset: [0, -8] });
