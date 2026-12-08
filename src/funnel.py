@@ -15,11 +15,12 @@ import argparse
 import csv
 from collections import Counter
 from pathlib import Path
+import config
 
 from places_sample_pilot import OUT_ROOT, shown
 
-SIGNALS = ["allergy_instructions", "allergen_disclosure", "named_allergens", "dish_markers", "cross_contact"]
-EXPLICIT = ["allergy_instructions", "allergen_disclosure", "cross_contact"]
+SIGNALS = list(config.SIGNAL_PATTERNS)
+EXPLICIT = ["allergen_disclosure", "allergen_labels"]
 PLACES_ORDER = ["own_site", "ordering_or_booking", "social_or_listing", "none", "no_result", "api_error"]
 
 
@@ -41,7 +42,11 @@ def _has(row: dict, names: list) -> bool:
 
 def build_funnel(review_rows: list, result_rows: list) -> dict:
     """Counts at each step, as {'groups': n, 'restaurants': n} where a step has both."""
-    with_result = [r for r in result_rows if r.get("result_from") in ("self", "group")]
+    with_result = [
+        r for r in result_rows
+        if r.get("result_from") in ("self", "group")
+        and r.get("crawl_outcome") not in ("", None, "not_crawled")
+    ]
     groups = [r for r in with_result if r["result_from"] == "self"]
 
     def both(pred) -> dict:
@@ -63,6 +68,7 @@ def build_funnel(review_rows: list, result_rows: list) -> dict:
         "signals": {s: both(lambda r, s=s: completed(r) and _has(r, [s])) for s in SIGNALS},
         "no_signal": both(lambda r: completed(r) and not _has(r, SIGNALS)),
         "detector_versions": Counter(r.get("detector_version", "") for r in with_result if completed(r)),
+        "score_distribution": Counter(str(r.get("allergen_information_score", "")).strip() or "N/A" for r in result_rows),
     }
 
 
@@ -85,11 +91,14 @@ def format_markdown(f: dict, places_only: bool = False) -> str:
     total = f["crawled"]["restaurants"]
     for label, key in [("Crawled (own site)", "crawled"), ("Homepage retrieved", "homepage"),
                        ("Menu pages found", "menu"), ("Extraction completed", "completed"),
-                       ("Explicit allergen language", "explicit")]:
+                       ("Explicit disclosure or allergen labels", "explicit")]:
         v = f[key]
         lines.append(f"| {label} | {v['groups']} | {v['restaurants']} | {_pct(v['restaurants'], total)} |")
     lines.append(f"\nRestaurants that share a crawl with another restaurant: {f['shared_restaurants']}")
-    lines.append("Explicit = at least one match in allergy_instructions, allergen_disclosure or cross_contact.")
+    lines.append(
+    "Explicit disclosure or allergen labels = at least one "
+    "match in allergen_disclosure or allergen_labels."
+)
 
     done = f["completed"]
     lines += ["", "### Step 3: signals among completed extractions", "",
@@ -100,6 +109,19 @@ def format_markdown(f: dict, places_only: bool = False) -> str:
     v = f["no_signal"]
     lines.append(f"| nothing at all | {v['groups']} | {v['restaurants']} | {_pct(v['restaurants'], done['restaurants'])} |")
 
+    lines += [
+        "",
+        "### Step 4: Allergen Information Score",
+        "",
+        "| Score | Restaurants | Share of sample |",
+        "|---|---|---|",
+    ]
+
+    for score in ("0", "1", "2", "3", "4", "N/A"):
+        count = f["score_distribution"].get(score, 0)
+        lines.append(
+            f"| {score} | {count} | {_pct(count, sample)} |"
+        )
     lines += ["", "### Where restaurants dropped out", "", "Not crawled, by reason (restaurants):", ""]
     for reason, count in f["status"].most_common():
         if reason and reason != "eligible":

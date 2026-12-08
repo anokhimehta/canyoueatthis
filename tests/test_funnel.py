@@ -4,17 +4,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+import config
 from funnel import build_funnel, format_markdown
 
-SIGNALS = {"allergy_instructions": "0", "allergen_disclosure": "0", "named_allergens": "0",
-           "dish_markers": "0", "cross_contact": "0"}
+SIGNALS = dict.fromkeys(config.SIGNAL_PATTERNS, "0")
 
 
 def result(camis, status="eligible", result_from="self", size="1", crawl="ok", menu="menu_candidates_retrieved",
            extraction="completed", **signals):
     row = {"camis": camis, "status": status, "result_from": result_from, "group_size": size,
            "crawl_outcome": crawl, "menu_discovery_status": menu, "extraction_status": extraction,
-           "detector_version": "1.3" if extraction else "", **SIGNALS}
+           "detector_version": config.DETECTOR_VERSION if extraction else "", **SIGNALS}
     row.update({k: str(v) for k, v in signals.items()})
     return row
 
@@ -26,7 +26,7 @@ class FunnelTests(unittest.TestCase):
 
     def setUp(self):
         self.results = [
-            result("1", allergy_instructions=2),                                    # explicit
+            result("1", allergen_disclosure=2),                                    # explicit
             result("2", named_allergens=5),                                         # signal, not explicit
             result("3"),                                                            # completed, nothing
             result("4", crawl="http_429", menu="", extraction="not_evaluated"),     # not retrieved
@@ -66,6 +66,43 @@ class FunnelTests(unittest.TestCase):
 
     def test_empty_run_does_not_crash(self):
         self.assertIn("Restaurants in the sample: 0", format_markdown(build_funnel([], [])))
+
+    def test_separate_label_categories(self):
+        rows = [
+            result("1", allergen_labels=1),
+            result("2", dietary_labels=1),
+        ]
+        funnel = build_funnel([], rows)
+        self.assertEqual(funnel["signals"]["allergen_labels"]["restaurants"], 1)
+        self.assertEqual(funnel["signals"]["dietary_labels"]["restaurants"], 1)
+        self.assertEqual(funnel["explicit"]["restaurants"], 1)
+        self.assertEqual(funnel["no_signal"]["restaurants"], 0)
+
+    def test_awareness_is_not_explicit_disclosure(self):
+        rows = [
+            result("1", allergy_instructions=1),
+            result("2", cross_contact=1),
+        ]
+        funnel = build_funnel([], rows)
+        self.assertEqual(funnel["explicit"]["restaurants"], 0)
+
+    def test_not_crawled_is_excluded(self):
+        rows = [result("1", crawl="not_crawled", extraction="")]
+        funnel = build_funnel([], rows)
+        self.assertEqual(funnel["crawled"], {"groups": 0, "restaurants": 0})
+
+    def test_score_distribution(self):
+        rows = [
+            result("1", allergen_information_score=4),
+            result("2", allergen_information_score=0),
+            result("3", allergen_information_score=""),
+            result("4", status="no_website", result_from=""),
+        ]
+        funnel = build_funnel([], rows)
+        self.assertEqual(funnel["score_distribution"], {"4": 1, "0": 1, "N/A": 2})
+        text = format_markdown(funnel)
+        self.assertIn("Step 4", text)
+        self.assertIn("| N/A | 2 | 50% |", text)
 
 
 if __name__ == "__main__":
