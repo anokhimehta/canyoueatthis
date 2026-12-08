@@ -17,22 +17,23 @@ signal names for the detail card, and the reason shown for Unknown restaurants.
 This is a description of what a restaurant publishes online. It is not a safety rating.
 """
 
-# Order matters: lowest to highest. Colours run from light to dark along a single blush to berry
-# ramp; a soft neutral grey marks Unknown so it recedes and reads as a different kind of answer.
+# Order matters: lowest to highest. Colours run from light to dark along a single teal to navy ramp (the
+# lightness steps carry the order, the hue shift keeps it from reading as only green); a soft neutral grey
+# marks Unknown so it recedes and reads as a different kind of answer.
 # Light to dark means less to more information on the website. It does not mean worse to better, and the
-# map never uses green, which would read as "safe". The score_1 colour is the midpoint of its neighbours.
+# map never uses green, which would read as "safe".
 TIERS = [
-    {"key": "unknown", "label": "Unknown", "color": "#b9b0b5",
+    {"key": "unknown", "label": "Unknown", "color": "#aab7ba",
      "description": "We could not read this restaurant's website or menu, so we cannot say anything about it."},
-    {"key": "score_0", "label": "0: Nothing found", "color": "#fde4ec",
+    {"key": "score_0", "label": "0: Nothing found", "color": "#e6f3f0",
      "description": "We read the website and its menu and found no allergen-related information."},
-    {"key": "score_1", "label": "1: Allergy awareness", "color": "#f6b8cd",
+    {"key": "score_1", "label": "1: Allergy awareness", "color": "#a9dcd5",
      "description": "The website tells guests to notify staff about allergies or warns about cross-contact."},
-    {"key": "score_2", "label": "2: Dietary labels", "color": "#e8809f",
+    {"key": "score_2", "label": "2: Dietary labels", "color": "#62b7be",
      "description": "The website uses general dietary labels, such as vegan or vegetarian."},
-    {"key": "score_3", "label": "3: Named allergens", "color": "#c24a74",
+    {"key": "score_3", "label": "3: Named allergens", "color": "#2f84a6",
      "description": "The website names common allergens, such as milk or peanuts, in its dishes."},
-    {"key": "score_4", "label": "4: Explicit allergen info", "color": "#7d1f4a",
+    {"key": "score_4", "label": "4: Explicit allergen info", "color": "#1b3f7a",
      "description": "The website states which allergens are present, or labels dishes for specific "
                     "allergens, such as gluten-free or nut-free."},
 ]
