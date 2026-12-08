@@ -88,12 +88,29 @@ def load_restaurant_text(folder: Path) -> tuple:
     return " ".join(texts), skipped
 
 
+def exclude_ambiguous_ingredients(text: str) -> str:
+    """Mask misleading ingredient words without removing nearby allergens."""
+    chars = list(text)
+    for pattern in config.INGREDIENT_EXCLUSIONS:
+        for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+            start, end = match.span("exclude")
+            chars[start:end] = " " * (end - start)
+    return "".join(chars)
+
+
 def find_signals(text: str) -> dict:
     """Count pattern matches per signal group: {group: {pattern: count}}."""
     results = {}
+    ingredient_text = exclude_ambiguous_ingredients(text)
+    tag_counts = find_parenthesized_dietary_tags(text)
 
     for group, patterns in config.SIGNAL_PATTERNS.items():
         hits = {}
+        search_text = (
+            ingredient_text
+            if group in {"named_allergens", "allergen_disclosure", "cross_contact"}
+            else text
+        )
 
         for pattern in patterns:
             flags = (
@@ -101,42 +118,38 @@ def find_signals(text: str) -> dict:
                 if pattern in config.CASE_SENSITIVE_PATTERNS
                 else re.IGNORECASE
             )
-            count = len(re.findall(pattern, text, flags=flags))
-
+            count = len(re.findall(pattern, search_text, flags=flags))
             if count:
                 hits[pattern] = count
 
-        if group == "dish_markers":
-            count = find_parenthesized_dietary_tags(text)
+        if tag_counts.get(group, 0):
+            hits[config.PARENTHESIZED_DIETARY_TAGS] = tag_counts[group]
 
-            if count:
-                hits[config.PARENTHESIZED_DIETARY_TAGS] = count
-                            
         results[group] = hits
 
     return results
 
-def find_parenthesized_dietary_tags(text: str) -> int:
-    """Count dietary tags not covered by existing uppercase patterns."""
-    count = 0
+
+def find_parenthesized_dietary_tags(text: str) -> dict:
+    """Classify additional parenthesized tags without counting uppercase tags twice."""
+    counts = {"allergen_labels": 0, "dietary_labels": 0}
 
     for match in re.finditer(
-        config.PARENTHESIZED_DIETARY_TAGS,
-        text,
-        flags=re.IGNORECASE,
+        config.PARENTHESIZED_DIETARY_TAGS, text, flags=re.IGNORECASE
     ):
         tags = re.findall(
-            config.DIETARY_TAG + r"\b",
-            match.group(),
-            flags=re.IGNORECASE,
+            config.LABEL_TAG + r"\b", match.group(), flags=re.IGNORECASE
         )
-
         for tag in tags:
-            # These are already counted by existing patterns.
-            if tag not in {"GF", "DF", "V"}:
-                count += 1
+            if tag in {"GF", "DF", "V"}:
+                continue
+            if re.fullmatch(config.ALLERGEN_TAG, tag, flags=re.IGNORECASE):
+                counts["allergen_labels"] += 1
+            elif re.fullmatch(config.DIETARY_TAG, tag, flags=re.IGNORECASE):
+                counts["dietary_labels"] += 1
 
-    return count
+    return counts
+
 
 def analyze_page(path: Path, page_metadata: dict = None) -> dict:
     """Analyze one HTML or PDF file and return its metadata and signals."""
