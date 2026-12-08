@@ -402,6 +402,8 @@ def run_extract(args) -> None:
     # gets progress and a summary, unless --verbose asks for everything.
     log_path = processed_dir / "extract_log.txt"
     warnings_path = processed_dir / "extract_warnings.txt"
+    # The file is only created when there is a warning, so clear any left over from an earlier run.
+    warnings_path.unlink(missing_ok=True)
     total = len(camis_list)
     verbose = getattr(args, "verbose", False)
 

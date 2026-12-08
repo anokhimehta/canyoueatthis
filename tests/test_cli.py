@@ -288,6 +288,16 @@ class CLITests(unittest.TestCase):
         path = self.root / "data" / "processed" / "test_run" / "extract_warnings.txt"
         self.assertFalse(path.exists())
 
+    def test_an_old_warnings_file_is_cleared_when_the_new_run_has_none(self):
+        path = self.root / "data" / "processed" / "test_run" / "extract_warnings.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("[old] pypdf: from an earlier run\n", encoding="utf-8")
+
+        output, _ = self.run_extraction_logging([])
+
+        self.assertNotIn("warning(s)", output)
+        self.assertFalse(path.exists())
+
     def test_warnings_capture_is_removed_after_the_run(self):
         before = list(logging.getLogger().handlers)
         self.run_extraction_logging(["something odd"])
