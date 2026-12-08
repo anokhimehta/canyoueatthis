@@ -8,11 +8,11 @@ signal names for the detail card, and the reason shown for Unknown restaurants.
   score  tier           what puts a restaurant there (the highest that applies wins)
   blank  unknown        no score: no website, crawl failed or blocked, extraction not evaluated,
                         or a website was read but no menu was found and no signals were detected
-  0      score_0        menu read, no allergen-related signals detected
+  0      score_0        menu read, no allergen-related information detected
   1      score_1        allergy_instructions or cross_contact
-  2      score_2        dietary_labels (vegan, vegetarian, ...)
-  3      score_3        named_allergens
-  4      score_4        allergen_disclosure or allergen_labels (gluten-free, nut-free, ...)
+  2      score_2        indirect labels: dietary_labels (vegan, vegetarian, ...)
+  3      score_3        ingredient information: named_allergens
+  4      score_4        explicit allergen disclosure: allergen_disclosure or allergen_labels (gluten-free, nut-free, ...)
 
 This is a description of what a restaurant publishes online. It is not a safety rating.
 """
@@ -24,16 +24,16 @@ This is a description of what a restaurant publishes online. It is not a safety 
 # map never uses green, which would read as "safe".
 TIERS = [
     {"key": "unknown", "label": "Unknown", "color": "#aab7ba",
-     "description": "We could not read this restaurant's website or menu, so we cannot say anything about it."},
-    {"key": "score_0", "label": "0: Nothing found", "color": "#f0f4ef",
-     "description": "We read the website and its menu and found no allergen-related information."},
+     "description": "We were unable to evaluate this restaurant's website or menu, so we cannot say anything about it."},
+    {"key": "score_0", "label": "0: No allergen info detected", "color": "#f0f4ef",
+     "description": "We read the website and its menu and detected no allergen-related information."},
     {"key": "score_1", "label": "1: Allergy awareness", "color": "#b4cded",
      "description": "The website tells guests to notify staff about allergies or warns about cross-contact."},
-    {"key": "score_2", "label": "2: Dietary labels", "color": "#748baa",
-     "description": "The website uses general dietary labels, such as vegan or vegetarian."},
-    {"key": "score_3", "label": "3: Named allergens", "color": "#344966",
-     "description": "The website names common allergens, such as milk or peanuts, in its dishes."},
-    {"key": "score_4", "label": "4: Explicit allergen info", "color": "#0d1821",
+    {"key": "score_2", "label": "2: Indirect labels", "color": "#748baa",
+     "description": "The website uses dietary labels, such as vegan or vegetarian, which speak to allergens only indirectly."},
+    {"key": "score_3", "label": "3: Ingredient information", "color": "#344966",
+     "description": "The website gives ingredient information by naming common allergens, such as milk or peanuts, in its dishes."},
+    {"key": "score_4", "label": "4: Explicit allergen disclosure", "color": "#0d1821",
      "description": "The website states which allergens are present, or labels dishes for specific "
                     "allergens, such as gluten-free or nut-free."},
 ]
