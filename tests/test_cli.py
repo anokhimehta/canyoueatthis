@@ -1,11 +1,12 @@
 import io
 import json
+import logging
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(
     0,
@@ -244,6 +245,54 @@ class CLITests(unittest.TestCase):
                     run_extract(args)
 
         self.assertIn("Restaurant-wide results", output.getvalue())
+
+    def run_extraction_logging(self, messages):
+        """Run extract where reading a file raises library warnings."""
+        args = self.parser.parse_args([
+            "extract", "--camis", "test_001", "--run-id", "test_run",
+        ])
+        result = self.make_result()
+
+        def noisy(*_args, **_kwargs):
+            for message in messages:
+                logging.getLogger("pypdf").warning(message)
+            return result
+
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("cli.initialize_database"):
+            with mock.patch("cli.extract_with_persistence", side_effect=noisy):
+                with redirect_stdout(out), redirect_stderr(err):
+                    run_extract(args)
+        return out.getvalue(), err.getvalue()
+
+    def test_library_warnings_go_to_a_file_not_the_terminal(self):
+        output, errors = self.run_extraction_logging([
+            "Ignoring wrong pointing object 5 0 (offset 0)",
+            "Some characters could not be decoded",
+        ])
+
+        self.assertNotIn("Ignoring wrong pointing object", output + errors)
+        self.assertIn("2 warning(s)", output)
+
+        path = self.root / "data" / "processed" / "test_run" / "extract_warnings.txt"
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("[test_001] pypdf: Ignoring wrong pointing object", text)
+        self.assertIn("Some characters could not be decoded", text)
+        self.assertIn(str(path), output)
+
+    def test_no_warnings_means_no_file_and_no_mention(self):
+        output, errors = self.run_extraction_logging([])
+
+        self.assertNotIn("warning(s)", output)
+        self.assertEqual(errors, "")
+        path = self.root / "data" / "processed" / "test_run" / "extract_warnings.txt"
+        self.assertFalse(path.exists())
+
+    def test_warnings_capture_is_removed_after_the_run(self):
+        before = list(logging.getLogger().handlers)
+        self.run_extraction_logging(["something odd"])
+
+        self.assertEqual(logging.getLogger().handlers, before)
 
     def test_summary_custom_run_id(self):
         args = self.parser.parse_args([

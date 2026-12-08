@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -82,7 +83,7 @@ def load_restaurant_text(folder: Path) -> tuple:
             texts.append(text)
 
         except Exception as exc:
-            print(f"Could not extract {path.name}: {exc}")
+            logging.getLogger("extract").warning("Could not extract %s: %s", path.name, exc)
             skipped.append(path.name)
 
     return " ".join(texts), skipped

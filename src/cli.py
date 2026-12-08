@@ -13,7 +13,9 @@ Examples (run from the project folder):
 
 import csv
 import json
+import logging
 import sys
+from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 import argparse
@@ -341,6 +343,40 @@ def format_extraction(camis: str, output_file: Path, result: dict) -> list:
     return lines
 
 
+class WarningLog(logging.FileHandler):
+    """Collect library warnings (pypdf, fontTools, ...) in a file and count them.
+
+    The file is only created if there is something to write.
+    """
+
+    def __init__(self, path):
+        super().__init__(path, mode="w", encoding="utf-8", delay=True)
+        self.count = 0
+        self.camis = ""
+        self.setLevel(logging.WARNING)
+        self.setFormatter(logging.Formatter("[%(camis)s] %(name)s: %(message)s"))
+
+    def emit(self, record):
+        self.count += 1
+        record.camis = self.camis
+        super().emit(record)
+
+
+@contextmanager
+def capture_warnings(path):
+    """Send warnings raised while this block runs to a file, not the terminal."""
+    handler = WarningLog(path)
+    root = logging.getLogger()
+    root.addHandler(handler)
+    logging.captureWarnings(True)
+    try:
+        yield handler
+    finally:
+        logging.captureWarnings(False)
+        root.removeHandler(handler)
+        handler.close()
+
+
 def run_extract(args) -> None:
     initialize_database()
 
@@ -365,6 +401,7 @@ def run_extract(args) -> None:
     # The full report for every restaurant goes in this file. The terminal
     # gets progress and a summary, unless --verbose asks for everything.
     log_path = processed_dir / "extract_log.txt"
+    warnings_path = processed_dir / "extract_warnings.txt"
     total = len(camis_list)
     verbose = getattr(args, "verbose", False)
 
@@ -373,7 +410,8 @@ def run_extract(args) -> None:
 
     print(f"Extracting {total} restaurant(s) from run {run_id}. Full details: {log_path}")
 
-    with open(log_path, "w", encoding="utf-8") as log:
+    with open(log_path, "w", encoding="utf-8") as log, \
+            capture_warnings(warnings_path) as warnings_log:
 
         def report(lines, to_terminal):
             text = "\n".join(lines)
@@ -382,6 +420,7 @@ def run_extract(args) -> None:
                 print(text)
 
         for position, camis in enumerate(camis_list, start=1):
+            warnings_log.camis = camis
             try:
                 result = extract_with_persistence(
                     camis,
@@ -438,6 +477,12 @@ def run_extract(args) -> None:
         print("Not evaluated, by reason:")
         for reason, count in not_evaluated_reasons.most_common():
             print(f"  {reason}: {count}")
+
+    if warnings_log.count:
+        print(
+            f"{warnings_log.count} warning(s) from reading PDFs and fonts: "
+            f"{warnings_path}"
+        )
 
     print(f"Full details for every restaurant: {log_path}")
 
