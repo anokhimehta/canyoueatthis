@@ -10,3 +10,5 @@ data/outcomes/
 
 # Generated extraction results
 data/processed/
+# Local zips of run data shared between teammates
+data/*.zip

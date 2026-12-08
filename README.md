@@ -330,6 +330,8 @@ We do not need to crawl websites again just because the detector changes. We can
 
 ## Publishing the map
 
+Live map: https://anokhimehta.github.io/canyoueatthis/
+
 The map is a single self-contained HTML file. Only `site/index.html` is published, through GitHub Pages, by `.github/workflows/pages.yml` whenever it changes on `main`.
 
 To refresh it, build the map, copy it over, and commit:
