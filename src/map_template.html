@@ -460,8 +460,7 @@
   // ---- footer ----
   var skippedParts = Object.keys(DATA.skipped).map(function (k) { return DATA.skipped[k] + " left off (" + k + ")"; });
   el("footer").textContent = "Built " + DATA.built + " from " + DATA.source + ". " +
-    RESTAURANTS.length + " restaurants shown" + (skippedParts.length ? "; " + skippedParts.join("; ") : "") +
-    ". Groups are provisional.";
+    RESTAURANTS.length + " restaurants shown" + (skippedParts.length ? "; " + skippedParts.join("; ") : "") + ".";
 
   // The map is hidden on phones until its tab is opened, so it is fitted again when it first becomes visible.
   var fitted = false;
