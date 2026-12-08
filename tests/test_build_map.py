@@ -16,11 +16,12 @@ import tiers  # noqa: E402
 
 
 def result(**fields):
-    """A results.csv row that was crawled and extracted, with the signal counts overridden."""
+    """A results.csv row that was crawled and extracted, score 0 unless overridden."""
     row = {"camis": "1", "name": "TEST", "site": "test.com", "status": "eligible", "crawl_outcome": "ok",
            "extraction_status": "completed", "unique_text_length": "500",
            "allergy_instructions": "0", "allergen_disclosure": "0", "named_allergens": "0",
-           "dish_markers": "0", "cross_contact": "0"}
+           "allergen_labels": "0", "dietary_labels": "0", "cross_contact": "0",
+           "allergen_information_score": "0"}
     row.update(fields)
     return row
 
@@ -34,64 +35,67 @@ def cleaned(camis="1", **fields):
 
 
 class AssignTierTests(unittest.TestCase):
-    def test_no_signals_is_nothing_found(self):
-        self.assertEqual(tiers.assign_tier(result()), "nothing_found")
+    def test_each_score_maps_to_its_tier(self):
+        for score in range(5):
+            self.assertEqual(tiers.assign_tier(result(allergen_information_score=str(score))), f"score_{score}")
 
-    def test_named_allergens_or_dietary_labels_are_some_labeling(self):
-        self.assertEqual(tiers.assign_tier(result(named_allergens="3")), "some_labeling")
-        self.assertEqual(tiers.assign_tier(result(dish_markers="2")), "some_labeling")
+    def test_blank_or_invalid_score_is_unknown(self):
+        for value in ["", "N/A", "5", "-1", "abc", "2.5"]:
+            self.assertEqual(tiers.assign_tier(result(allergen_information_score=value)), "unknown", value)
 
-    def test_instructions_or_cross_contact_are_allergy_aware(self):
-        self.assertEqual(tiers.assign_tier(result(allergy_instructions="1")), "allergy_aware")
-        self.assertEqual(tiers.assign_tier(result(cross_contact="1")), "allergy_aware")
+    def test_missing_score_column_is_unknown(self):
+        row = result()
+        del row["allergen_information_score"]
+        self.assertEqual(tiers.assign_tier(row), "unknown")
 
-    def test_disclosure_is_explicit(self):
-        self.assertEqual(tiers.assign_tier(result(allergen_disclosure="1")), "explicit")
+    def test_tier_comes_from_the_score_not_the_signal_counts(self):
+        row = result(allergen_information_score="1", allergen_disclosure="5", named_allergens="9")
+        self.assertEqual(tiers.assign_tier(row), "score_1")
+        row = result(allergen_information_score="", allergen_disclosure="5")
+        self.assertEqual(tiers.assign_tier(row), "unknown")
 
-    def test_highest_tier_wins(self):
-        row = result(allergen_disclosure="1", allergy_instructions="4", named_allergens="9", dish_markers="9")
-        self.assertEqual(tiers.assign_tier(row), "explicit")
-        row = result(allergy_instructions="1", named_allergens="30", dish_markers="30")
-        self.assertEqual(tiers.assign_tier(row), "allergy_aware")
-
-    def test_unreadable_rows_are_unknown(self):
-        blank = {"allergy_instructions": "", "allergen_disclosure": "", "named_allergens": "",
-                 "dish_markers": "", "cross_contact": ""}
-        cases = [
-            result(status="no_website", extraction_status="", unique_text_length="", **blank),
-            result(extraction_status="not_evaluated", unique_text_length="0", **blank),
-            result(extraction_status="completed", unique_text_length="0"),
-            result(extraction_status="not_extracted", unique_text_length=""),
-        ]
-        for row in cases:
-            self.assertEqual(tiers.assign_tier(row), "unknown", row)
+    def test_tiers_run_from_unknown_to_score_4(self):
+        self.assertEqual(tiers.TIER_KEYS, ["unknown", "score_0", "score_1", "score_2", "score_3", "score_4"])
 
     def test_every_tier_key_is_listed_once_and_has_text_and_colour(self):
         keys = [tier["key"] for tier in tiers.TIERS]
         self.assertEqual(len(keys), len(set(keys)))
+        colours = [tier["color"] for tier in tiers.TIERS]
+        self.assertEqual(len(colours), len(set(colours)))
         for tier in tiers.TIERS:
             self.assertTrue(tier["label"] and tier["description"])
             self.assertRegex(tier["color"], r"^#[0-9a-f]{6}$")
-        for row in [result(), result(named_allergens="1"), result(cross_contact="1"),
-                    result(allergen_disclosure="1"), result(extraction_status="not_evaluated")]:
-            self.assertIn(tiers.assign_tier(row), keys)
+        for score in list(range(5)) + [""]:
+            self.assertIn(tiers.assign_tier(result(allergen_information_score=str(score))), keys)
 
 
 class SignalsAndReasonsTests(unittest.TestCase):
     def test_signals_found_lists_only_groups_that_fired(self):
-        found = tiers.signals_found(result(cross_contact="2", dish_markers="1"))
-        self.assertEqual(found, [tiers.SIGNAL_NAMES["dish_markers"], tiers.SIGNAL_NAMES["cross_contact"]])
+        found = tiers.signals_found(result(cross_contact="2", allergen_labels="1"))
+        self.assertEqual(found, [tiers.SIGNAL_NAMES["allergen_labels"], tiers.SIGNAL_NAMES["cross_contact"]])
         self.assertEqual(tiers.signals_found(result()), [])
 
-    def test_unknown_reason_is_empty_for_readable_rows(self):
+    def test_both_label_groups_have_their_own_name(self):
+        self.assertIn("allergen_labels", tiers.SIGNAL_NAMES)
+        self.assertIn("dietary_labels", tiers.SIGNAL_NAMES)
+        self.assertNotIn("dish_markers", tiers.SIGNAL_NAMES)
+        self.assertNotEqual(tiers.SIGNAL_NAMES["allergen_labels"], tiers.SIGNAL_NAMES["dietary_labels"])
+
+    def test_unknown_reason_is_empty_for_rows_with_a_score(self):
         self.assertEqual(tiers.unknown_reason(result()), "")
+        self.assertEqual(tiers.unknown_reason(result(allergen_information_score="4")), "")
 
     def test_unknown_reasons(self):
-        self.assertIn("website", tiers.unknown_reason(result(status="no_website", extraction_status="")))
-        self.assertIn("listing", tiers.unknown_reason(result(status="not_own_site", extraction_status="")))
+        blank = {"allergen_information_score": ""}
+        self.assertIn("website", tiers.unknown_reason(result(status="no_website", extraction_status="", **blank)))
+        self.assertIn("listing", tiers.unknown_reason(result(status="not_own_site", extraction_status="", **blank)))
         self.assertIn("automated", tiers.unknown_reason(
-            result(extraction_status="not_evaluated", crawl_outcome="blocked_by_robots")))
-        self.assertIn("could not read", tiers.unknown_reason(result(extraction_status="not_evaluated")))
+            result(extraction_status="not_evaluated", crawl_outcome="blocked_by_robots", **blank)))
+        self.assertIn("could not read", tiers.unknown_reason(result(extraction_status="not_evaluated", **blank)))
+
+    def test_site_read_but_no_menu_found_says_so(self):
+        reason = tiers.unknown_reason(result(allergen_information_score="", menu_discovery_status="no_menu_links_found"))
+        self.assertIn("could not find a menu", reason)
 
 
 class DataPrepTests(unittest.TestCase):
@@ -128,10 +132,11 @@ class DataPrepTests(unittest.TestCase):
         self.assertEqual(skipped["not in the cleaned table"], 1)
 
     def test_feature_fields(self):
-        features, _ = bm.build_features([result(name="JOE'S PIZZA", cross_contact="1")], [cleaned()])
+        features, _ = bm.build_features(
+            [result(name="JOE'S PIZZA", cross_contact="1", allergen_information_score="1")], [cleaned()])
         feature = features[0]
         self.assertEqual(feature["name"], "Joe's Pizza")
-        self.assertEqual(feature["tier"], "allergy_aware")
+        self.assertEqual(feature["tier"], "score_1")
         self.assertEqual(feature["site"], "https://test.com")
         self.assertEqual(feature["cuisine"], "Thai")
         self.assertIsInstance(feature["lat"], float)

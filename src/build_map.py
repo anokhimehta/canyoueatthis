@@ -1,7 +1,7 @@
 """Build the restaurant map: one static HTML page with the data inside it.
 
 Reads two files the pipeline already writes and changes nothing:
-  results.csv                        from join_results.py (tier signals for every sampled restaurant)
+  results.csv                        from join_results.py (signals and score for every sampled restaurant)
   data/cleaned/restaurants_*.csv     from clean.py (address, cuisine, coordinates)
 and writes index.html next to results.csv, in a map/ folder.
 
@@ -10,7 +10,7 @@ and writes index.html next to results.csv, in a map/ folder.
 
 Open index.html in a browser. The page needs internet for the map tiles and the Leaflet library.
 Restaurants without valid coordinates or with an exclude_reason are left off and counted in the page.
-Tiers are provisional and live in src/tiers.py.
+Each tier is a value of allergen_information_score (calculated by src/scoring.py); names and colours live in src/tiers.py.
 """
 import argparse
 import csv

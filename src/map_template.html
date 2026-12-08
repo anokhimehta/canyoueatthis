@@ -9,16 +9,16 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root {
-    --cream: #d9eee8;
-    --card: #f9fdfc;
-    --line: #b9dcd3;
-    --text: #11302f;
-    --muted: #4a6e70;
-    --teal: #17756f;
-    --teal-soft: #e6f5f1;
-    --peach: #e3eefd;
-    --peach-line: #bcd4f4;
-    --shadow: 0 8px 24px rgba(10, 70, 65, 0.14);
+    --cream: #fff4f1;
+    --card: #fffafa;
+    --line: #f3cfd9;
+    --text: #3a1530;
+    --muted: #7a5068;
+    --accent: #7d1f4a;
+    --accent-soft: #ffe9a8;
+    --note-bg: #efe8fb;
+    --note-line: #d6c8f2;
+    --shadow: 0 8px 24px rgba(100, 30, 70, 0.14);
     --radius: 22px;
     --font: "Source Serif 4", Georgia, "Times New Roman", serif;
     --font-head: "Fraunces", "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -31,21 +31,21 @@
   }
   header {
     display: flex; align-items: center; gap: 14px; padding: 16px 22px; margin-bottom: 12px;
-    background: linear-gradient(120deg, #0d544f 0%, #17756f 55%, #2a9d8f 100%); color: #fff;
-    box-shadow: 0 4px 16px rgba(10, 70, 65, 0.18);
+    background: linear-gradient(120deg, #5e1538 0%, #7d1f4a 50%, #c24a74 100%); color: #fff;
+    box-shadow: 0 4px 16px rgba(100, 30, 70, 0.18);
   }
   .logo {
     width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: grid;
     place-items: center; font-size: 22px; flex: none;
   }
   header h1 { margin: 0; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
-  header p { margin: 0; color: #d3efe9; font-size: 13.5px; }
+  header p { margin: 0; color: #fbd5e3; font-size: 13.5px; }
   .notice {
-    margin: 8px 14px 12px; padding: 9px 14px; background: var(--peach); border: 1px solid var(--peach-line);
+    margin: 8px 14px 12px; padding: 9px 14px; background: var(--note-bg); border: 1px solid var(--note-line);
     border-radius: 14px; font-size: 13px; display: flex; gap: 9px; align-items: flex-start;
   }
   .notice .i {
-    flex: none; width: 18px; height: 18px; border-radius: 50%; background: #2f6fdb; color: #fff;
+    flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff;
     font-weight: 800; font-size: 12px; display: grid; place-items: center; margin-top: 1px;
   }
   .app { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 0 14px 6px; }
@@ -54,15 +54,15 @@
     border-radius: var(--radius); box-shadow: var(--shadow);
     display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
   }
-  .controls { padding: 16px 16px 14px; display: grid; gap: 12px; background: #dff2ed; border-bottom: 1px solid var(--line); }
+  .controls { padding: 16px 16px 14px; display: grid; gap: 12px; background: #ffe9ee; border-bottom: 1px solid var(--line); }
   label.field { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
   input[type=search], select {
     width: 100%; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--text);
     border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
   }
-  input[type=search]::placeholder { color: #9aabaf; font-weight: 400; }
+  input[type=search]::placeholder { color: #b09aa8; font-weight: 400; }
   input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .chip:focus-within {
-    outline: 2px solid var(--teal); outline-offset: 2px;
+    outline: 2px solid var(--accent); outline-offset: 2px;
   }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; min-width: 0; }
@@ -74,9 +74,9 @@
     color: var(--muted); user-select: none; transition: background 0.15s, border-color 0.15s;
   }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
-  .chip .dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #34494d; flex: none; opacity: 0.45; }
+  .chip .dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #5a2a45; flex: none; opacity: 0.45; }
   .chip .num { font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
-  .chip.on { background: #bfe6dc; border-color: #5db3a4; color: var(--text); }
+  .chip.on { background: var(--accent-soft); border-color: #e8809f; color: var(--text); }
   .chip.on .dot { opacity: 1; }
   details.filters > summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted); padding: 2px 0 8px; }
   .filterbody { display: grid; gap: 12px; }
@@ -84,15 +84,15 @@
   details.how summary { cursor: pointer; font-weight: 700; }
   details.how ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   details.how li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
-  details.how li .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #34494d; margin-top: 4px; }
+  details.how li .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #5a2a45; margin-top: 4px; }
   details.how li b { color: var(--text); }
   .btn {
     padding: 10px 14px; font: inherit; font-weight: 700; border-radius: 14px; cursor: pointer;
     border: 1.5px solid var(--line); background: #fff; color: var(--text);
   }
   .btn:hover { background: var(--cream); }
-  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .btn.primary:hover { background: #115f5a; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #5e1538; }
   .count {
     position: sticky; top: 0; z-index: 1; background: var(--card); padding: 10px 18px; font-size: 13px;
     font-weight: 700; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
@@ -104,44 +104,43 @@
     display: grid; grid-template-columns: 14px 1fr auto; gap: 3px 10px; align-items: center;
   }
   ul.list li button:hover { background: var(--cream); }
-  ul.list li button.active { background: #cdeee6; border-color: #5db3a4; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #34494d; display: inline-block; }
+  ul.list li button.active { background: #ffe9a8; border-color: #e8809f; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #5a2a45; display: inline-block; }
   .li-name { font-weight: 800; }
   .li-dist { font-size: 12px; font-weight: 700; color: var(--muted); }
   .pill {
     display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-    border: 1px solid rgba(52, 73, 77, 0.35);
+    border: 1px solid rgba(90, 42, 69, 0.35);
   }
   .li-meta { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12.5px; }
   .li-meta .addr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .empty { padding: 22px 14px; color: var(--muted); text-align: center; }
   .mapwrap {
     flex: 1; min-width: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
-    box-shadow: var(--shadow); background: #cfe9e2;
+    box-shadow: var(--shadow); background: #f1e6ee;
   }
-  #map { width: 100%; height: 100%; background: #cfe9e2; font-family: var(--font); }
-  .leaflet-tile-pane { filter: sepia(0.3) hue-rotate(135deg) saturate(1.1); }
+  #map { width: 100%; height: 100%; background: #f1e6ee; font-family: var(--font); }
   .leaflet-bar { border: none !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; }
   .leaflet-bar a { color: var(--text); border-color: var(--line) !important; }
   .leaflet-control-attribution { background: rgba(255, 255, 255, 0.85) !important; color: var(--muted); border-radius: 10px 0 0 0; }
-  .leaflet-popup-content-wrapper { border-radius: 20px; background: var(--card); box-shadow: 0 10px 30px rgba(20, 50, 55, 0.20); color: var(--text); }
+  .leaflet-popup-content-wrapper { border-radius: 20px; background: var(--card); box-shadow: 0 10px 30px rgba(100, 30, 70, 0.20); color: var(--text); }
   .leaflet-popup-tip { background: var(--card); }
   .leaflet-popup-content { margin: 16px 18px; font-family: var(--font); }
   .leaflet-tooltip { font-family: var(--font); font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); box-shadow: var(--shadow); }
   .popup h3 { margin: 0 0 2px; font-family: var(--font-head); font-size: 19px; font-weight: 700; line-height: 1.2; }
   .popup .addr { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
-  .popup .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 999px; font-weight: 800; font-size: 13px; border: 1px solid rgba(52, 73, 77, 0.35); }
+  .popup .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 999px; font-weight: 800; font-size: 13px; border: 1px solid rgba(90, 42, 69, 0.35); }
   .popup .badge .dot { width: 11px; height: 11px; background: transparent; }
   .popup p { margin: 9px 0 6px; font-size: 13.5px; }
   .popup .found { margin: 10px 0 4px; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
   .popup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
   .popup li { font-size: 13px; display: flex; gap: 8px; }
-  .popup li::before { content: "\2713"; color: var(--teal); font-weight: 800; }
+  .popup li::before { content: "\2713"; color: var(--accent); font-weight: 800; }
   .popup .visit {
-    display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: var(--teal);
+    display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: var(--accent);
     color: #fff !important; font-weight: 800; text-decoration: none; font-size: 13.5px;
   }
-  .popup .visit:hover { background: #115f5a; }
+  .popup .visit:hover { background: #5e1538; }
   .popup .fine { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
   footer { padding: 4px 20px 12px; font-size: 12px; color: var(--muted); text-align: center; }
   .tabs { display: none; }
@@ -153,12 +152,12 @@
     body.show-list .mapwrap { display: none; }
     body.show-map aside { display: none; }
     .notice { margin: 8px 10px; font-size: 12.5px; }
-    .tabs { display: flex; margin: 0 10px 10px; padding: 4px; background: #bfe2d9; border-radius: 999px; }
+    .tabs { display: flex; margin: 0 10px 10px; padding: 4px; background: #f6d9e3; border-radius: 999px; }
     .tabs button {
       flex: 1; padding: 8px; font: inherit; font-weight: 800; border: 0; background: none; cursor: pointer;
       border-radius: 999px; color: var(--muted);
     }
-    .tabs button[aria-selected=true] { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(20, 50, 55, 0.12); }
+    .tabs button[aria-selected=true] { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(100, 30, 70, 0.12); }
   }
 </style>
 </head>
@@ -240,7 +239,7 @@
   // Dark text on light colours, white text on dark ones.
   function ink(hex) {
     var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#1f2d30" : "#ffffff";
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#3a1530" : "#ffffff";
   }
   function pill(tier) {
     return '<span class="pill" style="background:' + tier.color + ";color:" + ink(tier.color) + '">' + esc(tier.label) + "</span>";
@@ -280,7 +279,7 @@
     var tier = TIER_BY_KEY[r.tier];
     r.marker = L.circleMarker([r.lat, r.lon], {
       renderer: renderer, radius: r.tier === "unknown" ? 7 : 9,
-      color: "#34494d", weight: 1.5, fillColor: tier.color, fillOpacity: 0.95
+      color: "#5a2a45", weight: 1.5, fillColor: tier.color, fillOpacity: 0.95
     });
     r.marker.bindPopup(function () { return popupHtml(r); }, { maxWidth: 310, autoPanPadding: [30, 30] });
     r.marker.bindTooltip(esc(r.name), { direction: "top", offset: [0, -8] });
@@ -426,7 +425,7 @@
       state.origin = [pos.coords.latitude, pos.coords.longitude];
       btn.textContent = "Near me";
       if (originMarker) { map.removeLayer(originMarker); }
-      originMarker = L.circleMarker(state.origin, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f6fdb", fillOpacity: 1 })
+      originMarker = L.circleMarker(state.origin, { radius: 8, color: "#fff", weight: 3, fillColor: "#6a4fd1", fillOpacity: 1 })
         .addTo(map).bindTooltip("You are here");
       map.flyTo(state.origin, 15, { duration: 0.7 });
       apply();

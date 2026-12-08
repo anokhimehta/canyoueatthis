@@ -1,42 +1,54 @@
-"""PROVISIONAL tiers for the map. The final tiers are still being agreed with Lava.
+"""Map tiers. Each tier is one value of the Allergen Information Score (src/scoring.py).
 
-Everything that may change lives in this file: the tier list (order, wording, colour) and the rule
-that puts a restaurant in a tier. The map script only reads TIERS and assign_tier(), so changing the
-tiers later means editing this file and re-running build_map.py.
+The score is calculated once, by join_results.py, and written to results.csv as
+allergen_information_score. The map only reads that column, so the score has a single definition.
+This file holds what the map adds on top: the tier list (order, wording, colour), the plain-English
+signal names for the detail card, and the reason shown for Unknown restaurants.
 
-Rule (the highest tier that applies wins):
-  unknown        no website, crawl failed or blocked, extraction not_evaluated, or no readable text
-  nothing_found  readable text with zero signals in every group
-  some_labeling  named_allergens or dish_markers only
-  allergy_aware  allergy_instructions or cross_contact
-  explicit       allergen_disclosure
+  score  tier           what puts a restaurant there (the highest that applies wins)
+  blank  unknown        no score: no website, crawl failed or blocked, extraction not evaluated,
+                        or a website was read but no menu was found and no signals were detected
+  0      score_0        menu read, no allergen-related signals detected
+  1      score_1        allergy_instructions or cross_contact
+  2      score_2        dietary_labels (vegan, vegetarian, ...)
+  3      score_3        named_allergens
+  4      score_4        allergen_disclosure or allergen_labels (gluten-free, nut-free, ...)
 
 This is a description of what a restaurant publishes online. It is not a safety rating.
 """
 
-# Order matters: lowest to highest. Colours are one teal hue from light to dark, with cool grey for unknown.
-# Teal, not green: green would read as "safe", which this map cannot claim.
+# Order matters: lowest to highest. Colours run from light to dark along a single blush to berry
+# ramp; a soft neutral grey marks Unknown so it recedes and reads as a different kind of answer.
+# Light to dark means less to more information on the website. It does not mean worse to better, and the
+# map never uses green, which would read as "safe". The score_1 colour is the midpoint of its neighbours.
 TIERS = [
-    {"key": "unknown", "label": "Unknown", "color": "#aab7ba",
+    {"key": "unknown", "label": "Unknown", "color": "#b9b0b5",
      "description": "We could not read this restaurant's website or menu, so we cannot say anything about it."},
-    {"key": "nothing_found", "label": "Nothing found", "color": "#e3f2ee",
-     "description": "We read the website and found no allergen-related information."},
-    {"key": "some_labeling", "label": "Some labeling", "color": "#a8d9cc",
-     "description": "The website uses dietary labels (like gluten-free or vegan) or names common allergens in dishes."},
-    {"key": "allergy_aware", "label": "Allergy-aware", "color": "#4fb3a0",
-     "description": "The website tells guests to ask staff about allergies or warns about cross-contact."},
-    {"key": "explicit", "label": "Explicit", "color": "#17756f",
-     "description": "The website states which allergens are in its dishes."},
+    {"key": "score_0", "label": "0: Nothing found", "color": "#fde4ec",
+     "description": "We read the website and its menu and found no allergen-related information."},
+    {"key": "score_1", "label": "1: Allergy awareness", "color": "#f6b8cd",
+     "description": "The website tells guests to notify staff about allergies or warns about cross-contact."},
+    {"key": "score_2", "label": "2: Dietary labels", "color": "#e8809f",
+     "description": "The website uses general dietary labels, such as vegan or vegetarian."},
+    {"key": "score_3", "label": "3: Named allergens", "color": "#c24a74",
+     "description": "The website names common allergens, such as milk or peanuts, in its dishes."},
+    {"key": "score_4", "label": "4: Explicit allergen info", "color": "#7d1f4a",
+     "description": "The website states which allergens are present, or labels dishes for specific "
+                    "allergens, such as gluten-free or nut-free."},
 ]
 
 TIER_KEYS = [tier["key"] for tier in TIERS]
 
-# Plain-English names for the five signal groups, shown on the detail card.
+# The tier for each score the pipeline can write.
+SCORE_TIERS = {0: "score_0", 1: "score_1", 2: "score_2", 3: "score_3", 4: "score_4"}
+
+# Plain-English names for the six signal groups, shown on the detail card.
 SIGNAL_NAMES = {
     "allergy_instructions": "Tells guests to ask staff about allergies",
     "allergen_disclosure": "States which allergens are in dishes",
     "named_allergens": "Names common allergens",
-    "dish_markers": "Dietary labels (gluten-free, vegan, ...)",
+    "allergen_labels": "Allergen-specific labels (gluten-free, nut-free, ...)",
+    "dietary_labels": "General dietary labels (vegan, vegetarian, ...)",
     "cross_contact": "Cross-contact warning",
 }
 
@@ -47,23 +59,16 @@ def count(row: dict, group: str) -> int:
     return int(value) if value.isdigit() else 0
 
 
-def is_readable(row: dict) -> bool:
-    """True when the crawl was extracted and left some readable text."""
-    text_length = (row.get("unique_text_length") or "").strip()
-    return row.get("extraction_status") == "completed" and text_length.isdigit() and int(text_length) > 0
+def score_of(row: dict) -> int | None:
+    """The Allergen Information Score from a results.csv row, or None when it is blank or not 0 to 4."""
+    value = str(row.get("allergen_information_score") or "").strip()
+    return int(value) if value.isdigit() and int(value) in SCORE_TIERS else None
 
 
 def assign_tier(row: dict) -> str:
-    """The tier key for one results.csv row."""
-    if not is_readable(row):
-        return "unknown"
-    if count(row, "allergen_disclosure"):
-        return "explicit"
-    if count(row, "allergy_instructions") or count(row, "cross_contact"):
-        return "allergy_aware"
-    if count(row, "named_allergens") or count(row, "dish_markers"):
-        return "some_labeling"
-    return "nothing_found"
+    """The tier key for one results.csv row. It comes from the score, never from the signal counts."""
+    score = score_of(row)
+    return "unknown" if score is None else SCORE_TIERS[score]
 
 
 def signals_found(row: dict) -> list:
@@ -81,14 +86,16 @@ UNKNOWN_REASONS = {
 
 
 def unknown_reason(row: dict) -> str:
-    """One sentence on why a restaurant is Unknown. Empty when it is not Unknown."""
-    if is_readable(row):
+    """One sentence on why a restaurant is Unknown. Empty when it has a score."""
+    if score_of(row) is not None:
         return ""
     status = (row.get("status") or "").strip()
     if status in UNKNOWN_REASONS:
         return UNKNOWN_REASONS[status]
     if row.get("crawl_outcome") == "blocked_by_robots":
         return "The restaurant's website does not allow automated reading."
+    if row.get("extraction_status") == "completed":
+        return "We read this restaurant's website but could not find a menu."
     if status == "eligible":
         return "We could not read this restaurant's website or menu."
     return "This restaurant has not been checked yet."
