@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can You Eat Here? Allergen information across NYC restaurants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --cream: #d9eee8;
+    --card: #f9fdfc;
+    --line: #b9dcd3;
+    --text: #11302f;
+    --muted: #4a6e70;
+    --teal: #17756f;
+    --teal-soft: #e6f5f1;
+    --peach: #e3eefd;
+    --peach-line: #bcd4f4;
+    --shadow: 0 8px 24px rgba(10, 70, 65, 0.14);
+    --radius: 22px;
+    --font: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-head: "Fraunces", "Source Serif 4", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 15px/1.45 var(--font); color: var(--text); background: var(--cream);
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 16px 22px; margin-bottom: 12px;
+    background: linear-gradient(120deg, #0d544f 0%, #17756f 55%, #2a9d8f 100%); color: #fff;
+    box-shadow: 0 4px 16px rgba(10, 70, 65, 0.18);
+  }
+  .logo {
+    width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: grid;
+    place-items: center; font-size: 22px; flex: none;
+  }
+  header h1 { margin: 0; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.2px; }
+  header p { margin: 0; color: #d3efe9; font-size: 13.5px; }
+  .notice {
+    margin: 8px 14px 12px; padding: 9px 14px; background: var(--peach); border: 1px solid var(--peach-line);
+    border-radius: 14px; font-size: 13px; display: flex; gap: 9px; align-items: flex-start;
+  }
+  .notice .i {
+    flex: none; width: 18px; height: 18px; border-radius: 50%; background: #2f6fdb; color: #fff;
+    font-weight: 800; font-size: 12px; display: grid; place-items: center; margin-top: 1px;
+  }
+  .app { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 0 14px 6px; }
+  aside {
+    width: 390px; max-width: 100%; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  }
+  .controls { padding: 16px 16px 14px; display: grid; gap: 12px; background: #dff2ed; border-bottom: 1px solid var(--line); }
+  label.field { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  input[type=search], select {
+    width: 100%; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--text);
+    border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
+  }
+  input[type=search]::placeholder { color: #9aabaf; font-weight: 400; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .chip:focus-within {
+    outline: 2px solid var(--teal); outline-offset: 2px;
+  }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .legend-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 9px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; font-size: 13px;
+    color: var(--muted); user-select: none; transition: background 0.15s, border-color 0.15s;
+  }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip .dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #34494d; flex: none; opacity: 0.45; }
+  .chip .num { font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .chip.on { background: #bfe6dc; border-color: #5db3a4; color: var(--text); }
+  .chip.on .dot { opacity: 1; }
+  details.filters > summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted); padding: 2px 0 8px; }
+  .filterbody { display: grid; gap: 12px; }
+  details.how { font-size: 13px; color: var(--muted); }
+  details.how summary { cursor: pointer; font-weight: 700; }
+  details.how ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  details.how li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
+  details.how li .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #34494d; margin-top: 4px; }
+  details.how li b { color: var(--text); }
+  .btn {
+    padding: 10px 14px; font: inherit; font-weight: 700; border-radius: 14px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--text);
+  }
+  .btn:hover { background: var(--cream); }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.primary:hover { background: #115f5a; }
+  .count {
+    position: sticky; top: 0; z-index: 1; background: var(--card); padding: 10px 18px; font-size: 13px;
+    font-weight: 700; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  ul.list { list-style: none; margin: 0; padding: 8px 10px 14px; display: grid; gap: 6px; }
+  ul.list li button {
+    width: 100%; text-align: left; padding: 10px 12px; border: 1.5px solid transparent; border-radius: 16px;
+    background: transparent; font: inherit; color: inherit; cursor: pointer;
+    display: grid; grid-template-columns: 14px 1fr auto; gap: 3px 10px; align-items: center;
+  }
+  ul.list li button:hover { background: var(--cream); }
+  ul.list li button.active { background: #cdeee6; border-color: #5db3a4; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #34494d; display: inline-block; }
+  .li-name { font-weight: 800; }
+  .li-dist { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .pill {
+    display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    border: 1px solid rgba(52, 73, 77, 0.35);
+  }
+  .li-meta { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12.5px; }
+  .li-meta .addr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { padding: 22px 14px; color: var(--muted); text-align: center; }
+  .mapwrap {
+    flex: 1; min-width: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+    box-shadow: var(--shadow); background: #cfe9e2;
+  }
+  #map { width: 100%; height: 100%; background: #cfe9e2; font-family: var(--font); }
+  .leaflet-tile-pane { filter: sepia(0.3) hue-rotate(135deg) saturate(1.1); }
+  .leaflet-bar { border: none !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; }
+  .leaflet-bar a { color: var(--text); border-color: var(--line) !important; }
+  .leaflet-control-attribution { background: rgba(255, 255, 255, 0.85) !important; color: var(--muted); border-radius: 10px 0 0 0; }
+  .leaflet-popup-content-wrapper { border-radius: 20px; background: var(--card); box-shadow: 0 10px 30px rgba(20, 50, 55, 0.20); color: var(--text); }
+  .leaflet-popup-tip { background: var(--card); }
+  .leaflet-popup-content { margin: 16px 18px; font-family: var(--font); }
+  .leaflet-tooltip { font-family: var(--font); font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+  .popup h3 { margin: 0 0 2px; font-family: var(--font-head); font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .popup .addr { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .popup .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border-radius: 999px; font-weight: 800; font-size: 13px; border: 1px solid rgba(52, 73, 77, 0.35); }
+  .popup .badge .dot { width: 11px; height: 11px; background: transparent; }
+  .popup p { margin: 9px 0 6px; font-size: 13.5px; }
+  .popup .found { margin: 10px 0 4px; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .popup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .popup li { font-size: 13px; display: flex; gap: 8px; }
+  .popup li::before { content: "\2713"; color: var(--teal); font-weight: 800; }
+  .popup .visit {
+    display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: var(--teal);
+    color: #fff !important; font-weight: 800; text-decoration: none; font-size: 13.5px;
+  }
+  .popup .visit:hover { background: #115f5a; }
+  .popup .fine { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+  footer { padding: 4px 20px 12px; font-size: 12px; color: var(--muted); text-align: center; }
+  .tabs { display: none; }
+  @media (max-width: 760px) {
+    header { padding: 12px 14px 4px; }
+    .app { flex-direction: column; padding: 0 10px 4px; gap: 10px; }
+    aside { width: 100%; flex: 1; }
+    .mapwrap { flex: 1; }
+    body.show-list .mapwrap { display: none; }
+    body.show-map aside { display: none; }
+    .notice { margin: 8px 10px; font-size: 12.5px; }
+    .tabs { display: flex; margin: 0 10px 10px; padding: 4px; background: #bfe2d9; border-radius: 999px; }
+    .tabs button {
+      flex: 1; padding: 8px; font: inherit; font-weight: 800; border: 0; background: none; cursor: pointer;
+      border-radius: 999px; color: var(--muted);
+    }
+    .tabs button[aria-selected=true] { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(20, 50, 55, 0.12); }
+  }
+</style>
+</head>
+<body class="show-list">
+<header>
+  <div class="logo" aria-hidden="true">&#127869;&#65039;</div>
+  <div>
+    <h1>Can You Eat Here?</h1>
+    <p>How much allergen information NYC restaurants share on their own websites</p>
+  </div>
+</header>
+<div class="notice" role="note">
+  <span class="i" aria-hidden="true">i</span>
+  <span><strong>This is not a safety rating.</strong> It shows what a restaurant publishes online, found automatically
+  and sometimes missed. Always tell the restaurant about your allergy and confirm with them before you eat.</span>
+</div>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tab-list" aria-selected="true">List</button>
+  <button role="tab" id="tab-map" aria-selected="false">Map</button>
+</div>
+<div class="app">
+  <aside aria-label="Search and filters">
+    <div class="controls">
+      <label class="field">Search by name or address
+        <input type="search" id="search" placeholder="Try &ldquo;pizza&rdquo; or &ldquo;Bleecker&rdquo;" autocomplete="off">
+      </label>
+      <details class="filters" id="filters" open>
+      <summary>Filters</summary>
+      <div class="filterbody">
+      <div class="row">
+        <label class="field">Borough
+          <select id="borough"><option value="">All boroughs</option></select>
+        </label>
+        <label class="field">Cuisine
+          <select id="cuisine"><option value="">All cuisines</option></select>
+        </label>
+      </div>
+      <div>
+        <div class="legend-title">What the website says about allergies</div>
+        <div class="chips" id="tiers"></div>
+      </div>
+      <details class="how">
+        <summary>What do these groups mean?</summary>
+        <ul id="howlist"></ul>
+      </details>
+      </div>
+      </details>
+      <div class="row">
+        <button class="btn primary" id="near">Near me</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <ul class="list" id="list"></ul>
+  </aside>
+  <div class="mapwrap"><div id="map" role="application" aria-label="Map of restaurants"></div></div>
+</div>
+<footer id="footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var RESTAURANTS = DATA.restaurants;
+  var TIERS = DATA.tiers;
+  var TIER_BY_KEY = {};
+  TIERS.forEach(function (t, i) { t.rank = i; TIER_BY_KEY[t.key] = t; });
+
+  var state = { query: "", borough: "", cuisine: "", tiers: {}, origin: null, selected: null };
+  TIERS.forEach(function (t) { state.tiers[t.key] = true; });
+
+  function esc(text) {
+    return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function el(id) { return document.getElementById(id); }
+  // Dark text on light colours, white text on dark ones.
+  function ink(hex) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#1f2d30" : "#ffffff";
+  }
+  function pill(tier) {
+    return '<span class="pill" style="background:' + tier.color + ";color:" + ink(tier.color) + '">' + esc(tier.label) + "</span>";
+  }
+
+  // ---- map ----
+  var map = L.map("map", { zoomControl: true }).setView([40.73, -73.98], 11);
+  L.tileLayer(DATA.tiles.url, { maxZoom: DATA.tiles.maxZoom, attribution: DATA.tiles.attribution }).addTo(map);
+  var layer = L.layerGroup().addTo(map);
+  var renderer = L.canvas({ padding: 0.5 });
+  var originMarker = null;
+
+  function popupHtml(r) {
+    var tier = TIER_BY_KEY[r.tier];
+    var html = '<div class="popup"><h3>' + esc(r.name) + "</h3>";
+    html += '<div class="addr">' + esc(r.address) + (r.cuisine ? " &middot; " + esc(r.cuisine) : "") + "</div>";
+    html += '<span class="badge" style="background:' + tier.color + ";color:" + ink(tier.color) + '">' + esc(tier.label) + "</span>";
+    html += "<p>" + esc(tier.description) + "</p>";
+    if (r.tier === "unknown" && r.reason) { html += "<p>" + esc(r.reason) + "</p>"; }
+    if (r.signals.length) {
+      html += '<div class="found">Found on the website</div><ul>';
+      r.signals.forEach(function (s) { html += "<li>" + esc(s) + "</li>"; });
+      html += "</ul>";
+    }
+    if (r.site) {
+      html += '<a class="visit" href="' + esc(r.site) + '" target="_blank" rel="noopener noreferrer">Visit website &#8599;</a>';
+    }
+    html += '<div class="fine">Not a safety rating. Always confirm with the restaurant.</div></div>';
+    return html;
+  }
+
+  function paint(r) {
+    var chosen = state.selected === r;
+    r.marker.setStyle({ radius: chosen ? 12 : (r.tier === "unknown" ? 7 : 9), weight: chosen ? 2.5 : 1.5 });
+  }
+  RESTAURANTS.forEach(function (r) {
+    var tier = TIER_BY_KEY[r.tier];
+    r.marker = L.circleMarker([r.lat, r.lon], {
+      renderer: renderer, radius: r.tier === "unknown" ? 7 : 9,
+      color: "#34494d", weight: 1.5, fillColor: tier.color, fillOpacity: 0.95
+    });
+    r.marker.bindPopup(function () { return popupHtml(r); }, { maxWidth: 310, autoPanPadding: [30, 30] });
+    r.marker.bindTooltip(esc(r.name), { direction: "top", offset: [0, -8] });
+    r.marker.on("click", function () { select(r, false); });
+  });
+
+  // ---- filters ----
+  function distanceMiles(a, b) {
+    var rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 3958.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+  function matches(r) {
+    if (!state.tiers[r.tier]) { return false; }
+    if (state.borough && r.borough !== state.borough) { return false; }
+    if (state.cuisine && r.cuisine !== state.cuisine) { return false; }
+    if (state.query) {
+      var hay = (r.name + " " + r.address + " " + r.cuisine).toLowerCase();
+      if (hay.indexOf(state.query) === -1) { return false; }
+    }
+    return true;
+  }
+  function sortList(list) {
+    list.forEach(function (r) { r.dist = state.origin ? distanceMiles(state.origin, [r.lat, r.lon]) : null; });
+    list.sort(function (a, b) {
+      if (state.origin) { return a.dist - b.dist; }
+      var byTier = TIER_BY_KEY[b.tier].rank - TIER_BY_KEY[a.tier].rank;
+      return byTier || a.name.localeCompare(b.name);
+    });
+  }
+
+  function apply() {
+    var shown = RESTAURANTS.filter(matches);
+    sortList(shown);
+    layer.clearLayers();
+    shown.forEach(function (r) { layer.addLayer(r.marker); paint(r); });
+
+    el("count").textContent = shown.length + " of " + RESTAURANTS.length + " restaurants" +
+      (state.origin ? ", nearest first" : "");
+    var list = el("list");
+    list.innerHTML = "";
+    if (!shown.length) {
+      list.innerHTML = '<li class="empty">No restaurants match. Try clearing a filter.</li>';
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    shown.slice(0, 300).forEach(function (r) {
+      var tier = TIER_BY_KEY[r.tier];
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      if (state.selected === r) { b.className = "active"; }
+      var dist = r.dist == null ? "" : (r.dist < 0.1 ? "<0.1 mi" : r.dist.toFixed(1) + " mi");
+      b.innerHTML = '<span class="dot" style="background:' + tier.color + '"></span>' +
+        '<span class="li-name">' + esc(r.name) + "</span>" +
+        '<span class="li-dist">' + dist + "</span>" +
+        '<span class="li-meta">' + pill(tier) + '<span class="addr">' + esc(r.address) +
+        (r.cuisine ? " &middot; " + esc(r.cuisine) : "") + "</span></span>";
+      b.addEventListener("click", function () { select(r, true); });
+      li.appendChild(b);
+      frag.appendChild(li);
+    });
+    list.appendChild(frag);
+    if (shown.length > 300) {
+      var more = document.createElement("li");
+      more.className = "empty";
+      more.textContent = "Showing the first 300. Narrow the filters to see the rest.";
+      list.appendChild(more);
+    }
+  }
+
+  function select(r, fromList) {
+    var previous = state.selected;
+    state.selected = r;
+    if (previous) { paint(previous); }
+    paint(r);
+    if (fromList) {
+      if (document.body.classList.contains("show-list") && window.matchMedia("(max-width: 760px)").matches) {
+        showTab("map");
+      }
+      if (!layer.hasLayer(r.marker)) { layer.addLayer(r.marker); }
+      var zoom = Math.min(Math.max(map.getZoom(), 15), DATA.tiles.maxZoom);
+      var opened = false;
+      function open() { if (!opened) { opened = true; r.marker.openPopup(); } }
+      map.once("moveend", open);
+      map.flyTo([r.lat, r.lon], zoom, { duration: 0.7 });
+      setTimeout(open, 1000);
+    }
+    var buttons = el("list").querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) { buttons[i].classList.remove("active"); }
+  }
+  map.on("popupclose", function () {
+    if (state.selected) { var r = state.selected; state.selected = null; paint(r); }
+  });
+
+  // ---- controls ----
+  function fillSelect(id, values) {
+    var select = el(id);
+    values.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      select.appendChild(o);
+    });
+  }
+  function unique(key) {
+    var seen = {};
+    RESTAURANTS.forEach(function (r) { if (r[key]) { seen[r[key]] = true; } });
+    return Object.keys(seen).sort();
+  }
+  fillSelect("borough", unique("borough"));
+  fillSelect("cuisine", unique("cuisine"));
+
+  var tierBox = el("tiers"), how = el("howlist");
+  TIERS.slice().reverse().forEach(function (t) {
+    var n = RESTAURANTS.filter(function (r) { return r.tier === t.key; }).length;
+    var chip = document.createElement("label");
+    chip.className = "chip on";
+    chip.title = t.description;
+    chip.innerHTML = '<input type="checkbox" checked data-tier="' + t.key + '">' +
+      '<span class="dot" style="background:' + t.color + '"></span>' +
+      "<span>" + esc(t.label) + '</span><span class="num">' + n + "</span>";
+    tierBox.appendChild(chip);
+    var item = document.createElement("li");
+    item.innerHTML = '<span class="dot" style="background:' + t.color + '"></span><span><b>' +
+      esc(t.label) + ".</b> " + esc(t.description) + "</span>";
+    how.appendChild(item);
+  });
+  tierBox.addEventListener("change", function (e) {
+    state.tiers[e.target.getAttribute("data-tier")] = e.target.checked;
+    e.target.parentNode.classList.toggle("on", e.target.checked);
+    apply();
+  });
+  el("search").addEventListener("input", function (e) { state.query = e.target.value.trim().toLowerCase(); apply(); });
+  el("borough").addEventListener("change", function (e) { state.borough = e.target.value; apply(); });
+  el("cuisine").addEventListener("change", function (e) { state.cuisine = e.target.value; apply(); });
+
+  el("near").addEventListener("click", function () {
+    var btn = el("near");
+    if (!navigator.geolocation) { btn.textContent = "Location not available"; return; }
+    btn.textContent = "Finding you...";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.origin = [pos.coords.latitude, pos.coords.longitude];
+      btn.textContent = "Near me";
+      if (originMarker) { map.removeLayer(originMarker); }
+      originMarker = L.circleMarker(state.origin, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f6fdb", fillOpacity: 1 })
+        .addTo(map).bindTooltip("You are here");
+      map.flyTo(state.origin, 15, { duration: 0.7 });
+      apply();
+    }, function () {
+      btn.textContent = "Near me";
+      alert("We could not get your location. Check that location access is allowed for this page.");
+    }, { timeout: 10000 });
+  });
+  el("reset").addEventListener("click", function () {
+    state.query = ""; state.borough = ""; state.cuisine = ""; state.origin = null; state.selected = null;
+    TIERS.forEach(function (t) { state.tiers[t.key] = true; });
+    el("search").value = ""; el("borough").value = ""; el("cuisine").value = "";
+    tierBox.querySelectorAll("input").forEach(function (i) { i.checked = true; i.parentNode.classList.add("on"); });
+    if (originMarker) { map.removeLayer(originMarker); originMarker = null; }
+    map.closePopup();
+    apply();
+  });
+
+  // ---- mobile tabs ----
+  function showTab(name) {
+    document.body.className = name === "map" ? "show-map" : "show-list";
+    el("tab-list").setAttribute("aria-selected", name === "list");
+    el("tab-map").setAttribute("aria-selected", name === "map");
+    if (name === "map") { setTimeout(function () { map.invalidateSize(); fitAll(); }, 50); }
+  }
+  el("tab-list").addEventListener("click", function () { showTab("list"); });
+  el("tab-map").addEventListener("click", function () { showTab("map"); });
+
+  // On phones the filters start folded away so the list is visible straight away.
+  if (window.matchMedia("(max-width: 760px)").matches) { el("filters").removeAttribute("open"); }
+
+  // ---- footer ----
+  var skippedParts = Object.keys(DATA.skipped).map(function (k) { return DATA.skipped[k] + " left off (" + k + ")"; });
+  el("footer").textContent = "Built " + DATA.built + " from " + DATA.source + ". " +
+    RESTAURANTS.length + " restaurants shown" + (skippedParts.length ? "; " + skippedParts.join("; ") : "") +
+    ". Groups are provisional.";
+
+  // The map is hidden on phones until its tab is opened, so it is fitted again when it first becomes visible.
+  var fitted = false;
+  function fitAll() {
+    if (fitted || !RESTAURANTS.length || !el("map").offsetWidth) { return; }
+    map.fitBounds(L.latLngBounds(RESTAURANTS.map(function (r) { return [r.lat, r.lon]; })).pad(0.05));
+    fitted = true;
+  }
+  apply();
+  fitAll();
+})();
+</script>
+</body>
+</html>
