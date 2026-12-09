@@ -30,20 +30,20 @@ class BreakdownTests(unittest.TestCase):
 
     def test_chain_uses_population_size_not_sample_size(self):
         sizes = Counter({"big": 6, "solo": 1, "solo2": 1})
-        rows = attach(self.results, self.review, self.cleaned, sizes, chain_min=5)
+        rows = attach(self.results, self.cleaned, sizes, chain_min=5)
         self.assertEqual([r["chain"] for r in rows], [True, True, False, False])
 
     def test_blank_borough_is_unknown(self):
-        rows = attach(self.results, self.review, self.cleaned, Counter(), chain_min=5)
+        rows = attach(self.results, self.cleaned, Counter(), chain_min=5)
         self.assertEqual(rows[3]["borough"], "Unknown")
 
-    def test_summarize_counts_score_and_tier_four(self):
-        rows = attach(self.results, self.review, self.cleaned, Counter(), chain_min=5)
+    def test_summarize_counts_each_tier_and_unknown(self):
+        rows = attach(self.results, self.cleaned, Counter(), chain_min=5)
         counts = summarize(rows)
-        self.assertEqual(counts, {"n": 4, "own": 3, "scored": 2, "top": 1})
+        self.assertEqual(counts, {"n": 4, "unknown": 2, "4": 1, "3": 0, "2": 0, "1": 0, "0": 1})
 
     def test_report_has_all_three_tables_and_hides_small_cuisines(self):
-        rows = attach(self.results, self.review, self.cleaned, Counter(), chain_min=5)
+        rows = attach(self.results, self.cleaned, Counter(), chain_min=5)
         text = build_report(rows, chain_min=5, min_cuisine=3)
         self.assertIn("### By borough", text)
         self.assertIn("| Manhattan | 2 |", text)

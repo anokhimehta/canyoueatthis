@@ -232,47 +232,43 @@ The 4,120 scored restaurants are 59% of the 7,000 sampled. Tier 4 alone is 18% o
 
 ### Comparing groups
 
-Three columns per group:
-
-- **Scored**: share of the group that got a score. Low means more Unknown, so the group is harder to judge.
-- **Reached tier 4, of scored**: among restaurants that got a score, the share at tier 4. Use this to compare how much restaurants disclose.
-- **Reached tier 4, of all**: the same count over every restaurant in the group, Unknown included. This is the most cautious number.
+Each row is one group, and the shares are of every restaurant in it, so a row adds up to 100% (rounding aside). Unknown means no score. A high Unknown share means we know less about that group, so read the tier columns with it in mind. Tier 4 is explicit allergen information, tier 3 names allergens in dishes only, tier 2 has general dietary labels, tier 1 has allergy awareness only, and tier 0 means a menu was read with nothing found.
 
 By borough:
 
-| Borough | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
-|---|---|---|---|---|
-| Manhattan | 2,720 | 69% | 39% | 27% |
-| Staten Island | 250 | 69% | 25% | 17% |
-| Brooklyn | 1,809 | 53% | 26% | 14% |
-| Queens | 1,579 | 49% | 24% | 12% |
-| Bronx | 639 | 49% | 20% | 10% |
+| Borough | Restaurants | Unknown | Tier 4 | Tier 3 | Tier 2 | Tier 1 | Tier 0 |
+|---|---|---|---|---|---|---|---|
+| Manhattan | 2,720 | 31% | 27% | 35% | 1% | 0% | 7% |
+| Staten Island | 250 | 31% | 17% | 43% | 2% | 0% | 6% |
+| Brooklyn | 1,809 | 47% | 14% | 31% | 2% | 0% | 7% |
+| Queens | 1,579 | 51% | 12% | 32% | 2% | 0% | 4% |
+| Bronx | 639 | 51% | 10% | 34% | 3% | 0% | 3% |
 
 By chain (a chain is a brand with 5 or more restaurants in the study population):
 
-| Type | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
-|---|---|---|---|---|
-| Chain | 1,242 | 81% | 41% | 33% |
-| Not a chain | 5,758 | 54% | 28% | 15% |
+| Type | Restaurants | Unknown | Tier 4 | Tier 3 | Tier 2 | Tier 1 | Tier 0 |
+|---|---|---|---|---|---|---|---|
+| Chain | 1,242 | 19% | 33% | 41% | 3% | 0% | 3% |
+| Not a chain | 5,758 | 46% | 15% | 31% | 1% | 0% | 6% |
 
-By cuisine (cuisines with 150 or more restaurants in the sample, highest tier 4 share of scored first):
+By cuisine (cuisines with 150 or more restaurants in the sample, most tier 4 first):
 
-| Cuisine | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
-|---|---|---|---|---|
-| Pizza | 434 | 76% | 44% | 34% |
-| Italian | 280 | 87% | 39% | 34% |
-| Bakery Products/Desserts | 265 | 51% | 38% | 19% |
-| American | 1,064 | 56% | 30% | 17% |
-| Japanese | 263 | 63% | 27% | 17% |
-| Coffee/Tea | 589 | 58% | 22% | 13% |
-| Chicken | 199 | 65% | 22% | 15% |
-| Mexican | 292 | 57% | 16% | 9% |
-| Latin American | 308 | 40% | 16% | 6% |
-| Donuts | 154 | 97% | 13% | 13% |
-| Chinese | 596 | 29% | 12% | 3% |
-| Caribbean | 193 | 34% | 8% | 3% |
+| Cuisine | Restaurants | Unknown | Tier 4 | Tier 3 | Tier 2 | Tier 1 | Tier 0 |
+|---|---|---|---|---|---|---|---|
+| Pizza | 434 | 24% | 34% | 40% | 0% | 0% | 3% |
+| Italian | 280 | 13% | 34% | 46% | 0% | 0% | 7% |
+| Bakery Products/Desserts | 265 | 49% | 19% | 28% | 2% | 0% | 1% |
+| American | 1,064 | 44% | 17% | 29% | 1% | 0% | 10% |
+| Japanese | 263 | 37% | 17% | 40% | 2% | 1% | 4% |
+| Chicken | 199 | 35% | 15% | 28% | 20% | 0% | 3% |
+| Coffee/Tea | 589 | 42% | 13% | 34% | 1% | 0% | 11% |
+| Donuts | 154 | 3% | 13% | 84% | 0% | 0% | 0% |
+| Mexican | 292 | 43% | 9% | 40% | 3% | 0% | 5% |
+| Latin American | 308 | 60% | 6% | 25% | 4% | 0% | 5% |
+| Chinese | 596 | 71% | 3% | 20% | 1% | 0% | 5% |
+| Caribbean | 193 | 66% | 3% | 28% | 1% | 1% | 3% |
 
-These are descriptive counts with no significance tests. Group differences mix real disclosure with how easy a site is to read, and the detector can be fooled by negations and ingredient words. The "own website found" share per group is in `docs/results.md`. Reproduce with `python src/funnel.py` and `python src/breakdowns.py` (see Step 9 in section 3).
+These are descriptive counts with no significance tests. Group differences mix real disclosure with how easy a site is to read, and the detector can be fooled by negations and ingredient words. Reproduce with `python src/funnel.py` and `python src/breakdowns.py` (see Step 9 in section 3).
 
 ## 6. Where files go
 
