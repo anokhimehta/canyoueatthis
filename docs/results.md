@@ -97,4 +97,8 @@ Differences here partly reflect how many restaurants in a group have a website a
 python src/funnel.py --n 7000 --seed 0 --dir data/processed/places_random_pilot/merged
 ```
 
-The breakdown tables were computed from `merged/results.csv`, the cleaned table, and `merged/review.csv` (for `website_type`) with a short script. A reusable script for them is not in the repo yet.
+```bash
+python src/breakdowns.py --out data/processed/places_random_pilot/merged/breakdowns.md
+```
+
+`src/breakdowns.py` produces the three breakdown tables from `merged/results.csv`, `merged/review.csv` and the cleaned table. Options: `--dir` for another run folder, `--chain-min` (default 5) and `--min-cuisine` (default 150). It also lists 3 restaurants with no borough in the cleaned data as "Unknown", which the borough table above leaves out.

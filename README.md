@@ -11,7 +11,7 @@ Inspection data -> clean -> random sample -> Google Places (website) -> group by
    -> crawl -> extract -> join + score -> funnel -> merge runs -> map
 ```
 
-This README is the guide for running it by hand. Notes, results and background are in [`docs/`](docs/README.md).
+This README is the guide for running it by hand. The headline results are in [Findings](#5-findings), and notes and background are in [`docs/`](docs/README.md).
 
 ## Contents
 
@@ -19,13 +19,14 @@ This README is the guide for running it by hand. Notes, results and background a
 2. [Get the raw data](#2-get-the-raw-data)
 3. [Run the pipeline](#3-run-the-pipeline)
 4. [Publish the map](#4-publish-the-map)
-5. [Where files go](#5-where-files-go)
-6. [Run IDs, resuming and rerunning](#6-run-ids-resuming-and-rerunning)
-7. [Single restaurants and small tests](#7-single-restaurants-and-small-tests)
-8. [Troubleshooting](#8-troubleshooting)
-9. [Tests](#9-tests)
-10. [Please never commit](#10-please-never-commit)
-11. [Documentation](#11-documentation)
+5. [Findings](#5-findings)
+6. [Where files go](#6-where-files-go)
+7. [Run IDs, resuming and rerunning](#7-run-ids-resuming-and-rerunning)
+8. [Single restaurants and small tests](#8-single-restaurants-and-small-tests)
+9. [Troubleshooting](#9-troubleshooting)
+10. [Tests](#10-tests)
+11. [Please never commit](#11-please-never-commit)
+12. [Documentation](#12-documentation)
 
 ## 1. Setup
 
@@ -166,6 +167,14 @@ python src/funnel.py --n 7000 --seed 0 --dir data/processed/places_random_pilot/
 
 (`--n` and `--seed` are only labels when `--dir` is given.)
 
+Results by borough, chain and cuisine:
+
+```bash
+python src/breakdowns.py --out data/processed/places_random_pilot/merged/breakdowns.md
+```
+
+It reads the merged folder by default; use `--dir` for a single run.
+
 ### Step 10. Build the map
 
 ```bash
@@ -189,7 +198,66 @@ cp data/processed/places_random_pilot/merged/map/index.html site/index.html
 
 Commit and push. In the repository settings, set Pages, Source to "GitHub Actions" once. The map is then served at `https://<owner>.github.io/<repo>/`.
 
-## 5. Where files go
+## 5. Findings
+
+From a random sample of 7,000 NYC restaurants (two independent draws of 1,000 and 6,000, no overlap). More detail is in [`docs/results.md`](docs/results.md) and the limits are in [`docs/limitations.md`](docs/limitations.md). The score measures what an automatic check found on a restaurant's own website. It is not a safety rating.
+
+**How far restaurants got through the pipeline**
+
+| Step | Restaurants | Share of sample |
+|---|---|---|
+| In the sample | 7,000 | 100% |
+| Google Places returned the restaurant's own site | 5,479 | 78% |
+| Homepage retrieved | 4,864 | 69% |
+| Menu pages found | 3,449 | 49% |
+| Extraction completed | 4,849 | 69% |
+| Has a score (0 to 4) | 4,120 | 59% |
+
+**Allergen Information Score**
+
+| Score | Restaurants | Share of sample | Share of scored |
+|---|---|---|---|
+| 4 Explicit allergen disclosure | 1,281 | 18% | 31% |
+| 3 Ingredient information | 2,314 | 33% | 56% |
+| 2 Indirect labels | 120 | 2% | 3% |
+| 1 Allergy awareness | 5 | 0.1% | 0.1% |
+| 0 No allergen info detected | 400 | 6% | 10% |
+| Unknown (not scored) | 2,880 | 41% | |
+
+Unknown means we could not check (no website found, crawl blocked or failed, nothing readable), not that the restaurant says nothing.
+
+**By borough, chain and cuisine**
+
+Chain = a brand with 5 or more restaurants in the study population. Tier 4 is shown as a share of all restaurants in the group and of the scored ones, because the share without a score differs a lot between groups.
+
+| Group | Restaurants | Own site found | Has a score | Tier 4 (all) | Tier 4 (scored) |
+|---|---|---|---|---|---|
+| Manhattan | 2,720 | 89% | 69% | 27% | 39% |
+| Brooklyn | 1,809 | 74% | 53% | 14% | 26% |
+| Queens | 1,579 | 68% | 49% | 12% | 24% |
+| Bronx | 639 | 64% | 49% | 10% | 20% |
+| Staten Island | 250 | 88% | 69% | 17% | 25% |
+| Chain | 1,242 | 95% | 81% | 33% | 41% |
+| Not a chain | 5,758 | 75% | 54% | 15% | 28% |
+
+| Cuisine (150 or more in sample) | Restaurants | Own site found | Has a score | Tier 4 (all) | Tier 4 (scored) |
+|---|---|---|---|---|---|
+| Italian | 280 | 96% | 87% | 34% | 39% |
+| Pizza | 434 | 86% | 76% | 34% | 44% |
+| American | 1,064 | 84% | 56% | 17% | 30% |
+| Japanese | 263 | 89% | 63% | 17% | 27% |
+| Coffee/Tea | 589 | 78% | 58% | 13% | 22% |
+| Bakery Products/Desserts | 265 | 67% | 51% | 19% | 38% |
+| Chicken | 199 | 80% | 65% | 15% | 22% |
+| Mexican | 292 | 73% | 57% | 9% | 16% |
+| Latin American | 308 | 57% | 40% | 6% | 16% |
+| Chinese | 596 | 57% | 29% | 3% | 12% |
+| Caribbean | 193 | 49% | 34% | 3% | 8% |
+| Donuts | 154 | 99% | 97% | 13% | 13% |
+
+These are descriptive counts with no significance tests. Group differences mix real disclosure with how easy a site is to read, and the detector can be fooled by negations and ingredient words. Reproduce with `python src/funnel.py` and `python src/breakdowns.py` (see Step 9 in section 3).
+
+## 6. Where files go
 
 ```text
 data/
@@ -207,7 +275,7 @@ site/index.html                                   the published map
 
 Everything under `data/` except small input CSVs is generated and can be rebuilt. The exception is the final-run output: `sample.csv`, `results.csv` and `funnel.md` for `seed7_n1000`, `seed8_n6000` and `merged` are committed so the results can be read without rerunning anything. They were added with `git add -f` because `data/processed/` is in `.gitignore`. Full description: `docs/data.md`.
 
-## 6. Run IDs, resuming and rerunning
+## 7. Run IDs, resuming and rerunning
 
 Each crawl and extraction batch has a run ID, set with `--run-id` (the default is `RUN_ID` in `src/config.py`). It decides where pages and outcomes are saved and which results `join_results.py` reads.
 
@@ -217,7 +285,7 @@ Each crawl and extraction batch has a run ID, set with `--run-id` (the default i
 - **Re-extracting after a detector change:** same run ID, run Step 6 again, then Step 7. No new crawling is needed.
 - **Always use the same run ID** for crawl, extract and join of one batch.
 
-## 7. Single restaurants and small tests
+## 8. Single restaurants and small tests
 
 ```bash
 python src/cli.py crawl --camis test_smor --name "Smor" --url https://www.smornyc.com/
@@ -228,7 +296,7 @@ python src/cli.py summary --run-id final_6000_v1      # how many used the headle
 
 A list for `--table` needs the columns `camis`, `name` and `url`. `data/test_restaurants.csv` and `data/pilot_restaurants_100_ready.csv` are examples. More in `docs/crawler.md`.
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | What to do |
 |---|---|
@@ -241,7 +309,7 @@ A list for `--table` needs the columns `camis`, `name` and `url`. `data/test_res
 | Joined results are empty or lower than expected | Extraction used an older detector version, or the run ID or `--n` and `--seed` do not match |
 | `playwright` errors | Run `playwright install chromium`. Without it the crawl still works, but JavaScript menus are only flagged |
 
-## 9. Tests
+## 10. Tests
 
 ```bash
 python -m pytest -q
@@ -249,16 +317,16 @@ python -m pytest -q
 
 or `python -m unittest discover -s tests -v`. No internet is needed. Run them after any code change. Passing tests do not prove the detector is right; see `docs/validation.md`.
 
-## 10. Please never commit
+## 11. Please never commit
 
 - the raw data and downloaded pages (`data/raw/`) or the cleaned table (`data/cleaned/`)
-- crawl outcomes (`data/outcomes/`) and extraction results (`data/processed/`), apart from the final-run files listed in section 5 (new ones need `git add -f`)
+- crawl outcomes (`data/outcomes/`) and extraction results (`data/processed/`), apart from the final-run files listed in section 6 (new ones need `git add -f`)
 - the SQLite database (`data/database/`) and zipped run data (`data/*.zip`)
 - API keys (`.env`) and your virtual environment (`.venv/`)
 
 These are in `.gitignore`. Small input CSVs for tests can be committed if they contain nothing sensitive.
 
-## 11. Documentation
+## 12. Documentation
 
 All notes and results live in [`docs/`](docs/README.md): results, limitations, validation, run log, scoring, detector, crawler, scripts, data layout, and notes on the raw data.
 
