@@ -1,6 +1,6 @@
-# Google Places random-sample pilot
+# Google Places lookup notes: first baseline (100 restaurants, seed 42)
 
-Goal: a simple, baseline end-to-end run first (random sample -> Google Places website -> crawl -> extract -> results). We are not fixing every problem up front. This file lists what we saw and what to revisit once the baseline works.
+This is the record of the first end-to-end baseline (random sample, Google Places website, crawl, extract, results) on 100 restaurants. It lists what was seen at that stage. The final run is described in `run_log.md` and `results.md`, and the consolidated list of known issues is in `limitations.md`.
 
 Code: `src/places_sample_pilot.py` (how to run it is in the README), `src/group_for_crawl.py` (one crawl per brand and website) and `src/join_results.py` (copies each group's result to its restaurants).
 
@@ -89,7 +89,7 @@ Bigger ones, roughly in the order they could hurt:
 
 Smaller ones:
 
-- `business_status` (permanently closed) was dropped to keep the request simple. It would help sanity-check the 24-month cutoff (see `docs/raw_restaurant_data.md`).
+- `business_status` (permanently closed) was dropped to keep the request simple. It would help sanity-check the 24-month cutoff (see `raw_restaurant_data.md`).
 - The 0.2 s pause and the sample size (100, seed 42) are untuned defaults.
 - `review.csv` is hand-edited in a spreadsheet and has no dropdown. If that gets painful, write an Excel file with one.
 - The 100-restaurant pilot dataset (`data/pilot_restaurants_100_ready.csv`) uses temporary IDs, not real CAMIS numbers, so its results do not join to the cleaned table yet.

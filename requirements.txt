@@ -25,3 +25,6 @@ playwright==1.65.2
 # Running tests (python -m pytest -q)
 # Not pinned yet. Run pip freeze | grep -i pytest after installing to pin it.
 pytest
+
+# Reading AES-encrypted PDF menus (pypdf needs it)
+cryptography

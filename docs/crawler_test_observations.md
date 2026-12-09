@@ -1,6 +1,6 @@
-# Test observations
+# Crawler test observations
 
-Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, not real CAMIS IDs. Counts are from the current detector.
+Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, not real CAMIS IDs. Counts are from the detector version in use at the time of each test (see `detector.md`).
 
 ## Miss Ada
 - https://www.missadanyc.com/ (`test_missada`)
@@ -40,11 +40,11 @@ Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, 
 ## Torrisi
 - https://torrisinyc.com/ (`test_torrisi`)
 - Menu is JS tabs (Radix) with empty panels. Plain crawl: 3,335 chars, all no. Unreadable, not "no info"
-- `--render always` fixed it (now automatic, see webscraping.md): cookie banner removed, 7 tabs clicked (Dinner, Lunch, Dessert, Wine list, Cocktails, Thanksgiving, Christmas). 14,949 chars
+- `--render always` fixed it (now automatic, see crawler.md): cookie banner removed, 7 tabs clicked (Dinner, Lunch, Dessert, Wine list, Cocktails, Thanksgiving, Christmas). 14,949 chars
 - All signals no. Menu is dish names + prices only, no descriptions, no allergen words
 - Real "no allergen info" result, now separate from "could not read"
 - Still to check: dish names that are allergens (Almond Cheesecake, Clams) are not caught by the detector. Fine for now, matters for scoring
-- Still to check: how many restaurants need `--render` (measure in the 100-restaurant pilot)
+- Still to check: how many restaurants need `--render` (measure in the 100-restaurant manual test)
 
 
 ## The Munchies
@@ -58,7 +58,7 @@ Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, 
 - 9 pages. Real menu found (`/view-the-menu`). FAQ page has no allergy text
 - 6 of the 9 pages are `/food/<id>` pages with identical text. They use up the 8-page cap
 - Named allergens 7, all "Soy Bean Cold Noodle" (a dish name), and counted again on each duplicate page
-- Needs content-hash dedup (already built on Lava's branch)
+- Needs content-hash dedup (since built)
 
 ## Win Son Bakery
 - https://winsonbrooklyn.com/bakery (`test_win_son`)
@@ -66,9 +66,9 @@ Single-restaurant crawl and extract tests. Labels like `test_smor` are made up, 
 - Real disclosure: "please inform us if you have a food allergy", plus a key (v, vg, gf, * = can be made as)
 - Per-dish tags like `(v vg)` and `(v)(gf*)` are lowercase in parentheses. Not detected. Only the key text counted (2)
 - Named allergens 17, mostly dish names (egg, sesame, soy sauce, fish sauce)
-- Dinner and brunch menus live under `/restaurant/`, not reached from `/bakery`. Needs section discovery (on Lava's branch)
+- Dinner and brunch menus live under `/restaurant/`, not reached from `/bakery`. Needs section discovery (since built)
 
-## Auto render (13 restaurants, after merging Lava's branch)
+## Auto render (13 restaurants, after merging the dedup and section-discovery changes)
 - Before the fix: 5 of 13 flagged. After: 1 of 13 (Torrisi, empty tab panels), browser used, found more text
 - Golden Diner, Theodora, Kebab Aur Sharab: thin pages that link to PDFs. Browser added nothing. Correctly skipped now
 - Win Son was a wrong call. The browser DID help: it exposed `/restaurant/dinner` (+3.6k chars, named allergens 36 vs 19). Skipping the browser lost that page
