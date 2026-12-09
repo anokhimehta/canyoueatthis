@@ -95,6 +95,16 @@ class SampleTests(unittest.TestCase):
         self.assertEqual([r["camis"] for r in sample], sorted(r["camis"] for r in sample))
         self.assertEqual(len(pilot.draw_sample(self.rows, 500, 42)), 50)
 
+    def test_exclude_already_drawn_leaves_no_overlap(self):
+        first = pilot.draw_sample(self.rows, 10, 1)
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = tmp / "sample.csv"
+        pilot.write_csv(path, first, list(first[0]))
+        rest = pilot.exclude_already_drawn(self.rows, path)
+        self.assertEqual(len(rest), len(self.rows) - 10)
+        self.assertFalse({r["camis"] for r in first} & {r["camis"] for r in pilot.draw_sample(rest, 20, 2)})
+
     def test_only_in_study_restaurants_are_used(self):
         path = self.tmp / "restaurants_2026-11-10.csv"
         write_cleaned(path, [restaurant("1"), restaurant("2", exclude_reason="not_yet_inspected"),

@@ -81,6 +81,13 @@ def draw_sample(rows: list, n: int, seed: int) -> list:
     return sorted(chosen, key=lambda row: row["camis"])
 
 
+def exclude_already_drawn(rows: list, sample_csv: Path) -> list:
+    """Drop restaurants that are in an earlier sample.csv, so a new draw is all new restaurants."""
+    with open(sample_csv, newline="", encoding="utf-8") as f:
+        seen = {row["camis"] for row in csv.DictReader(f)}
+    return [row for row in rows if row["camis"] not in seen]
+
+
 # ---------- asking Google Places ----------
 
 def build_query(row: dict) -> str:
@@ -223,6 +230,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--n", type=int, default=100, help="sample size (default 100)")
     p.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
+    p.add_argument("--exclude", type=Path, help="an earlier sample.csv: draw only restaurants that are not in it")
     p.add_argument("--cleaned", type=Path, help="cleaned table (default: newest in data/cleaned)")
     p.add_argument("--lookup", action="store_true", help="call the Places API (billed). Without it, only draw the sample")
     p.add_argument("--limit", type=int, help="with --lookup, only look up this many restaurants")
@@ -241,6 +249,10 @@ def main() -> None:
 
     cleaned = args.cleaned or find_cleaned_table()
     study = load_study_restaurants(cleaned)
+    if args.exclude:
+        before = len(study)
+        study = exclude_already_drawn(study, args.exclude)
+        print(f"Left out {before - len(study)} restaurants already in {shown(args.exclude)}")
     sample = draw_sample(study, args.n, args.seed)
 
     (out_dir / "cache").mkdir(parents=True, exist_ok=True)
