@@ -1,0 +1,1001 @@
+camis,name,brand_key,site,status,rep_camis,group_size,result_from,crawl_outcome,menu_discovery_status,extraction_status,extraction_reason,detector_version,unique_text_length,unique_page_count,allergy_instructions,allergen_disclosure,named_allergens,allergen_labels,dietary_labels,cross_contact,allergen_information_score
+40360045,SEUDA FOODS,seuda foods,seuda.com,eligible,40360045,1,self,ok,menu_candidates_retrieved,completed,,1.6,21111,9,0,0,117,0,1,0,3
+40364858,DOUGLASTON CLUB,douglaston club,douglastonclub.com,eligible,40364858,1,self,ok,menu_candidates_retrieved,completed,,1.6,4462,3,0,0,0,0,0,0,0
+40365942,HOP KEE,hop kee,hopkeerestaurant.shop,eligible,40365942,1,self,ok,no_menu_links_found,completed,,1.6,7296,1,0,0,37,0,0,0,3
+40366132,DENINO'S PIZZERIA TAVERN,deninos pizzeria tavern,deninossi.com,eligible,40366132,1,self,ok,no_menu_links_found,completed,,1.6,588,1,0,0,0,0,0,0,
+40368374,JIMMY'S CORNER,jimmys corner,,not_own_site,,,,,,,,,,,,,,,,,
+40368824,DOUBLES CLUB,doubles club,doublesclub.org,eligible,40368824,1,self,ok,no_menu_links_found,completed,,1.6,67,1,0,0,0,0,0,0,
+40368897,HATSUHANA,hatsuhana,hatsuhana.com,eligible,40368897,1,self,ok,menu_candidates_retrieved,completed,,1.6,24051,3,0,0,158,0,3,0,3
+40369608,THE RIVER CAFE,the river cafe,rivercafe.com,eligible,40369608,1,self,ok,menu_candidates_retrieved,completed,,1.6,21486,4,0,0,21,0,1,0,3
+40369782,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+40372596,TROPICAL HOUSE BAKING CO.,tropical house baking,tropicalhousebakingco.com,eligible,40372596,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+40393772,INDOCHINE,indochine,indochinenyc.com,eligible,40393772,1,self,ok,menu_candidates_retrieved,completed,,1.6,11165,4,0,0,25,0,0,0,3
+40394028,SALVI RESTAURANT,salvi restaurant,salvirestaurant.com,eligible,40394028,1,self,ok,menu_candidates_retrieved,completed,,1.6,9144,4,0,0,25,2,0,0,4
+40394838,CULLEN'S TAVERN,cullens tavern,,no_website,,,,,,,,,,,,,,,,,
+40395525,MCDONALD AVENUE DINER,mcdonald avenue diner,,no_website,,,,,,,,,,,,,,,,,
+40398367,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+40398440,NICK'S PIZZA,nicks pizza,nickspizzaforesthills.com,eligible,40398440,1,self,ok,no_menu_links_found,completed,,1.6,1679,1,0,1,7,0,0,0,4
+40400429,BONELLE PASTRY SHOP,bonelle pastry shop,,no_website,,,,,,,,,,,,,,,,,
+40401834,72ND EATERY,72nd eatery,72ndeateryny.com,eligible,40401834,1,self,ok,menu_candidates_retrieved,completed,,1.6,64101,7,0,0,401,0,2,0,3
+40402424,ANGLERS CLUB OF NEW YORK,anglers club of new york,flyfishclub.com,eligible,40402424,1,self,ok,no_menu_links_found,completed,,1.6,643,1,0,0,0,0,0,0,
+40423364,HOLTERMANN'S BAKERY,holtermanns bakery,holtermannsbakerynyc.com,eligible,40423364,1,self,ok,no_menu_links_found,completed,,1.6,31,1,0,0,0,0,0,0,
+40424723,NITA'S EUROPEAN BAKERY,nitas european bakery,restaurants-world.com,eligible,40424723,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+40424894,AMY'S BREAD,amys bread,amysbread.com,eligible,40424894,1,self,ok,menu_candidates_retrieved,completed,,1.6,22068,7,0,0,98,2,0,0,4
+40482596,BROADHURST THEATRE,broadhurst theatre,shubert.nyc,eligible,40482596,1,self,ok,no_menu_links_found,completed,,1.6,12338,1,0,0,0,0,0,0,
+40483694,MINSKOFF THEATRE,minskoff theatre,broadwaydirect.com,eligible,40483694,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+40510286,ROY'S PUB,roys pub,,no_website,,,,,,,,,,,,,,,,,
+40513021,BLUE MOUNTAIN RESTAURANT & JERK CENTER,blue mountain restaurant and jerk center,,no_website,,,,,,,,,,,,,,,,,
+40523865,POPEYES,popeyes,popeyes.com,eligible,40523865,8,self,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+40544528,LE GIGOT,le gigot,legigotrestaurant.com,eligible,40544528,1,self,ok,no_menu_links_found,completed,,1.6,43,1,0,0,0,0,0,0,
+40553257,ACAPULCO,acapulco,,no_website,,,,,,,,,,,,,,,,,
+40554018,LA BELLA ROSA BAKERY,la bella rosa bakery,,no_website,,,,,,,,,,,,,,,,,
+40560941,LYCEUM THEATRE,lyceum theatre,shubert.nyc,eligible,40560941,1,self,ok,no_menu_links_found,completed,,1.6,11431,1,0,0,0,0,0,0,
+40577007,ACME / THE NINES,acme the nines,ninesnyc.com,eligible,40577007,1,self,ok,menu_candidates_retrieved,completed,,1.6,2556,3,0,0,14,0,0,0,3
+40587698,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,self,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+40608422,BEDFORD CAFE & RESTAURANT,bedford cafe and restaurant,bedfordcafe.nyc,eligible,40608422,1,self,ok,menu_candidates_retrieved,completed,,1.6,40986,2,1,0,238,0,3,0,3
+40615672,PLAYWRIGHT CELTIC PUB,playwright celtic pub,playwrightcelticpubnyc.com,eligible,40615672,1,self,ok,menu_candidates_retrieved,completed,,1.6,18326,3,1,0,126,15,2,0,4
+40620325,BONDST,bondst,bondstrestaurant.com,eligible,40620325,1,self,ok,menu_candidates_retrieved,completed,,1.6,4364,2,0,0,0,0,0,0,0
+40622348,P&S BAKERY RESTAURANT,p and s bakery restaurant,,no_website,,,,,,,,,,,,,,,,,
+40624409,FAMOUS FISH MARKET,famous fish market,famousfishmarketnyc.com,eligible,40624409,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+40647906,TERRACE ON THE PARK,terrace on the park,terraceonthepark.com,eligible,40647906,1,self,ok,no_menu_links_found,completed,,1.6,3595,1,0,0,0,0,0,0,
+40648876,WESTSIDE TAVERN,westside tavern,westsidetavern.com,eligible,40648876,1,self,ok,menu_candidates_retrieved,completed,,1.6,2253,1,0,0,0,0,0,0,0
+40693952,J.R'S CABARET,j rs cabaret,,no_website,,,,,,,,,,,,,,,,,
+40737932,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+40793030,UNION POOL,union pool,union-pool.com,eligible,40793030,1,self,ok,menu_candidates_retrieved,completed,,1.6,2996,3,0,0,0,0,0,0,0
+40804423,LOCANDA VINI & OLII (LEWIS DRUG STORE),locanda vini and olii lewis drug store,locandany.com,eligible,40804423,1,self,ok,menu_candidates_retrieved,completed,,1.6,10614,4,1,0,35,0,0,0,3
+40839257,"MAIMONIDES PARK STAND #120, PREMIO SAUSAGE/CHEESESTEAKS/Pat-lafreda",maimonides park stand premio sausage cheesesteaks pat lafreda,,no_website,,,,,,,,,,,,,,,,,
+40846125,ALL AMERICAN DELI,all american deli,perkchops.com,eligible,40846125,1,self,ok,menu_candidates_retrieved,completed,,1.6,22039,9,2,0,123,0,0,0,3
+40876932,CARVEL,carvel,carvel.com,eligible,40876932,3,self,ok,no_menu_links_found,completed,,1.6,3071,1,0,0,14,2,0,0,4
+40880194,TOURNESOL,tournesol,tournesolnyc.com,eligible,40880194,1,self,ok,menu_candidates_retrieved,completed,,1.6,7500,7,0,0,54,0,0,0,3
+40884999,DOC WINE BAR,doc wine bar,docwinebar.com,eligible,40884999,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+40903960,BELLEROSE FAMOUS PIZZA,bellerose famous pizza,bellerosefamous.com,eligible,40903960,1,self,ok,menu_candidates_retrieved,completed,,1.6,2504,2,0,0,9,0,0,0,3
+40916719,CAFE LA MORENA & DELI,cafe la morena and deli,,no_website,,,,,,,,,,,,,,,,,
+40936347,SMITH'S TAVERN,smiths tavern,,no_website,,,,,,,,,,,,,,,,,
+40957726,JOE COFFEE,joe coffee,joecoffeecompany.com,eligible,40957726,1,self,ok,menu_candidates_retrieved,completed,,1.6,22797,2,0,0,1,0,0,0,3
+40958613,CITY DINER,city diner,citydiner.nyc,eligible,40958613,1,self,ok,no_menu_links_found,completed,,1.6,1329,1,0,0,2,1,0,0,4
+40986189,LIEBMAN'S DELI,liebmans deli,liebmansdeli.com,eligible,40986189,1,self,ok,menu_candidates_retrieved,completed,,1.6,68512,7,0,0,341,0,5,0,3
+40986939,WASABI SUSHI,wasabi sushi,wasabisushi.shop,eligible,40986939,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+40993361,KNAPP PIZZA III,knapp pizza iii,knapppizzamenu.com,eligible,40993361,1,self,ok,no_menu_links_found,completed,,1.6,23043,1,0,0,219,2,0,0,4
+40999268,HIBISCUS RESTAURANT,hibiscus restaurant,hibiscusrestaurantandbar.com,eligible,40999268,1,self,ok,menu_candidates_retrieved,completed,,1.6,35829,8,0,0,123,0,5,0,3
+40999727,KGB BAR,kgb bar,kgbbar.com,eligible,40999727,1,self,ok,no_menu_links_found,completed,,1.6,3711,1,0,0,0,0,0,0,
+41008526,KANOYAMA,kanoyama,kanoyama.com,eligible,41008526,1,self,ok,menu_candidates_retrieved,completed,,1.6,7392,2,0,0,49,0,1,0,3
+41011463,EL GUAYAQUILENO,el guayaquileno,elguayaquileno.com,eligible,41011463,1,self,ok,menu_candidates_retrieved,completed,,1.6,29209,9,0,0,30,0,0,0,3
+41017954,EL PANADERO BAKERY,el panadero bakery,elpanaderobakery.shop,eligible,41017954,1,self,ok,no_menu_links_found,completed,,1.6,137,1,0,0,0,0,0,0,
+41026640,MEZE,meze,mezeny.com,eligible,41026640,1,self,ok,menu_candidates_retrieved,completed,,1.6,17494,3,0,0,96,0,2,0,3
+41046187,GOLDEN KRUST CARIBBEAN BAKERY & GRILL,golden krust caribbean bakery and grill,goldenkrust.com,eligible,41046187,4,self,ok,menu_candidates_retrieved,completed,,1.6,105929,9,0,0,78,0,23,0,3
+41048429,CHIPOTLE MEXICAN GRILL,chipotle mexican grill,chipotle.com,eligible,41048429,5,self,ok,no_menu_links_found,completed,,1.6,3628,1,0,0,7,0,0,0,3
+41062874,DALLAS BBQ,dallas bbq,dallasbbq.com,eligible,41062874,1,self,ok,menu_candidates_retrieved,completed,,1.6,27579,8,0,0,58,0,0,0,3
+41076903,GOLDEN KRUST CARIBBEAN BAKERY & GRILL,golden krust caribbean bakery and grill,goldenkrust.com,eligible,41046187,4,group,ok,menu_candidates_retrieved,completed,,1.6,105929,9,0,0,78,0,23,0,3
+41085439,INES BAKERY,ines bakery,google.com,eligible,41085439,1,self,ok,no_menu_links_found,completed,,1.6,217,1,0,0,0,0,0,0,
+41089876,SARABETH'S,sarabeths,sarabethsrestaurants.com,eligible,41089876,1,self,ok,menu_candidates_retrieved,completed,,1.6,65757,9,0,0,380,41,58,0,4
+41100434,HIMALAYAN YAK,himalayan yak,,no_website,,,,,,,,,,,,,,,,,
+41101900,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+41108012,SILVER SPOON RESTAURANT,silver spoon restaurant,,no_website,,,,,,,,,,,,,,,,,
+41122435,JIMBO'S BURGER PALACE,jimbos burger palace,jimboshamburgers.com,eligible,41122435,1,self,ok,no_menu_links_found,completed,,1.6,839,1,0,0,0,0,0,0,
+41122841,THE LANDMARK TAVERN,the landmark tavern,thelandmarktavern.com,eligible,41122841,1,self,ok,menu_candidates_retrieved,completed,,1.6,24353,7,0,0,74,0,6,0,3
+41126295,SMOKE & MIRRORS,smoke and mirrors,smloungeastoria.com,eligible,41126295,1,self,ok,menu_candidates_retrieved,completed,,1.6,13279,8,2,1,52,0,7,0,4
+41136521,DUNKIN' / BASKIN-ROBBINS,dunkin baskin robbins,baskinrobbins.com,eligible,41136521,3,self,ok,external_platform_found,completed,,1.6,7816,1,0,0,32,0,0,0,3
+41137340,DILLINGERS PUB & GRILL,dillingers pub and grill,,no_website,,,,,,,,,,,,,,,,,
+41138983,HOTEL PIERRE - MAIN KITCHEN,hotel pierre main kitchen,thepierreny.com,eligible,41138983,1,self,ok,menu_candidates_retrieved,completed,,1.6,25543,5,0,0,7,0,0,0,3
+41139608,MOTT CORNER,mott corner,keeq.io,eligible,41139608,1,self,ok,menu_links_unavailable,completed,,1.6,1057,1,0,0,0,0,0,0,
+41147597,EL NUEVO SABOR LATINO,el nuevo sabor latino,elnuevosaborlatino.com,eligible,41147597,1,self,ok,menu_candidates_retrieved,completed,,1.6,59383,5,0,0,268,2,2,0,4
+41153001,MEENA HOUSE CAFE,meena house cafe,,no_website,,,,,,,,,,,,,,,,,
+41160885,HOP LEE RESTAURANT,hop lee restaurant,hopleenyc.com,eligible,41160885,1,self,ok,no_menu_links_found,completed,,1.6,765,1,0,0,0,0,0,0,
+41168101,CAFE MUSCAT,cafe muscat,cafemuscat.com,eligible,41168101,1,self,ok,menu_candidates_retrieved,completed,,1.6,16151,3,0,0,233,20,1,0,4
+41175258,"DUNKIN', BASKIN ROBBINS",dunkin baskin robbins,baskinrobbins.com,eligible,41136521,3,group,ok,external_platform_found,completed,,1.6,7816,1,0,0,32,0,0,0,3
+41180080,WOLFGANG'S STEAKHOUSE,wolfgangs steakhouse,wolfgangssteakhouse.net,eligible,41180080,1,self,ok,menu_candidates_retrieved,completed,,1.6,33862,9,0,0,246,0,0,0,3
+41185899,POCHA 32,pocha 32,pocha32.com,eligible,41185899,1,self,ok,no_menu_links_found,completed,,1.6,20342,1,0,0,0,0,1,0,2
+41203218,DA NOI II,da noi ii,danoinyc.com,eligible,41203218,1,self,ok,menu_candidates_retrieved,completed,,1.6,3844,2,0,0,17,0,0,0,3
+41213163,PAESANO'S,paesanos,paesanosoflittleitaly.com,eligible,41213163,1,self,ok,menu_candidates_retrieved,completed,,1.6,13562,3,0,0,16,0,1,0,3
+41215423,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+41217329,ISLAND GRILL,island grill,islandgrillcafeny.shop,eligible,41217329,1,self,ok,menu_candidates_retrieved,completed,,1.6,3605,2,0,0,15,0,0,0,3
+41219576,EL EMPERADOR ELIAS,el emperador elias,emperadorelias.com,eligible,41219576,1,self,ok,menu_candidates_retrieved,completed,,1.6,29587,6,0,0,118,0,0,0,3
+41232290,HONG CHEUNG RESTAURANT,hong cheung restaurant,,no_website,,,,,,,,,,,,,,,,,
+41232292,PIZZA CHEF,pizza chef,orderpizzachef.com,eligible,41232292,1,self,ok,no_menu_links_found,completed,,1.6,14233,1,0,0,99,0,0,0,3
+41233053,LA CABANA SALVADORENA,la cabana salvadorena,,no_website,,,,,,,,,,,,,,,,,
+41236413,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,self,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41236517,CAFE AMRITA,cafe amrita,amritacafe.com,eligible,41236517,1,self,ok,external_platform_found,completed,,1.6,5657,1,0,0,33,0,0,0,3
+41244379,LA UNION RESTAURANT,la union restaurant,,no_website,,,,,,,,,,,,,,,,,
+41245491,GOTHAM PIZZA,gotham pizza,gothampizzany.com,eligible,41245491,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+41249648,TOMI JAZZ,tomi jazz,tomijazz.com,eligible,41249648,1,self,ok,external_platform_found,completed,,1.6,1791,1,0,0,0,0,0,0,
+41259632,CHIPOTLE MEXICAN GRILL,chipotle mexican grill,chipotle.com,eligible,41048429,5,group,ok,no_menu_links_found,completed,,1.6,3628,1,0,0,7,0,0,0,3
+41260669,MATTEO'S OF HOWARD BEACH,matteos of howard beach,matteoshowardbeach.com,eligible,41260669,1,self,ok,menu_candidates_retrieved,completed,,1.6,12350,3,0,0,60,0,0,0,3
+41263395,AMC THEATRES,amc theatres,amctheatres.com,eligible,41263395,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+41266955,DUGOUT PUB,dugout pub,,no_website,,,,,,,,,,,,,,,,,
+41267932,FAY DA BAKERY,fay da bakery,fayda.com,eligible,41267932,1,self,ok,no_menu_links_found,completed,,1.6,6552,2,0,0,17,0,0,0,3
+41291319,SUPER POLLO,super pollo,superpollo.nyc,eligible,41291319,1,self,ok,no_menu_links_found,completed,,1.6,1413,1,0,0,0,0,0,0,
+41291414,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41302151,GOLDEN WAY CHINESE RESTAURANT,golden way chinese restaurant,goldenwayny.com,eligible,41302151,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+41308512,DAMASCUS BREAD & BAKERY,damascus bread and bakery,,no_website,,,,,,,,,,,,,,,,,
+41315553,MEDINA FRIED CHICKEN & INDIAN CUISINE,medina fried chicken and indian cuisine,,no_website,,,,,,,,,,,,,,,,,
+41316593,CARIDAD & LOUIE'S RESTAURANT,caridad and louies restaurant,caridadlouies.com,eligible,41316593,1,self,ok,no_menu_links_found,completed,,1.6,509,1,0,0,0,0,0,0,
+41316918,OLMSTED CAFETERIA,olmsted cafeteria,nycgovparks.org,eligible,41316918,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+41320240,THREE BROTHER'S PIZZERIA,three brothers pizzeria,threebrotherspizza.com,eligible,41320240,1,self,ok,no_menu_links_found,completed,,1.6,13376,1,0,0,162,0,0,0,3
+41322342,"DUNKIN', BASKIN ROBBINS",dunkin baskin robbins,dunkindonuts.com,eligible,41322342,2,self,ok,menu_candidates_retrieved,completed,,1.6,26983,4,0,0,13,0,0,0,3
+41322735,THE TEN BELLS,the ten bells,tenbellsnyc.com,eligible,41322735,1,self,ok,menu_candidates_retrieved,completed,,1.6,13862,3,1,0,14,1,7,0,4
+41325638,TRIBECA BAGELS,tribeca bagels,getsauce.com,eligible,41325638,1,self,ok,no_menu_links_found,completed,,1.6,5560,1,0,0,0,0,3,0,2
+41333632,JUICE BAR PLUS,juice bar plus,orderjuicebarplus.com,eligible,41333632,1,self,ok,no_menu_links_found,completed,,1.6,2573,1,0,0,4,0,0,0,3
+41333637,DOWNS RIVER,downs river,downsriverrestaurants.com,eligible,41333637,1,self,ok,menu_candidates_retrieved,completed,,1.6,6247,5,0,0,14,0,0,0,3
+41333910,VARIETY COFFEE ROASTERS,variety coffee roasters,varietycoffeeroasters.com,eligible,41333910,1,self,ok,menu_candidates_retrieved,completed,,1.6,2362,2,0,0,0,0,0,0,0
+41339607,SEVILLE MANOR,seville manor,,no_website,,,,,,,,,,,,,,,,,
+41353639,WILLIAM GREENBERG DESSERTS,william greenberg desserts,wmgreenbergdesserts.com,eligible,41353639,1,self,ok,menu_candidates_retrieved,completed,,1.6,25089,3,0,0,19,13,3,0,4
+41362540,"AUNT BUTCHIES, REVIVE BAR (GATE 16)",aunt butchies revive bar gate 16,,no_website,,,,,,,,,,,,,,,,,
+41365692,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41370345,PRONTO PIZZERIA,pronto pizzeria,prontopizzeriamenu.com,eligible,41370345,1,self,ok,no_menu_links_found,completed,,1.6,12774,1,0,0,109,0,0,0,3
+41372518,SHUN FAT KITCHEN,shun fat kitchen,,no_website,,,,,,,,,,,,,,,,,
+41373642,SUBWAY,subway,subway.com,eligible,41373642,5,self,ok,no_menu_links_found,completed,,1.6,2969,1,0,0,1,1,0,0,4
+41374594,DUNKIN' / JIMMY JOHN'S,dunkin jimmy johns,dunkindonuts.com,eligible,41374594,1,self,ok,menu_candidates_retrieved,completed,,1.6,26863,4,0,0,13,0,0,0,3
+41374934,SKINFLINTS RESTAURANT,skinflints restaurant,skinflintsbrooklyn.com,eligible,41374934,1,self,ok,menu_candidates_retrieved,completed,,1.6,3201,4,0,0,10,0,0,0,3
+41379821,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+41381168,SPUNTO,spunto,nycthincrust.com,eligible,41381168,1,self,ok,menu_candidates_retrieved,completed,,1.6,196242,9,0,113,3235,274,522,0,4
+41386400,KID'S FUN HOUSE,kids fun house,kidsfunhouse.com,eligible,41386400,1,self,ok,menu_candidates_retrieved,completed,,1.6,8018,3,0,0,2,0,0,0,3
+41388629,CAPIZZI,capizzi,capizzinyc.com,eligible,41388629,1,self,ok,menu_candidates_retrieved,completed,,1.6,3943,2,0,0,28,1,0,0,4
+41399771,MAREA RESTAURANT,marea restaurant,marearestaurant.com,eligible,41399771,1,self,ok,menu_candidates_retrieved,completed,,1.6,57595,3,0,0,364,0,0,0,3
+41401623,TOWERS CAFE,towers cafe,nychealthandhospitals.org,eligible,41401623,1,self,ok,no_menu_links_found,completed,,1.6,6766,1,0,0,0,0,0,0,
+41411808,WENG'S GARDEN,wengs garden,wengsgarden.com,eligible,41411808,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+41424484,CHEF MIKE'S SUB SHOP (COLUMBIA UNIVERSITY MAIN CAMPUS),chef mikes sub shop columbia university main campus,columbia.edu,eligible,41424484,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+41426316,CARAVAGGIO,caravaggio,caravaggioristorante.com,eligible,41426316,1,self,ok,menu_candidates_retrieved,completed,,1.6,21155,8,0,0,67,0,0,0,3
+41429354,HAAGEN DAZS,haagen dazs,icecream.com,eligible,41429354,1,self,ok,menu_candidates_retrieved,completed,,1.6,30484,3,1,1,233,5,0,1,4
+41429791,RASPBERRY DELI & GROCERY,raspberry deli and grocery,keeq.io,eligible,41429791,1,self,ok,menu_links_unavailable,completed,,1.6,1046,1,0,0,0,0,0,0,
+41431046,JOSEPH LEONARD,joseph leonard,josephleonard.com,eligible,41431046,1,self,ok,menu_candidates_retrieved,completed,,1.6,25995,2,0,0,76,0,0,0,3
+41433265,WA JEAL,wa jeal,wajeal.com,eligible,41433265,1,self,ok,menu_candidates_retrieved,completed,,1.6,11272,6,4,0,134,3,0,0,4
+41435077,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41438319,CENTRAL PARK TENNIS SNACK BAR,central park tennis snack bar,centralparktenniscenter.com,eligible,41438319,1,self,ok,no_menu_links_found,completed,,1.6,3145,1,0,0,1,0,0,0,3
+41450097,NU HOTEL,nu hotel,nuhotelbrooklyn.com,eligible,41450097,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+41450629,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+41456225,PREVITI PIZZA,previti pizza,previtipizza.com,eligible,41456225,2,self,ok,menu_candidates_retrieved,completed,,1.6,70689,9,0,0,11,0,109,0,3
+41457400,MEXI,mexi,mexi.nyc,eligible,41457400,1,self,ok,menu_candidates_retrieved,completed,,1.6,45349,4,0,0,0,0,6,0,2
+41477087,LE GAMIN,le gamin,legamin.com,eligible,41477087,1,self,ok,menu_candidates_retrieved,completed,,1.6,19094,8,2,0,101,5,3,0,4
+41479685,FISH BONE,fish bone,busifi.org,eligible,41479685,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+41495525,SINGAS FAMOUS PIZZA,singas famous pizza,singaspizzas.com,eligible,41495525,1,self,ok,menu_candidates_retrieved,completed,,1.6,65911,9,0,0,162,0,6,0,3
+41497107,MYUNG SAN,myung san,,no_website,,,,,,,,,,,,,,,,,
+41520756,BAKE & THINGS RESTAURANT,bake and things restaurant,,no_website,,,,,,,,,,,,,,,,,
+41535370,LUKE'S LOBSTER,lukes lobster,lukeslobster.com,eligible,41535370,2,self,ok,menu_candidates_retrieved,completed,,1.6,25598,3,1,0,131,5,0,0,4
+41539722,BOB'S DISCOUNT FURNITURE,bobs discount furniture,mybobs.com,eligible,41539722,1,self,ok,menu_candidates_retrieved,completed,,1.6,67601,8,0,0,1,0,0,0,3
+41541376,CALEXICO,calexico,calexico.com,eligible,41541376,1,self,ok,menu_candidates_retrieved,completed,,1.6,24093,2,0,0,361,0,16,0,3
+41542821,HARNEY & SONS,harney and sons,harney.com,eligible,41542821,1,self,ok,menu_candidates_retrieved,completed,,1.6,10407,2,0,0,2,2,0,0,4
+41548686,ABA TURKISH RESTAURANT,aba turkish restaurant,abaturkishrestaurant.com,eligible,41548686,1,self,ok,menu_candidates_retrieved,completed,,1.6,18029,4,0,0,95,11,15,0,4
+41549281,DUNKIN/JIMMY JOHN'S,dunkin jimmy johns,jimmyjohns.com,eligible,41549281,1,self,ok,no_menu_links_found,completed,,1.6,6308,1,0,0,1,0,0,0,3
+41549763,CHIPOTLE MEXICAN GRILL,chipotle mexican grill,chipotle.com,eligible,41048429,5,group,ok,no_menu_links_found,completed,,1.6,3628,1,0,0,7,0,0,0,3
+41552204,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+41555860,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41560032,NO. 1 KITCHEN,no 1 kitchen,no1chineseny.com,eligible,41560032,1,self,ok,no_menu_links_found,completed,,1.6,12802,1,0,0,85,0,0,0,3
+41560435,BASILIO'S INN RESTAURANT,basilios inn restaurant,basilioinn.com,eligible,41560435,1,self,ok,no_menu_links_found,completed,,1.6,5960,1,0,0,18,0,0,0,3
+41564170,LIDO,lido,lidoharlem.com,eligible,41564170,1,self,ok,menu_candidates_retrieved,completed,,1.6,20348,2,0,0,137,3,1,0,4
+41567009,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+41572565,LUKE'S LOBSTER,lukes lobster,lukeslobster.com,eligible,41535370,2,group,ok,menu_candidates_retrieved,completed,,1.6,25598,3,1,0,131,5,0,0,4
+41580756,ROTI ON THE RUN,roti on the run,rotiontherun.shop,eligible,41580756,1,self,ok,no_menu_links_found,completed,,1.6,137,1,0,0,0,0,0,0,
+41591385,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+41593541,HARLEM TAVERN,harlem tavern,harlemtavern.com,eligible,41593541,1,self,ok,menu_candidates_retrieved,completed,,1.6,17884,3,0,0,107,18,0,0,4
+41604013,MAMA'S EMPANADAS,mamas empanadas,order.online,eligible,41604013,1,self,ok,no_menu_links_found,completed,,1.6,197,1,0,0,0,0,0,0,
+41604710,LITTLE CAESARS,little caesars,littlecaesars.com,eligible,41604710,2,self,ok,menu_candidates_retrieved,completed,,1.6,48472,9,0,65,451,0,0,2,4
+41605870,CAKOR RESTAURANT,cakor restaurant,,no_website,,,,,,,,,,,,,,,,,
+41608360,MILK BAR,milk bar,milkbarstore.com,eligible,41608360,1,self,ok,menu_candidates_retrieved,completed,,1.6,33884,3,0,2,112,10,3,0,4
+41612074,MAGNOLIA BAKERY,magnolia bakery,,no_website,,,,,,,,,,,,,,,,,
+41612554,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41613203,GOLDEN KRUST CARIBBEAN BAKERY & GRILL,golden krust caribbean bakery and grill,goldenkrust.com,eligible,41046187,4,group,ok,menu_candidates_retrieved,completed,,1.6,105929,9,0,0,78,0,23,0,3
+41618871,TESTO,testo,testobrooklyn.com,eligible,41618871,1,self,ok,menu_candidates_retrieved,completed,,1.6,11346,2,0,0,28,4,2,0,4
+41620437,PIZZA & BAGEL ON 3RD,pizza and bagel on 3rd,pizzaandbagelson3rd.com,eligible,41620437,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+41621218,SEA WITCH,sea witch,seawitchnyc.com,eligible,41621218,1,self,ok,menu_candidates_retrieved,completed,,1.6,3400,3,0,0,11,0,0,0,3
+41622578,INSOMNIA COOKIES,insomnia cookies,insomniacookies.com,eligible,41622578,1,self,ok,menu_candidates_retrieved,completed,,1.6,111375,5,0,1,31,2,5,0,4
+41635072,PUGLIA,puglia,pugliaofnyc.com,eligible,41635072,1,self,ok,menu_candidates_retrieved,completed,,1.6,11045,6,0,0,56,0,0,0,3
+41635743,PETEY'S BURGER,peteys burger,peteysburger.com,eligible,41635743,1,self,ok,menu_candidates_retrieved,completed,,1.6,1206,2,0,0,1,0,0,0,3
+41636080,CHARLIES BAR & KITCHEN,charlies bar and kitchen,charliesbarkitchen.com,eligible,41636080,1,self,ok,menu_candidates_retrieved,completed,,1.6,23251,8,0,0,41,0,2,0,3
+41641101,SIRENAS,sirenas,sirenasrestaurant.com,eligible,41641101,1,self,ok,menu_candidates_retrieved,completed,,1.6,56952,4,0,0,303,0,1,0,3
+41642708,ASIA PLAZA SWEET SHOP,asia plaza sweet shop,bronxzoo.com,eligible,41642708,1,self,ok,menu_candidates_retrieved,completed,,1.6,21680,9,0,0,21,0,0,0,3
+41642874,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+41643852,THE VSPOT,the vspot,,not_own_site,,,,,,,,,,,,,,,,,
+41644027,THE KATI ROLL COMPANY,the kati roll company,thekatirollcompany.com,eligible,41644027,1,self,ok,menu_candidates_retrieved,completed,,1.6,16589,4,0,0,36,0,6,0,3
+41647741,THE STANDARD EAST VILLAGE,the standard east village,hyatt.com,eligible,41647741,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+41650782,BLUE RIBBON SUSHI IZAKAYA,blue ribbon sushi izakaya,blueribbonsushiizakaya.com,eligible,41650782,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+41651838,BEER AUTHORITY,beer authority,beerauthoritynyc.com,eligible,41651838,1,self,ok,menu_candidates_retrieved,completed,,1.6,5610,4,0,0,2,0,0,0,3
+41657236,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+41661367,THE CHIPPED CUP,the chipped cup,chippedcupcoffee.com,eligible,41661367,1,self,ok,menu_candidates_retrieved,completed,,1.6,3243,2,0,0,23,0,2,0,3
+41663207,FIVE GUYS FAMOUS BURGERS AND FRIES,five guys famous burgers and fries,fiveguys.com,eligible,41663207,1,self,ok,no_menu_links_found,completed,,1.6,3851,1,0,0,4,0,0,0,3
+41664289,BREEZE CAFE,breeze cafe,,no_website,,,,,,,,,,,,,,,,,
+41666383,BOCCA DI BACCO,bocca di bacco,boccadibacconyc.com,eligible,41666383,1,self,ok,menu_candidates_retrieved,completed,,1.6,47856,6,0,0,212,0,0,0,3
+41672792,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41676904,PINCH FOOD DESIGN,pinch food design,pinchfooddesign.com,eligible,41676904,1,self,ok,menu_candidates_retrieved,completed,,1.6,3918,2,0,0,1,0,0,0,3
+41678997,CHIPOTLE MEXICAN GRILL,chipotle mexican grill,chipotle.com,eligible,41048429,5,group,ok,no_menu_links_found,completed,,1.6,3628,1,0,0,7,0,0,0,3
+41683337,AVLEE GREEK KITCHEN,avlee greek kitchen,avleegreekkitchen.com,eligible,41683337,1,self,http_500,homepage_inaccessible,not_evaluated,http_500,1.6,0,0,,,,,,,
+41687902,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+41688119,LIKKLE MORE JERK,likkle more jerk,likklemorejerk.com,eligible,41688119,1,self,ok,no_menu_links_found,completed,,1.6,1285,1,0,0,0,0,0,0,
+41688212,BUFFALO BOSS,buffalo boss,barclayscenter.com,eligible,41688212,1,self,ok,menu_candidates_retrieved,completed,,1.6,8379,2,0,0,0,0,1,0,2
+41688349,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41689789,EGG ROLL CHINESE RESTAURANT,egg roll chinese restaurant,,no_website,,,,,,,,,,,,,,,,,
+41694170,ANTICA PESA,antica pesa,anticapesa.com,eligible,41694170,1,self,ok,menu_links_unavailable,completed,,1.6,1701,1,0,0,0,0,0,0,
+41694244,MR. BRUNO'S PIZZERIA,mr brunos pizzeria,mrbrunospizzeria.com,eligible,41694244,1,self,ok,menu_candidates_retrieved,completed,,1.6,32649,4,0,0,155,0,3,0,3
+41694705,FRUITTI YUMMI,fruitti yummi,fruittiyummi.com,eligible,41694705,1,self,ok,no_menu_links_found,completed,,1.6,345,1,0,0,4,0,0,0,3
+41695803,MISS KOREA (3FL),miss korea 3fl,misskoreabbq.com,eligible,41695803,1,self,ok,menu_candidates_retrieved,completed,,1.6,1824,2,0,0,0,0,0,0,0
+41695981,TECOLOTE,tecolote,,no_website,,,,,,,,,,,,,,,,,
+41697654,HOT JALAPENO,hot jalapeno,hotjalapeno116nyc.com,eligible,41697654,1,self,ok,no_menu_links_found,completed,,1.6,3901,1,0,0,6,0,0,0,3
+41698151,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+41704669,LUCKY GARDEN CHINESE RESTAURANT,lucky garden chinese restaurant,luckygardennewyork.com,eligible,41704669,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+41706383,PIZ-ZETTA,piz zetta,piz-zetta.com,eligible,41706383,1,self,ok,no_menu_links_found,completed,,1.6,23570,1,0,0,122,6,3,0,4
+41708751,SINGLECUT BEERSMITHS,singlecut beersmiths,singlecut.com,eligible,41708751,1,self,ok,external_platform_found,completed,,1.6,2092,1,0,0,0,0,0,0,
+41713587,SWEETLEAF COFFEE & COCKTAIL BAR,sweetleaf coffee and cocktail bar,sweetleafcoffee.com,eligible,41713587,1,self,ok,menu_candidates_retrieved,completed,,1.6,13066,8,0,0,15,2,1,0,4
+41718421,VINATERIA,vinateria,vinaterianyc.com,eligible,41718421,1,self,ok,menu_candidates_retrieved,completed,,1.6,15463,2,0,0,0,0,0,0,0
+41718923,IL CORALLO,il corallo,ilcorallotrattoria.com,eligible,41718923,1,self,ok,menu_candidates_retrieved,completed,,1.6,10487,8,0,0,156,17,27,0,4
+50000268,JAMAICA BREEZE RESTAURANT,jamaica breeze restaurant,jamaicabreeze.shop,eligible,50000268,1,self,ok,no_menu_links_found,completed,,1.6,6498,1,0,0,1,0,1,0,3
+50000342,BLEND ASTORIA,blend astoria,blendastoria.com,eligible,50000342,1,self,ok,menu_candidates_retrieved,completed,,1.6,23698,6,0,0,108,0,2,0,3
+50000542,LEGEND 72,legend 72,legendgourmet.com,eligible,50000542,1,self,ok,menu_candidates_retrieved,completed,,1.6,24408,7,0,0,12,0,0,0,3
+50000711,THE MANHATTAN AT TIMES SQUARE,the manhattan at times square,crowneplazamanhattan.com,eligible,50000711,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50000818,SUBWAY,subway,subway.com,eligible,41373642,5,group,ok,no_menu_links_found,completed,,1.6,2969,1,0,0,1,1,0,0,4
+50001241,FRESH CURRY,fresh curry,,no_website,,,,,,,,,,,,,,,,,
+50001589,TUNG THONG THAI RESTAURANT,tung thong thai restaurant,,no_website,,,,,,,,,,,,,,,,,
+50001790,SWEETGREEN,sweetgreen,sweetgreen.com,eligible,50001790,1,self,ok,menu_candidates_retrieved,completed,,1.6,67866,4,0,25,544,8,10,1,4
+50001855,MANGIA,mangia,mangia.nyc,eligible,50001855,1,self,ok,menu_candidates_retrieved,completed,,1.6,59767,9,1,4,276,42,15,0,4
+50001969,EL CABRON TACOS AND MARISCOS,el cabron tacos and mariscos,elcabrontaqueria.com,eligible,50001969,1,self,ok,menu_candidates_retrieved,completed,,1.6,3556,2,0,0,0,0,1,0,2
+50002534,THE DRUNKEN MUNKEY,the drunken munkey,drunkenmunkey.com,eligible,50002534,1,self,ok,menu_candidates_retrieved,completed,,1.6,40190,6,9,1,215,2,57,0,4
+50002644,KAM LONG KITCHEN KINGS,kam long kitchen kings,,no_website,,,,,,,,,,,,,,,,,
+50003371,COCO FRESH TEA & JUICE,coco fresh tea and juice,cocobubbletea.com,eligible,50003371,1,self,ok,no_menu_links_found,completed,,1.6,2085,1,0,0,2,0,0,0,3
+50004498,PEACHWAVE FROZEN YOGURT,peachwave frozen yogurt,peachwaveyogurt.com,eligible,50004498,1,self,ok,no_menu_links_found,completed,,1.6,2290,1,0,0,10,2,0,0,4
+50005257,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+50006046,LITTLE CAESARS,little caesars,littlecaesars.com,eligible,41604710,2,group,ok,menu_candidates_retrieved,completed,,1.6,48472,9,0,65,451,0,0,2,4
+50006271,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+50007103,YESTERDAY'S,yesterdays,yesterdaysnyc.com,eligible,50007103,1,self,ok,menu_candidates_retrieved,completed,,1.6,10705,4,0,0,32,1,1,0,4
+50007745,THE SMILE OF THE BEYOND,the smile of the beyond,smileofthebeyond.com,eligible,50007745,1,self,ok,menu_candidates_retrieved,completed,,1.6,17266,2,0,0,209,4,172,0,4
+50007973,GOOD TASTE,good taste,goodtastecateringny.com,eligible,50007973,1,self,ok,menu_candidates_retrieved,completed,,1.6,5993,2,0,0,30,0,0,0,3
+50008202,BARCADE,barcade,barcade.com,eligible,50008202,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50008557,TUSCAN HILLS,tuscan hills,tuscanhillsnyc.com,eligible,50008557,1,self,ok,menu_candidates_retrieved,completed,,1.6,43497,4,0,0,298,0,0,0,3
+50008904,TITO RAD'S GRILL,tito rads grill,ordertitorads.com,eligible,50008904,1,self,ok,menu_candidates_retrieved,completed,,1.6,35249,3,0,0,197,0,0,0,3
+50008983,BRISCOLA TRATTORIA,briscola trattoria,briscolabrooklyn.com,eligible,50008983,1,self,ok,menu_candidates_retrieved,completed,,1.6,20603,3,0,0,34,0,0,0,3
+50009089,NEW DRAGON RESTAURANT,new dragon restaurant,,no_website,,,,,,,,,,,,,,,,,
+50010480,HYATT PLACE FLUSHING,hyatt place flushing,hyatt.com,eligible,50010480,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50012107,GOOD HOPE RESTAURANT,good hope restaurant,,no_website,,,,,,,,,,,,,,,,,
+50013062,CHICKEN RANCH,chicken ranch,chickenranchwh.com,eligible,50013062,1,self,ok,no_menu_links_found,completed,,1.6,729,1,0,0,0,0,0,0,
+50013454,DOMINO'S,dominos,dominos.com,eligible,50013454,6,self,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50013978,EL PALACIO DE LAS EMPANADAS,el palacio de las empanadas,,no_website,,,,,,,,,,,,,,,,,
+50014366,TY BAR,ty bar,fourseasons.com,eligible,50014366,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50015110,NUTRIPAN #2,nutripan,paperplusprintingny.com,eligible,50015110,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50015835,KAPPO MASA,kappo masa,kappomasanyc.com,eligible,50015835,1,self,ok,menu_candidates_retrieved,completed,,1.6,9749,2,0,0,32,1,0,0,4
+50016367,EL MANATIAL,el manatial,,no_website,,,,,,,,,,,,,,,,,
+50016569,SHY SHY,shy shy,shyshynyc.com,eligible,50016569,1,self,ok,menu_candidates_retrieved,completed,,1.6,11525,2,0,0,17,2,2,0,4
+50016803,HUA RONG,hua rong,huarongflushing.com,eligible,50016803,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50017132,PETEE'S PIE COMPANY,petees pie company,peteespie.com,eligible,50017132,1,self,ok,menu_candidates_retrieved,completed,,1.6,5797,2,0,1,24,0,0,0,4
+50017750,SUBWAY,subway,subway.com,eligible,41373642,5,group,ok,no_menu_links_found,completed,,1.6,2969,1,0,0,1,1,0,0,4
+50017836,I-FORTUNE COOKIE,i fortune cookie,,no_website,,,,,,,,,,,,,,,,,
+50018081,CHECKERS,checkers,checkersandrallys.com,eligible,50018081,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50018118,LA LUPE,la lupe,lalupebk.com,eligible,50018118,1,self,ok,menu_candidates_retrieved,completed,,1.6,65284,6,0,0,585,0,3,0,3
+50018140,SENZA GLUTEN,senza gluten,senzaglutennyc.com,eligible,50018140,1,self,ok,menu_candidates_retrieved,completed,,1.6,19694,2,3,1,150,13,4,1,4
+50018319,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50018834,SING SHENG KITCHEN,sing sheng kitchen,newsingshengkitchen.com,eligible,50018834,1,self,ok,menu_candidates_retrieved,completed,,1.6,23151,7,0,0,113,0,0,0,3
+50019273,SUBWAY,subway,subway.com,eligible,41373642,5,group,ok,no_menu_links_found,completed,,1.6,2969,1,0,0,1,1,0,0,4
+50032691,KONDO,kondo,kondorestaurant.com,eligible,50032691,1,self,ok,no_menu_links_found,completed,,1.6,3381,1,0,0,18,0,0,0,3
+50032900,NEW WIN CHINESE RESTAURANT,new win chinese restaurant,,no_website,,,,,,,,,,,,,,,,,
+50033234,LEE'S KITCHEN,lees kitchen,,not_own_site,,,,,,,,,,,,,,,,,
+50033595,BLACK TAP/ TENDER CRUSH,black tap tender crush,tender-crush.com,eligible,50033595,1,self,ok,menu_candidates_retrieved,completed,,1.6,6322,8,0,0,11,0,0,0,3
+50034061,DI DI RESTAURANT,di di restaurant,,no_website,,,,,,,,,,,,,,,,,
+50034342,CHINA DOLL,china doll,,no_website,,,,,,,,,,,,,,,,,
+50034379,BLACKBARN,blackbarn,blackbarnrestaurant.com,eligible,50034379,1,self,ok,menu_candidates_retrieved,completed,,1.6,26841,8,0,10,126,5,0,0,4
+50035390,CAFE CON PAN BAKERY,cafe con pan bakery,cafeconpanny.com,eligible,50035390,1,self,ok,menu_candidates_retrieved,completed,,1.6,9224,4,0,0,0,0,0,0,0
+50035431,SARAVA,sarava,saravabistro.com,eligible,50035431,1,self,ok,menu_candidates_retrieved,completed,,1.6,46376,5,0,0,0,0,0,0,0
+50036001,WILLIAMS CAFE,williams cafe,,no_website,,,,,,,,,,,,,,,,,
+50036647,THE PORCH,the porch,theporchatbryantpark.com,eligible,50036647,1,self,ok,menu_candidates_retrieved,completed,,1.6,23315,2,0,0,0,0,1,0,2
+50036709,CHINA DELIGHT,china delight,,no_website,,,,,,,,,,,,,,,,,
+50037289,LA NOSTRA PIZZERIA AND RESTAURANT,la nostra pizzeria and restaurant,,no_website,,,,,,,,,,,,,,,,,
+50037477,FRIENDS GOURMET DELI,friends gourmet deli,friendsdeli.com,eligible,50037477,1,self,ok,menu_candidates_retrieved,completed,,1.6,58571,7,1,0,310,0,6,0,3
+50038370,V LOUNGE,v lounge,,no_website,,,,,,,,,,,,,,,,,
+50038460,CLINTON HALL,clinton hall,clintonhallny.com,eligible,50038460,1,self,ok,no_menu_links_found,completed,,1.6,1679,1,0,0,0,0,0,0,
+50039946,NEW PEPERONI'S PIZZA,new peperonis pizza,newpepperonispizza.com,eligible,50039946,1,self,ok,no_menu_links_found,completed,,1.6,7877,1,0,0,73,0,0,0,3
+50040434,HUA HUI BAKERY,hua hui bakery,,no_website,,,,,,,,,,,,,,,,,
+50042007,CHIPOTLE MEXICAN GRILL,chipotle mexican grill,chipotle.com,eligible,41048429,5,group,ok,no_menu_links_found,completed,,1.6,3628,1,0,0,7,0,0,0,3
+50042176,OCEAN PRIME,ocean prime,ocean-prime.com,eligible,50042176,1,self,ok,menu_candidates_retrieved,completed,,1.6,412664,9,71,0,2515,213,3,0,4
+50042441,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50043211,AMERITANIA BAR,ameritania bar,ameritanianyc.com,eligible,50043211,1,self,ok,menu_candidates_retrieved,completed,,1.6,36438,4,0,0,2,0,0,0,3
+50043413,BENEMON,benemon,benemon.nyc,eligible,50043413,1,self,ok,menu_candidates_retrieved,completed,,1.6,13356,3,0,0,47,3,9,0,4
+50043741,MY GRILL BAR,my grill bar,mygrillbar.com,eligible,50043741,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50043941,CORK & KALE AT EVEN HOTEL,cork and kale at even hotel,ihg.com,eligible,50043941,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50044475,THEATER (FLY),theater fly,msg.com,eligible,50044475,1,self,ok,menu_candidates_retrieved,completed,,1.6,7340,3,0,0,3,0,1,0,3
+50044540,HOT DOG CONCESSION,hot dog concession,myriadrestaurantgroup.com,eligible,50044540,1,self,ok,no_menu_links_found,completed,,1.6,1124,1,0,0,0,0,0,0,
+50044587,BAR - (BD6130),bar bd6130,pennsylvania6nyc.com,eligible,50044587,1,self,ok,menu_candidates_retrieved,completed,,1.6,11719,8,0,0,8,1,0,0,4
+50044594,HOT DOG CONCESSION,hot dog concession,penn1.com,eligible,50044594,1,self,ok,no_menu_links_found,completed,,1.6,1555,1,0,0,0,0,0,0,
+50044619,GARDEN MARKET EXPRESS - FA8150,garden market express fa8150,,no_website,,,,,,,,,,,,,,,,,
+50045255,PHO GRAND,pho grand,pho-grand.com,eligible,50045255,1,self,ok,menu_candidates_retrieved,completed,,1.6,2263,2,0,0,0,0,0,0,0
+50045324,CARIDAD CHINA,caridad china,caridadchinany.com,eligible,50045324,1,self,ok,no_menu_links_found,completed,,1.6,828,1,0,0,1,0,0,0,3
+50045787,STARBUCKS COFFEE # 26528,starbucks coffee,starbucks.com,eligible,50045787,3,self,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50046173,LA BAGEL DELIGHT,la bagel delight,bagelbrooklyn.com,eligible,50046173,1,self,ok,menu_candidates_retrieved,completed,,1.6,1587,9,0,0,0,0,0,0,0
+50046264,STARBUCKS COFFEE,starbucks coffee,starbucks.com,eligible,50045787,3,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50046567,PRINCE COFFEE HOUSE,prince coffee house,princecoffeehousemenu.com,eligible,50046567,1,self,ok,no_menu_links_found,completed,,1.6,3568,1,0,0,42,0,1,0,3
+50046578,333 LOUNGE,333 lounge,333lounge.com,eligible,50046578,1,self,ok,menu_candidates_retrieved,completed,,1.6,3620,5,0,0,0,0,0,0,0
+50046794,AUNT GINNY'S,aunt ginnys,auntginnys.com,eligible,50046794,1,self,ok,no_menu_links_found,completed,,1.6,237,1,0,0,0,0,0,0,
+50047047,LIC HOTEL,lic hotel,lichotelny.com,eligible,50047047,1,self,ok,no_menu_links_found,completed,,1.6,775,1,0,0,0,0,0,0,
+50047502,ANNABELLE'S PASTARIA,annabelles pastaria,annabellespastaria.com,eligible,50047502,1,self,ok,menu_candidates_retrieved,completed,,1.6,14127,4,0,0,84,11,0,0,4
+50047742,DOUGHNUTTERY,doughnuttery,doughnuttery.com,eligible,50047742,1,self,ok,menu_candidates_retrieved,completed,,1.6,17414,4,1,1,36,5,3,1,4
+50048257,PATE PALO,pate palo,patepalony.com,eligible,50048257,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+50050456,LENWICH,lenwich,lenwich.com,eligible,50050456,1,self,ok,menu_candidates_retrieved,completed,,1.6,15443,2,0,0,108,0,0,0,3
+50050670,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50050991,FIELDS GOOD CHICKEN,fields good chicken,fieldsgoodchicken.com,eligible,50050991,1,self,ok,no_menu_links_found,completed,,1.6,456,1,0,0,0,0,0,0,
+50051234,DIM SUM PALACE,dim sum palace,dimsumpalace.com,eligible,50051234,1,self,ok,menu_candidates_retrieved,completed,,1.6,106846,9,6,0,696,0,9,0,3
+50051765,LA POLLERA DE MARIO,la pollera de mario,lapollerademariony.com,eligible,50051765,1,self,ok,menu_candidates_retrieved,completed,,1.6,52758,8,0,0,14,0,0,0,3
+50051826,THE ROCK,the rock,,no_website,,,,,,,,,,,,,,,,,
+50051839,E NOODLE,e noodle,enoodleny.com,eligible,50051839,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50052715,TAVERNA KOS,taverna kos,tavernakos.com,eligible,50052715,1,self,ok,no_menu_links_found,completed,,1.6,3941,1,0,0,22,0,0,0,3
+50053587,SIGIRI NY,sigiri ny,sigiriny.com,eligible,50053587,1,self,ok,no_menu_links_found,completed,,1.6,145,1,0,0,0,0,0,0,
+50053833,GOLDEN KRUST CARIBBEAN BAKERY & GRILL,golden krust caribbean bakery and grill,goldenkrust.com,eligible,41046187,4,group,ok,menu_candidates_retrieved,completed,,1.6,105929,9,0,0,78,0,23,0,3
+50053935,BUONGIORNO BAGELS & CAFE,buongiorno bagels and cafe,buongiornony.com,eligible,50053935,1,self,ok,menu_candidates_retrieved,completed,,1.6,19000,3,0,0,144,0,1,0,3
+50054425,JIMBO'S HAMBURGERS,jimbos hamburgers,,no_website,,,,,,,,,,,,,,,,,
+50055419,KIRKLAND & ELLIS CONFERENCE ROOMS,kirkland and ellis conference rooms,kirkland.com,eligible,50055419,1,self,ok,no_menu_links_found,completed,,1.6,2345,1,0,0,0,0,0,0,
+50055438,AUNTIE ANNE'S PRETZELS,auntie annes pretzels,auntieannes.com,eligible,50055438,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50055936,ZABB PUTAWN,zabb putawn,zabbputawn.com,eligible,50055936,1,self,ok,menu_candidates_retrieved,completed,,1.6,40481,9,0,0,142,2,0,0,4
+50056007,ROYAL 35 STEAK HOUSE,royal 35 steak house,royal35steakhouse.com,eligible,50056007,1,self,ok,menu_candidates_retrieved,completed,,1.6,13428,5,0,0,61,0,0,0,3
+50056033,LA COLOMBIANITA BAKERY,la colombianita bakery,,no_website,,,,,,,,,,,,,,,,,
+50056438,KABAYAN,kabayan,,no_website,,,,,,,,,,,,,,,,,
+50056855,WOODSIDE RAINBOW BAKERY,woodside rainbow bakery,rainbowbakeryny.com,eligible,50056855,1,self,ok,no_menu_links_found,completed,,1.6,2242,1,0,0,3,0,0,0,3
+50057386,CHOW HOUSE,chow house,chowhousenyc.com,eligible,50057386,1,self,ok,menu_candidates_retrieved,completed,,1.6,2413,2,0,0,7,0,0,0,3
+50057566,DOMINO'S,dominos,dominos.com,eligible,50013454,6,group,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50057576,SWEET POLLY,sweet polly,sweetpollynyc.com,eligible,50057576,1,self,ok,menu_candidates_retrieved,completed,,1.6,7030,2,0,0,19,0,0,0,3
+50057842,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+50057896,MADISON CAFE,madison cafe,madisoncafeii.com,eligible,50057896,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50058152,BAYSIDE CHICKEN LOVERS,bayside chicken lovers,chickenloversbayside.com,eligible,50058152,1,self,ok,menu_candidates_retrieved,completed,,1.6,11606,2,0,0,22,0,0,0,3
+50058769,BROOKLYN PIZZA CREW,brooklyn pizza crew,brooklynpizzacrew.com,eligible,50058769,1,self,ok,no_menu_links_found,completed,,1.6,1494,1,0,0,0,0,0,0,
+50058805,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+50059827,PATOUG RESTAURANT & CATERING,patoug restaurant and catering,smorefood.com,eligible,50059827,1,self,ok,menu_candidates_retrieved,completed,,1.6,17687,9,0,0,36,0,18,0,3
+50059924,COFFEE TREE LOUNGE,coffee tree lounge,coffeetreelounge.com,eligible,50059924,1,self,ok,no_menu_links_found,completed,,1.6,7751,1,0,0,1,0,0,0,3
+50060069,THE HIDEOUT,the hideout,thehideoutnyc.com,eligible,50060069,1,self,ok,external_platform_found,completed,,1.6,2430,1,0,0,17,10,5,0,4
+50060154,DUNKIN,dunkin,dunkindonuts.com,eligible,41236413,14,group,ok,menu_candidates_retrieved,completed,,1.6,26923,4,0,0,13,0,0,0,3
+50060268,STARBUCKS COFFEE,starbucks coffee,starbucks.com,eligible,50045787,3,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50060517,KOTTI BERLINER DONER KEBAB,kotti berliner doner kebab,kottidoner.com,eligible,50060517,1,self,ok,menu_candidates_retrieved,completed,,1.6,9517,3,0,0,18,3,15,0,4
+50060722,EL MERO MERO,el mero mero,mobile-webview7.com,eligible,50060722,1,self,ok,no_menu_links_found,completed,,1.6,2268,1,0,0,1,0,0,0,3
+50060989,CAROL'S CAFE,carols cafe,,no_website,,,,,,,,,,,,,,,,,
+50061233,ARTICHOKE BASILLE'S PIZZA,artichoke basilles pizza,artichokepizza.com,eligible,50061233,1,self,ok,menu_candidates_retrieved,completed,,1.6,1770,2,0,0,1,0,0,0,3
+50061283,THE LAST WORD,the last word,tlwcocktailbar.com,eligible,50061283,1,self,ok,no_menu_links_found,completed,,1.6,1579,1,0,0,0,0,0,0,
+50062378,BAR MOGA,bar moga,barmoga.com,eligible,50062378,1,self,ok,menu_candidates_retrieved,completed,,1.6,32127,5,0,0,75,11,21,0,4
+50062581,375 CHICKEN N' FRIES,375 chicken n fries,375chicken.com,eligible,50062581,1,self,ok,menu_candidates_retrieved,completed,,1.6,15192,5,1,0,11,1,0,0,4
+50062832,EVELINA'S,evelinas,evelinabk.com,eligible,50062832,1,self,ok,menu_candidates_retrieved,completed,,1.6,2780,5,0,0,0,0,0,0,0
+50063001,BAKED CRAVINGS,baked cravings,bakedcravings.com,eligible,50063001,1,self,ok,menu_candidates_retrieved,completed,,1.6,23811,2,0,0,34,25,11,0,4
+50063114,THE ROOF,the roof,publichotels.com,eligible,50063114,1,self,ok,menu_candidates_retrieved,completed,,1.6,21048,6,0,0,0,0,0,0,0
+50063195,JOE COFFEE COMPANY,joe coffee company,joecoffeecompany.com,eligible,50063195,1,self,ok,menu_candidates_retrieved,completed,,1.6,22797,2,0,0,1,0,0,0,3
+50063594,MI ESTRELLA NY BAKERY,mi estrella ny bakery,,no_website,,,,,,,,,,,,,,,,,
+50063608,TORTOISE & HARE,tortoise and hare,tortoiseharenyc.com,eligible,50063608,1,self,ok,menu_candidates_retrieved,completed,,1.6,5799,3,0,0,30,0,0,0,3
+50063629,JOE & THE JUICE,joe and the juice,joejuice.com,eligible,50063629,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50064578,JUNIOR'S RESTAURANT,juniors restaurant,juniorscheesecake.com,eligible,50064578,1,self,ok,menu_candidates_retrieved,completed,,1.6,22857,6,0,0,7,3,2,0,4
+50064941,MR. WISH,mr wish,mrwishusa.com,eligible,50064941,1,self,ok,menu_candidates_retrieved,completed,,1.6,1504,3,0,0,0,0,0,0,0
+50065026,CORBET & CONLEY CATERERS,corbet and conley caterers,corbetandconley.com,eligible,50065026,1,self,ok,menu_candidates_retrieved,completed,,1.6,27883,3,0,0,177,0,5,0,3
+50065078,MADE IN PUERTO RICO,made in puerto rico,madeinpuertoricony.com,eligible,50065078,1,self,ok,no_menu_links_found,completed,,1.6,262,1,0,0,0,0,0,0,
+50065176,PARKLIFE,parklife,parklifebk.com,eligible,50065176,1,self,ok,menu_candidates_retrieved,completed,,1.6,7477,2,0,0,21,19,15,0,4
+50065601,BURGER & LOBSTER,burger and lobster,burgerandlobster.com,eligible,50065601,1,self,ok,menu_candidates_retrieved,completed,,1.6,99736,9,0,0,447,0,32,0,3
+50065696,RUTA DEL SABOR,ruta del sabor,,no_website,,,,,,,,,,,,,,,,,
+50065774,DEVIN'S FISH & CHIPS,devins fish and chips,,no_website,,,,,,,,,,,,,,,,,
+50065818,SUNSET BAGEL CAFE AND GRILL,sunset bagel cafe and grill,sunsetbagelsnyc.com,eligible,50065818,1,self,ok,menu_candidates_retrieved,completed,,1.6,2671,2,0,0,0,0,0,0,0
+50066387,NEW TEXAS FRIED CHICKEN,new texas fried chicken,next.order.online,eligible,50066387,1,self,ok,no_menu_links_found,completed,,1.6,3900,1,0,0,5,0,0,0,3
+50067953,JEJU NOODLE BAR,jeju noodle bar,jejunoodlebar.com,eligible,50067953,1,self,ok,menu_candidates_retrieved,completed,,1.6,9860,3,0,0,50,2,6,0,4
+50068860,IRVING FARM NEW YORK,irving farm new york,irvingfarm.com,eligible,50068860,1,self,ok,menu_candidates_retrieved,completed,,1.6,22388,4,0,0,17,0,0,0,3
+50068988,MCDONALD'S #13068,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50069153,MEXICOCIANA,mexicociana,mexicocinanyc.com,eligible,50069153,1,self,ok,menu_candidates_retrieved,completed,,1.6,16596,3,0,0,11,0,2,0,3
+50069478,WANPAKU,wanpaku,wanpakubk.com,eligible,50069478,1,self,ok,menu_candidates_retrieved,completed,,1.6,4604,6,0,0,0,0,0,0,0
+50069736,TRATTORIA ORA,trattoria ora,trattoriaora.com,eligible,50069736,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50069925,KHAO NOM,khao nom,,no_website,,,,,,,,,,,,,,,,,
+50069956,FIASCHETTERIA PISTOIA,fiaschetteria pistoia,fiaschetteriapistoia.com,eligible,50069956,1,self,ok,menu_candidates_retrieved,completed,,1.6,71145,9,7,0,37,4,0,0,4
+50070070,GONG CHA SKYVIEW LLC,gong cha skyview,gongchausa.com,eligible,50070070,1,self,ok,no_menu_links_found,completed,,1.6,15,1,0,0,0,0,0,0,
+50070118,BARCKLAYS PIZZA & PASTA,barcklays pizza and pasta,,no_website,,,,,,,,,,,,,,,,,
+50070439,PAPA JOHN'S PIZZA,papa johns pizza,papajohns.com,eligible,50070439,1,self,ok,menu_candidates_retrieved,completed,,1.6,3244,2,0,0,0,0,0,0,0
+50070788,CHINA CITY,china city,china-city.top,eligible,50070788,1,self,ok,no_menu_links_found,completed,,1.6,3779,1,0,0,3,0,0,0,3
+50070863,POKE BOWL STATION,poke bowl station,pokebowlstation.com,eligible,50070863,1,self,ok,menu_candidates_retrieved,completed,,1.6,23492,5,0,0,177,0,16,0,3
+50071557,SEY COFFEE,sey coffee,sey.coffee,eligible,50071557,1,self,ok,no_menu_links_found,completed,,1.6,1744,1,0,0,0,0,0,0,
+50071821,MARRAKESH,marrakesh,,no_website,,,,,,,,,,,,,,,,,
+50072055,SOOGIL,soogil,soogil.com,eligible,50072055,1,self,ok,menu_candidates_retrieved,completed,,1.6,7698,3,0,0,11,2,2,0,4
+50072107,UNCLE TONY'S PIZZA,uncle tonys pizza,uncletonysnyc.com,eligible,50072107,1,self,ok,menu_candidates_retrieved,completed,,1.6,1476,1,0,0,13,0,1,0,3
+50072252,LEGACY RECORDS,legacy records,,no_website,,,,,,,,,,,,,,,,,
+50072538,PANDA KITCHEN,panda kitchen,pandakitchen.com,eligible,50072538,1,self,ok,menu_candidates_retrieved,completed,,1.6,61377,5,0,0,0,0,0,0,0
+50072549,KEW GARDENS CHICKEN,kew gardens chicken,,no_website,,,,,,,,,,,,,,,,,
+50072785,DUNKIN / BASKIN ROBBINS,dunkin baskin robbins,baskinrobbins.com,eligible,41136521,3,group,ok,external_platform_found,completed,,1.6,7816,1,0,0,32,0,0,0,3
+50073256,TULCINGO CAFE,tulcingo cafe,,no_website,,,,,,,,,,,,,,,,,
+50073342,TRE GIOVANI,tre giovani,3giovani.com,eligible,50073342,1,self,ok,menu_candidates_retrieved,completed,,1.6,8867,3,0,0,54,0,0,0,3
+50073372,PINO'S PIZZA AND GRILL,pinos pizza and grill,pinopizzamenu.com,eligible,50073372,1,self,ok,no_menu_links_found,completed,,1.6,13793,1,0,0,113,0,0,0,3
+50073616,OVEN GRILL & CHILL,oven grill and chill,chillastoria.com,eligible,50073616,1,self,ok,menu_candidates_retrieved,completed,,1.6,9481,3,0,0,9,0,0,0,3
+50074238,LA CASA DEL MOFONGO & PIANO BAR / BARRA PAYAN,la casa del mofongo and piano bar barra payan,la-casa-del-mofongo.shop,eligible,50074238,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50074276,TEX'S CHICKEN & BURGERS,texs chicken and burgers,eattexs.com,eligible,50074276,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50075170,168 KIM WEI KITCHEN,168 kim wei kitchen,,no_website,,,,,,,,,,,,,,,,,
+50076081,MUSES 35 BAR & KARAOKE,muses 35 bar and karaoke,musesnyc.com,eligible,50076081,1,self,ok,menu_candidates_retrieved,completed,,1.6,7498,4,0,0,1,0,0,0,3
+50076188,IZAKAYA JURAKU,izakaya juraku,izakayajuraku.com,eligible,50076188,1,self,ok,menu_candidates_retrieved,completed,,1.6,166324,9,1,7,173,10,9,1,4
+50076870,WESTSIDE WOK / KONATA SUSHI BAR,westside wok konata sushi bar,westsidewok.com,eligible,50076870,1,self,ok,external_platform_found,completed,,1.6,921,1,0,0,0,0,0,0,
+50076950,ELDER GREENE,elder greene,eldergreene.com,eligible,50076950,1,self,ok,menu_candidates_retrieved,completed,,1.6,13939,2,0,0,80,7,9,0,4
+50077131,SQUARE MEALS,square meals,thesultanroom.com,eligible,50077131,1,self,ok,menu_candidates_retrieved,completed,,1.6,4979,2,0,0,0,0,0,0,0
+50077375,HUNAN SLURP SHOP,hunan slurp shop,hunanslurp.com,eligible,50077375,1,self,ok,no_menu_links_found,not_evaluated,no_readable_text,1.6,0,1,,,,,,,
+50077826,TELEGRAPHE CAFE,telegraphe cafe,telegraphecafe.com,eligible,50077826,1,self,ok,menu_candidates_retrieved,completed,,1.6,5396,2,0,0,59,1,0,0,4
+50078146,SERIE 69 BAR & RESTAURANT,serie 69 bar and restaurant,,no_website,,,,,,,,,,,,,,,,,
+50078698,LASER WOLF,laser wolf,laserwolfbrooklyn.com,eligible,50078698,1,self,ok,menu_candidates_retrieved,completed,,1.6,2767,4,0,0,3,0,0,0,3
+50078733,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50079002,BLACK BRICK,black brick,blackbrickcoffee.com,eligible,50079002,1,self,ok,no_menu_links_found,completed,,1.6,392,1,0,0,0,0,0,0,
+50080230,BLUESTONE LANE,bluestone lane,bluestonelane.com,eligible,50080230,1,self,ok,external_platform_found,completed,,1.6,24558,1,0,121,231,13,5,0,4
+50080523,LOPEZ FAMILY MARKET,lopez family market,,no_website,,,,,,,,,,,,,,,,,
+50080904,DI-JUICE,di juice,dijuicesmoothies.com,eligible,50080904,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50080913,PASTURE BURGERS,pasture burgers,pastureburgersandbowls.com,eligible,50080913,1,self,ok,no_menu_links_found,completed,,1.6,878,1,0,0,1,0,0,0,3
+50081779,CHIRP,chirp,chirpnyc.com,eligible,50081779,1,self,ok,menu_candidates_retrieved,completed,,1.6,8018,3,0,0,10,0,0,0,3
+50082114,ANGELITOS DE NOCHE,angelitos de noche,,no_website,,,,,,,,,,,,,,,,,
+50082140,KOBEQUE,kobeque,,no_website,,,,,,,,,,,,,,,,,
+50082933,THIS IS SOFIVE,this is sofive,sofive.com,eligible,50082933,1,self,ok,no_menu_links_found,completed,,1.6,24404,1,0,0,0,0,0,0,
+50083089,BUONA NOTTE,buona notte,buonanotte-nyc.com,eligible,50083089,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50083787,D & B RESTAURANT II,d and b restaurant ii,dbchinesedoubleny.com,eligible,50083787,1,self,ok,no_menu_links_found,completed,,1.6,535,1,0,0,0,0,0,0,
+50083998,BROOKLYN PERK,brooklyn perk,brooklynperkcoffee.com,eligible,50083998,1,self,ok,menu_candidates_retrieved,completed,,1.6,1129,2,0,0,0,0,0,0,0
+50084061,11TH ST BAR,11th st bar,11thstbar.com,eligible,50084061,1,self,ok,menu_candidates_retrieved,completed,,1.6,44433,3,0,0,15,4,0,0,4
+50084999,HARBS,harbs,harbsnyc.com,eligible,50084999,1,self,ok,no_menu_links_found,completed,,1.6,262,1,0,0,0,0,0,0,
+50085035,STORE HOUSE,store house,thestorehousenyc.com,eligible,50085035,1,self,ok,menu_candidates_retrieved,completed,,1.6,5842,3,0,0,9,0,0,0,3
+50085326,GUPSHUP,gupshup,gupshupnyc.com,eligible,50085326,1,self,ok,menu_candidates_retrieved,completed,,1.6,30148,6,5,0,326,16,35,0,4
+50086442,CROWN SHY,crown shy,crownshy.nyc,eligible,50086442,1,self,ok,menu_candidates_retrieved,completed,,1.6,18083,4,0,0,46,0,0,0,3
+50086497,LAILA RESTAURANT & LOUNGE,laila restaurant and lounge,lailarestaurants.com,eligible,50086497,1,self,ok,menu_candidates_retrieved,completed,,1.6,12432,3,0,0,62,0,0,0,3
+50086688,FITRITION,fitrition,fitritionnyc.com,eligible,50086688,1,self,ok,menu_candidates_retrieved,completed,,1.6,3062,3,0,0,0,0,0,0,0
+50086994,WING STOP,wing stop,wingstop.com,eligible,50086994,1,self,ok,menu_candidates_retrieved,completed,,1.6,28695,8,0,0,3,0,0,0,3
+50087123,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+50087162,AJO & OREGANO RESTAURANT,ajo and oregano restaurant,ajoyoreganony.com,eligible,50087162,1,self,ok,menu_candidates_retrieved,completed,,1.6,52285,4,0,0,0,0,1,0,2
+50087180,PIZZA PUB/DUNKIN EXPRESS -GATE 7,pizza pub dunkin express gate 7,,no_website,,,,,,,,,,,,,,,,,
+50087416,YUMMY LOTUS,yummy lotus,,no_website,,,,,,,,,,,,,,,,,
+50087995,LA TROPEZIENNE BAKERY,la tropezienne bakery,twobakeriesandarestaurant.com,eligible,50087995,1,self,ok,external_platform_found,completed,,1.6,1855,1,0,0,0,0,0,0,
+50088201,LODUCA PIZZA,loduca pizza,loducapizza.com,eligible,50088201,1,self,ok,menu_candidates_retrieved,completed,,1.6,2202,2,0,0,0,0,0,0,0
+50088560,CAFE D'AVIGNON,cafe davignon,cafedavignon.com,eligible,50088560,1,self,ok,menu_candidates_retrieved,completed,,1.6,4972,2,0,0,25,0,0,0,3
+50088636,SANTA ANA RESTAURANT,santa ana restaurant,santaanarestauranteytaqueriany.com,eligible,50088636,1,self,ok,menu_candidates_retrieved,completed,,1.6,51877,4,0,0,0,0,1,0,2
+50088736,CAVA,cava,cava.com,eligible,50088736,2,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50088976,CHICK-N-RICE,chick n rice,chicknrice.com,eligible,50088976,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50089144,BERLIN DONER,berlin doner,,not_own_site,,,,,,,,,,,,,,,,,
+50089786,NEXUS CLUB NEW YORK,nexus club new york,nexusclubny.com,eligible,50089786,1,self,ok,no_menu_links_found,completed,,1.6,3313,1,0,0,0,0,0,0,
+50090565,DAN AND JOHN'S WINGS,dan and johns wings,danandjohns.com,eligible,50090565,1,self,ok,external_platform_found,completed,,1.6,171,1,0,0,0,0,0,0,
+50090701,GAI CHICKEN & RICE,gai chicken and rice,gainyc.com,eligible,50090701,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50090772,BAKU NIGHTS,baku nights,,not_own_site,,,,,,,,,,,,,,,,,
+50090782,L.E.S. ICE CREAM FACTORY,l e s ice cream factory,lowereastsideicecreamfactory.com,eligible,50090782,1,self,ok,menu_candidates_retrieved,completed,,1.6,7012,2,0,0,64,0,0,0,3
+50091096,BENARES,benares,benaresnyc.com,eligible,50091096,1,self,ok,menu_candidates_retrieved,completed,,1.6,22352,4,0,0,92,0,29,0,3
+50091108,JD'S SALOON,jds saloon,,no_website,,,,,,,,,,,,,,,,,
+50091503,KOLKATA CHAI CO.,kolkata chai,kolkatachai.co,eligible,50091503,1,self,ok,menu_candidates_retrieved,completed,,1.6,16853,3,0,0,8,0,0,0,3
+50091553,EL CAMPEON DE LOS POLLOS,el campeon de los pollos,elcampeondelospollos.com,eligible,50091553,1,self,ok,no_menu_links_found,completed,,1.6,44,1,0,0,0,0,0,0,
+50092085,TACO BEL,taco bel,tacobell.com,eligible,50092085,1,self,ok,menu_candidates_retrieved,completed,,1.6,10281,3,0,0,6,0,0,0,3
+50092128,TACO BELL,taco bell,tacobell.com,eligible,50092128,3,self,ok,menu_candidates_retrieved,completed,,1.6,9401,3,0,0,6,0,0,0,3
+50092484,EL RINCON DE MACON,el rincon de macon,order.online,eligible,50092484,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+50092510,PIECES,pieces,piecesbar.com,eligible,50092510,1,self,ok,no_menu_links_found,completed,,1.6,401,1,0,0,0,0,0,0,
+50092790,QUALITY BISTRO,quality bistro,qualitybistro.com,eligible,50092790,1,self,ok,menu_candidates_retrieved,completed,,1.6,21732,3,0,0,80,0,0,0,3
+50092851,KIKI'S,kikis,,no_website,,,,,,,,,,,,,,,,,
+50092960,CAFE MARTIN,cafe martin,,no_website,,,,,,,,,,,,,,,,,
+50093018,TAQUITOS MEXICO,taquitos mexico,taquitosmexicorestaurant.com,eligible,50093018,1,self,ok,no_menu_links_found,completed,,1.6,2696,1,0,0,0,0,0,0,
+50093227,BARNARD COLLEGE HEWITT DINING HALL,barnard college hewitt dining hall,barnard.edu,eligible,50093227,1,self,ok,no_menu_links_found,completed,,1.6,3901,1,0,0,0,0,0,0,
+50093898,CARIDAD,caridad,caridad.nyc,eligible,50093898,1,self,ok,menu_candidates_retrieved,completed,,1.6,39029,8,0,0,38,0,0,0,3
+50093979,FULL BAR (EVENT BASED),full bar event based,javitscenter.com,eligible,50093979,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50094008,DISTRICT LOCAL,district local,districtlocalnyc.com,eligible,50094008,1,self,ok,menu_candidates_retrieved,completed,,1.6,15417,3,0,0,66,2,2,0,4
+50094976,BARDOUGH,bardough,bardoughnyc.com,eligible,50094976,1,self,ok,menu_candidates_retrieved,completed,,1.6,4169,5,0,0,16,16,0,0,4
+50095122,DOMINO'S,dominos,dominos.com,eligible,50013454,6,group,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50095141,SUSHI & CO,sushi and,sushinco.com,eligible,50095141,2,self,ok,menu_candidates_retrieved,completed,,1.6,7410,3,0,0,4,0,2,0,3
+50096981,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50097887,DOMINO'S,dominos,dominos.com,eligible,50013454,6,group,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50097923,F & F PIZZERIA,f and f pizzeria,fnfpizzeria.com,eligible,50097923,1,self,ok,no_menu_links_found,completed,,1.6,59,1,0,0,0,0,0,0,
+50097960,ADDEOS OF THE BRONX,addeos of the bronx,addeosofthebronx.com,eligible,50097960,1,self,ok,menu_candidates_retrieved,completed,,1.6,7480,3,0,0,35,0,0,0,3
+50098317,LE SOLEIL BRILLANT,le soleil brillant,lesoleilbrillant.com,eligible,50098317,1,self,ok,no_menu_links_found,completed,,1.6,1943,1,0,0,0,0,0,0,
+50098318,BUSHWICK ICE HOUSE,bushwick ice house,,not_own_site,,,,,,,,,,,,,,,,,
+50098928,S'MORES N'MORE,smores nmore,smoredate.com,eligible,50098928,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50099233,LA SORRENTINA,la sorrentina,plumtomatoesbylasorrentina.com,eligible,50099233,1,self,ok,menu_candidates_retrieved,completed,,1.6,10949,2,0,0,79,3,0,0,4
+50099626,I'MILKY,imilky,imilkyusa.com,eligible,50099626,1,self,ok,menu_candidates_retrieved,completed,,1.6,4235,3,0,0,36,1,0,0,4
+50099840,BAGEL & SCHMEAR,bagel and schmear,bagelsandschmearnyc.com,eligible,50099840,1,self,ok,menu_candidates_retrieved,completed,,1.6,15518,2,0,14,270,4,4,0,4
+50099867,HUNGRY GHOST COFFEE,hungry ghost coffee,hungryghostcoffee.com,eligible,50099867,1,self,ok,menu_candidates_retrieved,completed,,1.6,3567,2,0,0,2,0,0,0,3
+50100387,KUNG FU TEA,kung fu tea,kungfuteaselect.com,eligible,50100387,1,self,ok,no_menu_links_found,completed,,1.6,3877,1,0,0,8,0,0,0,3
+50100548,MARTINO SISTERS,martino sisters,martinosisters.com,eligible,50100548,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50100676,EL VALLE JEROME,el valle jerome,,no_website,,,,,,,,,,,,,,,,,
+50100861,CAPITAL RESTAURANT,capital restaurant,,no_website,,,,,,,,,,,,,,,,,
+50101054,CAMELLIA FAMILY,camellia family,,no_website,,,,,,,,,,,,,,,,,
+50101167,SANT AMBROEUS,sant ambroeus,santambroeus.com,eligible,50101167,1,self,ok,menu_candidates_retrieved,completed,,1.6,37603,9,0,0,1,0,0,0,3
+50101252,JAH SEAL MINI MART,jah seal mini mart,,no_website,,,,,,,,,,,,,,,,,
+50101388,CHICKEN INSIDER,chicken insider,chickeninsidernyc.com,eligible,50101388,1,self,ok,external_platform_found,completed,,1.6,13513,1,0,0,40,0,0,0,3
+50101769,BROTHERS BAGEL,brothers bagel,getsauce.com,eligible,50101769,1,self,ok,no_menu_links_found,completed,,1.6,5354,1,0,0,0,0,0,0,
+50102014,NEW MOON,new moon,newmoonchinese.com,eligible,50102014,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50102797,BOSINO,bosino,bosinonyc.com,eligible,50102797,1,self,ok,menu_candidates_retrieved,completed,,1.6,7744,6,0,0,62,1,1,0,4
+50102824,HACHI,hachi,japanvillage.com,eligible,50102824,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50103040,THE GREY DOG,the grey dog,thegreydog.com,eligible,50103040,1,self,ok,menu_candidates_retrieved,completed,,1.6,23174,6,0,0,111,31,18,1,4
+50103803,AKARU SUSHI,akaru sushi,akarusushi.com,eligible,50103803,1,self,ok,no_menu_links_found,completed,,1.6,1768,1,0,0,1,0,0,0,3
+50103814,MAYA TAQUERIA,maya taqueria,mayataqueria.com,eligible,50103814,1,self,ok,menu_candidates_retrieved,completed,,1.6,3093,2,0,0,1,0,0,0,3
+50103964,RAS PLANT BASED,ras plant based,rasplantbased.com,eligible,50103964,1,self,ok,menu_candidates_retrieved,completed,,1.6,18737,2,0,0,74,0,0,0,3
+50104006,CORAL BAY CAFE,coral bay cafe,,no_website,,,,,,,,,,,,,,,,,
+50104848,TRES SABORES TAQUERIA,tres sabores taqueria,,not_own_site,,,,,,,,,,,,,,,,,
+50104907,TRINIJAM BK ROTI BAR & GRILL,trinijam bk roti bar and grill,trinijambk.com,eligible,50104907,1,self,ok,menu_candidates_retrieved,completed,,1.6,6661,2,0,0,31,0,0,0,3
+50105039,CHINA CHEF CHEN,china chef chen,orderchinachefchen.com,eligible,50105039,1,self,ok,no_menu_links_found,completed,,1.6,898,1,0,0,2,0,0,0,3
+50105137,THE BARN COFFEE SHOP,the barn coffee shop,,no_website,,,,,,,,,,,,,,,,,
+50105163,ZARO'S FAMILY BAKERY,zaros family bakery,zaro.com,eligible,50105163,1,self,ok,external_platform_found,completed,,1.6,2832,2,0,0,0,0,0,0,
+50105376,H H HEAT WAVE,h h heat wave,,no_website,,,,,,,,,,,,,,,,,
+50105601,CARVEL,carvel,carvel.com,eligible,40876932,3,group,ok,no_menu_links_found,completed,,1.6,3071,1,0,0,14,2,0,0,4
+50105727,TWIST COFFEE,twist coffee,twistcoffeenyc.com,eligible,50105727,1,self,ok,menu_candidates_retrieved,completed,,1.6,1829,2,0,0,3,0,0,0,3
+50105965,CROWN ALLEY,crown alley,crownalleynyc.com,eligible,50105965,1,self,ok,menu_candidates_retrieved,completed,,1.6,7040,3,0,0,26,0,2,0,3
+50106094,DUNKIN DONUTS BASKIN ROBBINS,dunkin donuts baskin robbins,baskinrobbins.com,eligible,50106094,1,self,ok,external_platform_found,completed,,1.6,7853,1,0,0,32,0,0,0,3
+50106209,THE COMMERCE INN,the commerce inn,thecommerceinn.com,eligible,50106209,1,self,ok,menu_candidates_retrieved,completed,,1.6,10758,2,0,0,31,0,2,0,3
+50106335,MASALA KING,masala king,masalakingonline.com,eligible,50106335,1,self,ok,external_platform_found,completed,,1.6,6936,1,0,0,38,0,13,0,3
+50106518,BAO BUTONG,bao butong,mealkeyway.com,eligible,50106518,1,self,ok,no_menu_links_found,completed,,1.6,4149,1,0,0,9,0,0,0,3
+50106520,HADRAMOUT,hadramout,hadramoutrestaurant.top,eligible,50106520,1,self,ok,no_menu_links_found,completed,,1.6,993,1,0,0,0,0,0,0,
+50106619,AJISAI JAPANESE FUSION,ajisai japanese fusion,,no_website,,,,,,,,,,,,,,,,,
+50106660,POETICA COFFEE,poetica coffee,poeticacoffee.com,eligible,50106660,1,self,ok,menu_candidates_retrieved,completed,,1.6,5243,2,0,0,0,0,0,0,0
+50106786,DEA AN AUTHENTIC EATERY,dea an authentic eatery,deaeatery.com,eligible,50106786,1,self,ok,no_menu_links_found,completed,,1.6,1069,1,0,0,3,0,0,0,3
+50106799,DRAGON SUSHI OF 8 AVENUE,dragon sushi of 8 avenue,dragonsushi8ave.com,eligible,50106799,1,self,ok,no_menu_links_found,completed,,1.6,1591,1,0,0,0,0,0,0,
+50106827,LUCKY CHANCE,lucky chance,luckychancetogo.com,eligible,50106827,1,self,ok,menu_candidates_retrieved,completed,,1.6,8473,2,0,0,65,0,0,0,3
+50106866,DOLAR SHOP,dolar shop,dolarshop.com,eligible,50106866,1,self,ok,menu_candidates_retrieved,completed,,1.6,11865,5,2,0,18,2,3,0,4
+50106956,TABLE D'HOTE,table dhote,lindasatmadison.com,eligible,50106956,1,self,ok,menu_candidates_retrieved,completed,,1.6,10354,2,0,0,98,0,0,0,3
+50107127,ELENI'S,elenis,elenisnyc.com,eligible,50107127,1,self,ok,menu_candidates_retrieved,completed,,1.6,27013,5,0,0,73,2,0,0,4
+50107274,TO DATE JAPANESE FOOD,to date japanese food,,no_website,,,,,,,,,,,,,,,,,
+50107499,VENCHI,venchi,venchi.com,eligible,50107499,1,self,ok,menu_candidates_retrieved,completed,,1.6,52707,4,2,0,36,16,84,0,4
+50107516,MAYA'S GARDEN & JUICE BAR,mayas garden and juice bar,,no_website,,,,,,,,,,,,,,,,,
+50107547,CAFFE DE LA VENEZIA,caffe de la venezia,caffedelavenezia.com,eligible,50107547,1,self,ok,no_menu_links_found,completed,,1.6,8293,1,0,0,93,0,0,0,3
+50107657,STARBUCKS,starbucks,starbucks.com,eligible,40587698,8,group,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50107738,JAUJA MEXICAN KITCHEN,jauja mexican kitchen,jauja.nyc,eligible,50107738,1,self,ok,menu_candidates_retrieved,completed,,1.6,18020,6,0,0,11,0,0,0,3
+50107843,CATERINA PIZZA,caterina pizza,caterinapizza.com,eligible,50107843,1,self,ok,no_menu_links_found,completed,,1.6,9469,1,0,0,63,0,1,0,3
+50107891,SLICE BROADWAY,slice broadway,sliceastoria.com,eligible,50107891,1,self,ok,menu_candidates_retrieved,completed,,1.6,10923,4,0,0,74,4,6,0,4
+50107917,GREAT WALL KITCHEN,great wall kitchen,,no_website,,,,,,,,,,,,,,,,,
+50108092,KENNEDY FRIED CHICKEN,kennedy fried chicken,kennedyshakebrooklyn.com,eligible,50108092,1,self,ok,menu_candidates_retrieved,completed,,1.6,67907,9,0,0,393,0,0,0,3
+50108121,JD's YARD STYLE,jds yard style,,no_website,,,,,,,,,,,,,,,,,
+50108486,PAN,pan,pan-nyc.com,eligible,50108486,1,self,ok,external_platform_found,completed,,1.6,9953,1,0,0,53,1,6,0,4
+50108692,In Common Cafe,in common cafe,incommonnyc.com,eligible,50108692,1,self,ok,menu_candidates_retrieved,completed,,1.6,5102,2,0,0,33,1,0,0,4
+50108876,BOBO'S CRAB SHACK,bobos crab shack,boboscrabshack.com,eligible,50108876,1,self,ok,menu_candidates_retrieved,completed,,1.6,7267,2,0,0,112,0,0,0,3
+50108957,ALASKA KING CRAB,alaska king crab,qmenu.us,eligible,50108957,1,self,ok,no_menu_links_found,completed,,1.6,2736,1,0,0,29,0,0,0,3
+50108999,DOUGH DONUT,dough donut,doughdoughnuts.com,eligible,50108999,1,self,ok,menu_candidates_retrieved,completed,,1.6,15348,4,0,0,35,3,21,0,4
+50110113,NELLY'S CHICKEN & PIZZA,nellys chicken and pizza,nellyschicken.com,eligible,50110113,1,self,ok,no_menu_links_found,completed,,1.6,4058,1,0,0,0,0,0,0,
+50110679,EL ZOCALO,el zocalo,,no_website,,,,,,,,,,,,,,,,,
+50110881,LITTLE REBEL,little rebel,littlerebelnyc.com,eligible,50110881,1,self,ok,menu_candidates_retrieved,completed,,1.6,8628,5,0,0,32,1,1,0,4
+50111086,CHUCK E. CHEESE,chuck e cheese,chuckecheese.com,eligible,50111086,1,self,ok,menu_candidates_retrieved,completed,,1.6,81496,9,0,0,496,18,22,5,4
+50111193,DUNKIN' / BASKIN ROBBINS,dunkin baskin robbins,dunkindonuts.com,eligible,41322342,2,group,ok,menu_candidates_retrieved,completed,,1.6,26983,4,0,0,13,0,0,0,3
+50111364,GREAT DRAGON,great dragon,greatdragonbrooklyn.com,eligible,50111364,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50111494,THE BEER GARAGE,the beer garage,beergarageny.com,eligible,50111494,1,self,ok,menu_candidates_retrieved,completed,,1.6,11953,2,0,0,66,2,0,0,4
+50111811,AMBO,ambo,amboeats.com,eligible,50111811,1,self,ok,menu_candidates_retrieved,completed,,1.6,3883,3,0,0,0,0,0,0,0
+50111919,CRISPY PIZZA,crispy pizza,crispypizzany.com,eligible,50111919,1,self,ok,menu_candidates_retrieved,completed,,1.6,2337,2,0,0,2,0,0,0,3
+50111920,VIN SUR VINGT,vin sur vingt,vsvwinebars.com,eligible,50111920,1,self,ok,menu_candidates_retrieved,completed,,1.6,3324,2,0,0,0,0,0,0,0
+50112166,SALA,sala,salarestaurants.com,eligible,50112166,1,self,ok,menu_candidates_retrieved,completed,,1.6,3940,6,0,0,0,0,0,0,0
+50112184,EL CHILTEPIN INC,el chiltepin,getsauce.com,eligible,50112184,1,self,ok,menu_candidates_retrieved,completed,,1.6,28212,2,0,0,128,0,0,0,3
+50112225,UBANI,ubani,ubani.us,eligible,50112225,1,self,ok,menu_candidates_retrieved,completed,,1.6,45380,7,0,11,184,0,20,0,4
+50112544,NEW CHINA,new china,,no_website,,,,,,,,,,,,,,,,,
+50112684,GRETA,greta,gretabk.com,eligible,50112684,1,self,ok,menu_candidates_retrieved,completed,,1.6,7371,4,0,0,37,2,1,0,4
+50112797,CON YAPA PERUVIAN RESTAURANT,con yapa peruvian restaurant,,not_own_site,,,,,,,,,,,,,,,,,
+50112930,MISTER CANGREJO,mister cangrejo,mistercangrejo.food,eligible,50112930,1,self,ok,menu_candidates_retrieved,completed,,1.6,8310,3,0,0,3,0,0,0,3
+50113364,301 1ST AVE DORM,301 1st ave dorm,newschool.edu,eligible,50113364,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50113500,THE CORNER LOUNGE,the corner lounge,cornerloungeny.com,eligible,50113500,1,self,ok,no_menu_links_found,completed,,1.6,262,1,0,0,0,0,0,0,
+50114174,MADAME BONTE,madame bonte,madamebonte.com,eligible,50114174,1,self,ok,menu_candidates_retrieved,completed,,1.6,6759,3,0,0,66,0,2,0,3
+50114225,DOUGIES JAMAICAN CUISINE,dougies jamaican cuisine,,no_website,,,,,,,,,,,,,,,,,
+50114235,DANNY'S SZECHUAN GARDEN RESTAURANT,dannys szechuan garden restaurant,dannyhibachicatering.com,eligible,50114235,1,self,ok,menu_candidates_retrieved,completed,,1.6,4005,2,0,0,12,2,2,0,4
+50114321,DEPT. OF CULTURE,dept of culture,deptofculturebk.com,eligible,50114321,1,self,ok,no_menu_links_found,completed,,1.6,1337,1,0,0,0,0,0,0,
+50114368,CARVEL,carvel,carvel.com,eligible,40876932,3,group,ok,no_menu_links_found,completed,,1.6,3071,1,0,0,14,2,0,0,4
+50114674,STAR DELICIOUS,star delicious,order.store,eligible,50114674,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50114985,FOX HARLEM,fox harlem,thefoxharlem.com,eligible,50114985,1,self,ok,menu_candidates_retrieved,completed,,1.6,12913,2,0,1,58,0,5,0,4
+50115043,ALL & SUNDRY,all and sundry,sundry.nyc,eligible,50115043,1,self,ok,menu_candidates_retrieved,completed,,1.6,22927,2,0,0,165,0,7,0,3
+50115300,DAMASCUS SWEETS,damascus sweets,,no_website,,,,,,,,,,,,,,,,,
+50115431,RED PIPES CAFE,red pipes cafe,redpipescafe.com,eligible,50115431,1,self,ok,menu_candidates_retrieved,completed,,1.6,12063,6,0,0,65,21,38,0,4
+50115768,LOS TACOS NO 1,los tacos no 1,lostacos1.com,eligible,50115768,1,self,ok,menu_candidates_retrieved,completed,,1.6,2432,2,0,1,2,0,0,0,4
+50115815,GONG CHA,gong cha,gongchausa.com,eligible,50115815,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50115825,THE PARLOUR ROOM,the parlour room,parlourroomnyc.com,eligible,50115825,1,self,ok,menu_candidates_retrieved,completed,,1.6,15478,2,0,0,73,0,0,0,3
+50116315,OFFICE HOURS,office hours,thelanding.nyc,eligible,50116315,1,self,ok,menu_candidates_retrieved,completed,,1.6,26910,5,0,0,113,5,10,0,4
+50117038,CHINA GARDEN CHINESE RESTAURANT,china garden chinese restaurant,chinagardenua.com,eligible,50117038,1,self,ok,no_menu_links_found,completed,,1.6,896,1,0,0,0,0,0,0,
+50117112,THE TUCK ROOM / IPIC THEATERS,the tuck room ipic theaters,thecinemas.com,eligible,50117112,1,self,ok,menu_candidates_retrieved,completed,,1.6,5766,3,1,0,40,0,3,0,3
+50117122,Auntie Anne's,auntie annes,auntieannes.com,eligible,50117122,2,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50117397,PRIME MET STEAKHOUSE & ROOFTOP LOUNGE,prime met steakhouse and rooftop lounge,primemetny.com,eligible,50117397,1,self,ok,menu_candidates_retrieved,completed,,1.6,13124,9,0,0,63,0,1,0,3
+50117609,HOLYWATER,holywater,crew.fun,eligible,50117609,1,self,ok,menu_candidates_retrieved,completed,,1.6,31933,9,0,0,35,0,1,0,3
+50117975,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50117982,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50117995,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50118138,DEBE KITCHEN,debe kitchen,debekitchen.com,eligible,50118138,1,self,ok,no_menu_links_found,completed,,1.6,6833,1,0,0,8,0,0,0,3
+50118148,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50118200,LORE,lore,lorebrooklyn.com,eligible,50118200,1,self,ok,menu_candidates_retrieved,completed,,1.6,7207,2,0,2,85,41,34,0,4
+50118385,MEET FRESH,meet fresh,meetfresh.us,eligible,50118385,1,self,ok,menu_candidates_retrieved,completed,,1.6,27536,4,11,8,321,0,0,20,4
+50118453,EL REY,el rey,elreyrestaurantny.com,eligible,50118453,1,self,ok,menu_candidates_retrieved,completed,,1.6,51782,4,0,0,0,0,1,0,2
+50118507,Jamaica Breeze,jamaica breeze,,no_website,,,,,,,,,,,,,,,,,
+50118553,TEN THOUSAND,ten thousand,10000coffeeusa.com,eligible,50118553,1,self,ok,menu_candidates_retrieved,completed,,1.6,2882,2,0,0,15,0,0,0,3
+50118682,SINGAS FAMOUS PIZZA & GRILL,singas famous pizza and grill,singaspizzas.com,eligible,50118682,1,self,ok,menu_candidates_retrieved,completed,,1.6,65861,9,0,0,156,0,6,0,3
+50118691,COURTYARD BY MARRIOTT,courtyard by marriott,marriott.com,eligible,50118691,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+50118821,PEACHES PRIME,peaches prime,bcrestaurantgroup.com,eligible,50118821,1,self,ok,no_menu_links_found,completed,,1.6,14957,3,2,0,100,0,16,0,3
+50118971,EL POLLO SABROSON,el pollo sabroson,,no_website,,,,,,,,,,,,,,,,,
+50119000,LE DIVE,le dive,ledivenyc.com,eligible,50119000,1,self,ok,menu_candidates_retrieved,completed,,1.6,2131,2,0,0,10,0,0,0,3
+50119138,LA RUTA DEL TACO,la ruta del taco,larutadeltaconyc.com,eligible,50119138,1,self,ok,external_platform_found,completed,,1.6,1293,1,0,0,2,0,0,0,3
+50119196,SALLY'S SOUTHERN,sallys southern,sallyssouthern.com,eligible,50119196,1,self,ok,menu_candidates_retrieved,completed,,1.6,25706,3,0,0,193,0,0,0,3
+50119290,MOTTLEY KITCHEN,mottley kitchen,mottleykitchen.com,eligible,50119290,1,self,ok,external_platform_found,completed,,1.6,1961,2,0,0,0,0,2,0,2
+50119681,PACRIM,pacrim,pacrimnyc.com,eligible,50119681,1,self,ok,menu_candidates_retrieved,completed,,1.6,37492,8,0,31,257,8,21,0,4
+50119726,MATTO ESPRESSO,matto espresso,matto.com,eligible,50119726,1,self,ok,menu_candidates_retrieved,completed,,1.6,12832,2,0,1,110,5,4,1,4
+50119771,RICO BAGEL,rico bagel,ricobagel.com,eligible,50119771,1,self,ok,menu_candidates_retrieved,completed,,1.6,10434,3,0,0,105,1,0,0,4
+50119966,FRESH TORTILLAS,fresh tortillas,freshtortillasma.com,eligible,50119966,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50120052,CHUN YANG,chun yang,,not_own_site,,,,,,,,,,,,,,,,,
+50120111,CURRY ROTI BOX,curry roti box,curryrotibox.com,eligible,50120111,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50120200,WADADLI JERK,wadadli jerk,wadadlijerk.com,eligible,50120200,1,self,ok,menu_candidates_retrieved,completed,,1.6,2135,2,0,0,0,0,0,0,0
+50120405,PANDA EXPRESS,panda express,pandaexpress.com,eligible,50120405,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50120762,SWINGERS,swingers,swingers.club,eligible,50120762,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50121050,STEAM,steam,steam-nyc.com,eligible,50121050,1,self,ok,menu_candidates_retrieved,completed,,1.6,10530,3,0,0,35,0,0,0,3
+50121502,XING SHENG,xing sheng,,no_website,,,,,,,,,,,,,,,,,
+50121603,HOKKAIDO BAKED CHEESE TART,hokkaido baked cheese tart,hokkaidobakedcheesetart.com,eligible,50121603,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50121676,ROOM 1 HUNDRED,room 1 hundred,room1hundred.com,eligible,50121676,1,self,ok,menu_candidates_retrieved,completed,,1.6,6787,2,0,0,84,2,3,0,4
+50121730,HANCO'S,hancos,hancos.com,eligible,50121730,1,self,ok,menu_candidates_retrieved,completed,,1.6,10490,2,0,0,53,0,15,0,3
+50121749,EL HUARACHE MEXICAN GRILL,el huarache mexican grill,elhuarachemexicangrillny.com,eligible,50121749,1,self,ok,menu_candidates_retrieved,completed,,1.6,19096,7,0,0,58,0,6,0,3
+50121830,KONO,kono,yakitorikono.com,eligible,50121830,1,self,ok,menu_candidates_retrieved,completed,,1.6,1847,2,0,0,1,0,0,0,3
+50122257,GARDEN CAFE,garden cafe,gardencafenyc.square.site,eligible,50122257,1,self,ok,external_platform_found,completed,,1.6,5380,1,0,0,31,0,0,0,3
+50122880,ALMA NEGRA,alma negra,almanegranyc.com,eligible,50122880,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50123476,STARBUCKS MARQUIS,starbucks marquis,starbucks.com,eligible,50123476,1,self,ok,menu_candidates_retrieved,completed,,1.6,29117,9,0,0,56,0,0,0,3
+50123483,MR DUCK,mr duck,,no_website,,,,,,,,,,,,,,,,,
+50123625,THE CONCRETE JUNGLE,the concrete jungle,theconcretejungle.nyc,eligible,50123625,1,self,ok,external_platform_found,completed,,1.6,331,1,0,0,0,0,0,0,
+50123737,WONDERFUL,wonderful,wonderfulchinesebronx.com,eligible,50123737,1,self,ok,no_menu_links_found,completed,,1.6,10454,1,0,0,78,0,0,0,3
+50123810,WE GOT THE SCOOP,we got the scoop,wegotthescoopicecream.com,eligible,50123810,1,self,ok,external_platform_found,completed,,1.6,2720,1,0,0,13,0,1,0,3
+50123875,OTRA CASITA MEXICANA,otra casita mexicana,otracasitamexicana.square.site,eligible,50123875,1,self,ok,external_platform_found,completed,,1.6,947,1,0,0,0,0,0,0,
+50123882,SUSHI SPOT,sushi spot,google.com,eligible,50123882,1,self,ok,no_menu_links_found,completed,,1.6,1214,1,0,0,0,0,0,0,
+50123938,SUSHI BLOSSOMS,sushi blossoms,sushiblossoms.com,eligible,50123938,1,self,ok,menu_candidates_retrieved,completed,,1.6,10989,3,0,0,5,0,0,0,3
+50124011,AVOCADO OH SMOOTHIE,avocado oh smoothie,avocadoohllc.com,eligible,50124011,1,self,ok,menu_candidates_retrieved,completed,,1.6,2356,2,0,0,1,0,0,0,3
+50124025,TOBALA,tobala,tobalanyc.com,eligible,50124025,1,self,ok,menu_candidates_retrieved,completed,,1.6,7484,2,0,0,13,0,1,0,3
+50124754,PEREZ BAKERY,perez bakery,,no_website,,,,,,,,,,,,,,,,,
+50124845,LILO CREAMERY,lilo creamery,,no_website,,,,,,,,,,,,,,,,,
+50125016,KAMALA KITCHEN,kamala kitchen,kamalakitchen.com,eligible,50125016,1,self,ok,menu_candidates_retrieved,completed,,1.6,20288,3,0,0,26,0,25,0,3
+50125100,OZONE PARK POST CARRIER ANNEX CAFE,ozone park post carrier annex cafe,postallocations.com,eligible,50125100,1,self,ok,no_menu_links_found,completed,,1.6,13058,1,0,0,0,0,0,0,
+50125310,PREVITI PIZZA,previti pizza,previtipizza.com,eligible,41456225,2,group,ok,menu_candidates_retrieved,completed,,1.6,70689,9,0,0,11,0,109,0,3
+50125549,ELECTRIC BEETS,electric beets,electricbeets.com,eligible,50125549,1,self,ok,menu_candidates_retrieved,completed,,1.6,13263,8,0,2,165,12,0,1,4
+50125742,GOLDEN CITY CHINESE RESTAURANT,golden city chinese restaurant,,no_website,,,,,,,,,,,,,,,,,
+50125761,NEW TEXAS CHICKEN & GRILL,new texas chicken and grill,,no_website,,,,,,,,,,,,,,,,,
+50125786,INDAY,inday,indayallday.com,eligible,50125786,1,self,ok,no_menu_links_found,completed,,1.6,1244,1,0,0,0,0,0,0,
+50125876,KRISPY KREME DOUGHNUTS,krispy kreme doughnuts,krispykreme.com,eligible,50125876,1,self,ok,no_menu_links_found,completed,,1.6,4320,1,0,0,0,0,0,0,
+50125991,MI CHOLULITA BELLA,mi cholulita bella,,no_website,,,,,,,,,,,,,,,,,
+50126376,FOOTPRINTS CAFE,footprints cafe,footprintscafenyc.com,eligible,50126376,1,self,ok,menu_candidates_retrieved,completed,,1.6,21911,2,0,0,126,1,1,0,4
+50126563,CHICA & THE DON,chica and the don,chicadon.com,eligible,50126563,1,self,ok,menu_candidates_retrieved,completed,,1.6,9376,3,1,0,31,0,8,0,3
+50126657,KENNEDY CHICKEN,kennedy chicken,,no_website,,,,,,,,,,,,,,,,,
+50126709,FINI PIZZA,fini pizza,finipizza.com,eligible,50126709,1,self,ok,no_menu_links_found,completed,,1.6,725,1,0,0,0,0,0,0,
+50126944,MITR THAI,mitr thai,mitrthainyc.com,eligible,50126944,1,self,ok,menu_candidates_retrieved,completed,,1.6,15940,2,0,0,88,17,5,0,4
+50127142,JERSEY MIKE'S #34083,jersey mikes,jerseymikes.com,eligible,50127142,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50127365,SOFIA PIZZA RESTAURANT,sofia pizza restaurant,sofiapizzabklyn.com,eligible,50127365,1,self,ok,menu_candidates_retrieved,completed,,1.6,34898,2,0,0,250,0,2,0,3
+50127418,BROAD NOSH BAGELS,broad nosh bagels,broadnosh.com,eligible,50127418,1,self,ok,external_platform_found,completed,,1.6,3787,1,0,0,14,0,0,0,3
+50127525,CHINA ONE,china one,,no_website,,,,,,,,,,,,,,,,,
+50127881,MIMOZA CAFE,mimoza cafe,mimozacafe.com,eligible,50127881,1,self,ok,menu_candidates_retrieved,completed,,1.6,3251,2,0,0,32,1,4,0,4
+50128117,LE CAFE COFFEE,le cafe coffee,lecafecoffee.com,eligible,50128117,1,self,ok,menu_candidates_retrieved,completed,,1.6,4900,2,0,0,21,0,1,0,3
+50128269,LCZAW RESTAURANT,lczaw restaurant,,no_website,,,,,,,,,,,,,,,,,
+50128325,THE ARMORY,the armory,thearmorybk.com,eligible,50128325,1,self,ok,menu_candidates_retrieved,completed,,1.6,26693,4,0,0,34,5,8,0,4
+50128394,LADY WONG PATISSERIE,lady wong patisserie,ladywong.com,eligible,50128394,1,self,ok,menu_candidates_retrieved,completed,,1.6,22109,2,0,0,15,12,6,0,4
+50128475,TRADITAS PIZZA,traditas pizza,traditaspizza.com,eligible,50128475,1,self,ok,menu_candidates_retrieved,completed,,1.6,17825,4,0,0,160,6,0,0,4
+50128523,JAIRO & ANTHONY GROCERY DELI,jairo and anthony grocery deli,,no_website,,,,,,,,,,,,,,,,,
+50128548,VANILLA GORILLA CAFE,vanilla gorilla cafe,vanillagorillacafe.com,eligible,50128548,1,self,ok,menu_candidates_retrieved,completed,,1.6,29519,9,0,0,182,0,0,0,3
+50128726,LA BAGEL DELIGHT,la bagel delight,getsauce.com,eligible,50128726,1,self,ok,no_menu_links_found,completed,,1.6,5467,1,0,0,0,0,0,0,
+50128764,RUNNING KIDS,running kids,,not_own_site,,,,,,,,,,,,,,,,,
+50128781,WOK WOK RESTAURANT,wok wok restaurant,,no_website,,,,,,,,,,,,,,,,,
+50128843,GOOD THANKS,good thanks,goodthanksnyc.com,eligible,50128843,1,self,ok,menu_candidates_retrieved,completed,,1.6,20283,3,0,0,112,5,0,0,4
+50128978,LA CABANA PERUANA,la cabana peruana,,no_website,,,,,,,,,,,,,,,,,
+50128995,PEAKY BARISTA,peaky barista,pickybarista.com,eligible,50128995,1,self,ok,menu_candidates_retrieved,completed,,1.6,12106,3,0,3,62,2,2,0,4
+50129368,THE MULBERRY,the mulberry,themulberrybar.com,eligible,50129368,1,self,ok,external_platform_found,completed,,1.6,2090,1,0,0,9,0,0,0,3
+50129420,SUSHI & CO,sushi and,sushinco.com,eligible,50095141,2,group,ok,menu_candidates_retrieved,completed,,1.6,7410,3,0,0,4,0,2,0,3
+50129502,8-BIT BITES,8 bit bites,8bitbitesusa.com,eligible,50129502,1,self,ok,menu_candidates_retrieved,completed,,1.6,114341,9,0,0,328,0,6,0,3
+50129583,CANTINA 138,cantina 138,138bk.com,eligible,50129583,1,self,ok,no_menu_links_found,completed,,1.6,777,1,0,0,0,0,0,0,
+50129800,GINGER ROOT,ginger root,beacons.ai,eligible,50129800,1,self,http_403,homepage_inaccessible,not_evaluated,http_403,1.6,0,0,,,,,,,
+50129812,N BAKERY,n bakery,,not_own_site,,,,,,,,,,,,,,,,,
+50129833,ANDY'S RESTAURANT,andys restaurant,andysrestaurantnyc.com,eligible,50129833,1,self,ok,no_menu_links_found,completed,,1.6,101,1,0,0,0,0,0,0,
+50130106,CARVEL CINNABON,carvel cinnabon,getsauce.com,eligible,50130106,1,self,ok,no_menu_links_found,completed,,1.6,5584,1,0,0,6,0,0,0,3
+50130211,GREEN MANDALA,green mandala,greenmandala.us,eligible,50130211,1,self,ok,menu_candidates_retrieved,completed,,1.6,25064,2,0,0,88,10,0,0,4
+50130364,HAGS,hags,hagsnyc.com,eligible,50130364,1,self,ok,external_platform_found,completed,,1.6,1365,1,0,0,0,0,0,0,
+50130382,SEA PEARL LOUNGE & BAR,sea pearl lounge and bar,seapearlnyc.com,eligible,50130382,1,self,ok,menu_candidates_retrieved,completed,,1.6,25254,5,0,0,155,0,0,0,3
+50130428,TACO BELL,taco bell,tacobell.com,eligible,50092128,3,group,ok,menu_candidates_retrieved,completed,,1.6,9401,3,0,0,6,0,0,0,3
+50130521,SHAKE SHACK,shake shack,shakeshack.com,eligible,50130521,1,self,ok,menu_candidates_retrieved,completed,,1.6,8951,4,0,0,1,0,0,0,3
+50130528,KNAPP ST PIZZA II,knapp st pizza ii,knapppizza2ofbrooklyn.com,eligible,50130528,1,self,ok,menu_candidates_retrieved,completed,,1.6,301727,9,0,0,2479,8,0,0,4
+50130649,MADMAN ESPRESSO,madman espresso,getsauce.com,eligible,50130649,1,self,ok,no_menu_links_found,completed,,1.6,6104,1,0,0,5,0,2,0,3
+50130705,7TH STREET BURGER,7th street burger,7thstreetburger.com,eligible,50130705,1,self,ok,no_menu_links_found,completed,,1.6,2998,1,1,2,9,2,3,1,4
+50130710,SET CLUB,set club,relatedrentals.com,eligible,50130710,1,self,ok,menu_candidates_retrieved,completed,,1.6,30746,3,0,0,2,0,0,0,3
+50130783,BONNIE'S GRILL,bonnies grill,eatatbonnies.com,eligible,50130783,1,self,ok,menu_candidates_retrieved,completed,,1.6,12368,9,0,0,89,2,5,0,4
+50130871,SAMMY L COFFEE,sammy l coffee,chowbus.com,eligible,50130871,1,self,ok,no_menu_links_found,completed,,1.6,6946,1,0,0,80,0,0,0,3
+50131128,IRVING FARM COFFEE ROASTER,irving farm coffee roaster,irvingfarm.com,eligible,50131128,1,self,ok,menu_candidates_retrieved,completed,,1.6,22388,4,0,0,17,0,0,0,3
+50131193,AUBI & RAMSA,aubi and ramsa,aubiramsa.com,eligible,50131193,1,self,ok,menu_candidates_retrieved,completed,,1.6,5841,2,0,4,54,0,2,0,4
+50131308,COFFEE BAR / ATRIUM,coffee bar atrium,bbg.org,eligible,50131308,1,self,ok,menu_candidates_retrieved,completed,,1.6,59638,6,2,0,25,1,15,0,4
+50131346,ZHONG YUE,zhong yue,zhongyueny.com,eligible,50131346,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50131350,FIVE IRON GOLF,five iron golf,fiveirongolf.com,eligible,50131350,1,self,ok,menu_candidates_retrieved,completed,,1.6,8639,2,0,0,2,0,0,0,3
+50131459,BRASSERIE COGNAC,brasserie cognac,brasseriecognac.com,eligible,50131459,1,self,ok,menu_candidates_retrieved,completed,,1.6,33837,6,0,0,312,0,0,0,3
+50131647,THE WALLACE LOUNGE,the wallace lounge,thewallace.com,eligible,50131647,1,self,ok,menu_candidates_retrieved,completed,,1.6,9007,2,0,0,25,3,3,0,4
+50131745,ANNIE'S KITCHEN,annies kitchen,anniesk.com,eligible,50131745,1,self,ok,menu_candidates_retrieved,completed,,1.6,14982,9,0,0,17,3,2,0,4
+50131896,DOMINOS,dominos,dominos.com,eligible,50013454,6,group,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50131904,NAGO CAFE,nago cafe,nago416.com,eligible,50131904,1,self,ok,no_menu_links_found,completed,,1.6,1669,1,0,0,0,0,0,0,
+50132011,TEAMAKERS,teamakers,teamakersnyc.com,eligible,50132011,2,self,ok,no_menu_links_found,completed,,1.6,1033,1,0,0,9,0,0,0,3
+50132043,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+50132085,KASHMIR 9,kashmir 9,,no_website,,,,,,,,,,,,,,,,,
+50132240,SUNDAES BEST,sundaes best,sundaesbestny.com,eligible,50132240,1,self,ok,no_menu_links_found,completed,,1.6,4264,1,0,0,10,0,0,0,3
+50132287,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+50132396,DUGOUTBX - YANKEE STADIUM,dugoutbx yankee stadium,dugoutbronx.com,eligible,50132396,1,self,ok,menu_candidates_retrieved,completed,,1.6,5514,3,0,0,3,0,0,0,3
+50132402,ALFONSO'S CANTINA RESTAURANT,alfonsos cantina restaurant,alfonsoscantina.com,eligible,50132402,1,self,ok,menu_candidates_retrieved,completed,,1.6,11088,3,0,0,55,0,0,0,3
+50133336,BB.Q CHICKEN,bb q chicken,bbqchicken.com,eligible,50133336,1,self,ok,menu_candidates_retrieved,completed,,1.6,23555,4,1,0,522,0,0,8,3
+50133387,POTBELLY,potbelly,potbelly.com,eligible,50133387,1,self,ok,menu_links_unavailable,completed,,1.6,3920,1,0,0,11,0,0,0,3
+50133454,HAPPY TUNA,happy tuna,happytuna.com,eligible,50133454,1,self,ok,menu_candidates_retrieved,completed,,1.6,15824,3,0,0,207,40,20,0,4
+50133508,BITES OF XI'AN,bites of xian,mealkeyway.com,eligible,50133508,1,self,ok,no_menu_links_found,completed,,1.6,2932,1,0,0,4,0,0,0,3
+50133519,CHARMAINE'S CAKE BOUTIQUE,charmaines cake boutique,charmainescakeboutique.square.site,eligible,50133519,1,self,ok,external_platform_found,completed,,1.6,2875,1,0,0,0,0,0,0,
+50133694,ANGELO'S DELI,angelos deli,,no_website,,,,,,,,,,,,,,,,,
+50133884,SHAURMA FACTORY,shaurma factory,google.com,eligible,50133884,1,self,ok,menu_candidates_retrieved,completed,,1.6,726,2,0,0,0,0,0,0,0
+50134032,LUCIA PIZZA,lucia pizza,luciabayside.com,eligible,50134032,1,self,ok,menu_candidates_retrieved,completed,,1.6,11821,3,0,0,90,0,0,0,3
+50134087,KITARO,kitaro,kitarosushitogo.com,eligible,50134087,1,self,ok,no_menu_links_found,completed,,1.6,840,1,0,0,0,0,0,0,
+50134359,BAO & PANCAKE,bao and pancake,,no_website,,,,,,,,,,,,,,,,,
+50134377,LAS TRES,las tres,lastresrestaraunt.com,eligible,50134377,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50134573,WEN ZHOU FOOD INC.,wen zhou food,,no_website,,,,,,,,,,,,,,,,,
+50134849,DELTA SKY CLUB,delta sky club,delta.com,eligible,50134849,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50134918,GREGORY'S COFFEE,gregorys coffee,gregoryscoffee.com,eligible,50134918,1,self,ok,menu_candidates_retrieved,completed,,1.6,22349,2,0,0,138,2,17,0,4
+50134983,BAYA BAR,baya bar,bayabar.com,eligible,50134983,1,self,ok,menu_candidates_retrieved,completed,,1.6,18807,3,0,54,109,0,3,0,4
+50135011,CANTARITOS MEXICAN RESTAURANT,cantaritos mexican restaurant,,no_website,,,,,,,,,,,,,,,,,
+50135016,BAY RIDGE HOUSE OF WINGS,bay ridge house of wings,houseofwingsnyc.com,eligible,50135016,1,self,ok,menu_links_unavailable,completed,,1.6,5497,1,0,0,5,0,0,0,3
+50135195,MODERN COFFEE HOUSE,modern coffee house,,no_website,,,,,,,,,,,,,,,,,
+50135336,POPEYES,popeyes,popeyes.com,eligible,40523865,8,group,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+50135609,TAIM MEDITERRANEAN KITCHEN,taim mediterranean kitchen,taimkitchen.com,eligible,50135609,1,self,ok,menu_candidates_retrieved,completed,,1.6,6723,3,0,0,8,1,3,0,4
+50135749,THE LAURELS,the laurels,thelaurelsnyc.com,eligible,50135749,1,self,ok,menu_candidates_retrieved,completed,,1.6,16842,3,1,1,79,8,1,0,4
+50135939,SAPORI RISTORANTE,sapori ristorante,saporiristorantesi.com,eligible,50135939,1,self,ok,menu_candidates_retrieved,completed,,1.6,1525,2,0,0,0,0,0,0,0
+50136133,TERRA MEDITERRANIA,terra mediterrania,terra-ny.com,eligible,50136133,1,self,ok,menu_candidates_retrieved,completed,,1.6,25981,4,0,0,160,0,1,0,3
+50137101,CAVA,cava,cava.com,eligible,50088736,2,group,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50137285,MARKO'S PIZZERIA,markos pizzeria,markospizzeria.com,eligible,50137285,1,self,ok,menu_candidates_retrieved,completed,,1.6,3036,2,0,0,20,0,0,0,3
+50137592,GOOD SUGAR,good sugar,ilovegoodsugar.com,eligible,50137592,1,self,ok,menu_candidates_retrieved,completed,,1.6,39247,9,0,5,58,16,12,0,4
+50137991,PLANTSHED,plantshed,plantshed.com,eligible,50137991,1,self,ok,menu_candidates_retrieved,completed,,1.6,28122,2,0,0,0,0,0,0,0
+50138381,LOS MANGOS BAR & GRILL,los mangos bar and grill,,no_website,,,,,,,,,,,,,,,,,
+50138666,THE WEDDING EXPERIENCE,the wedding experience,,not_own_site,,,,,,,,,,,,,,,,,
+50138796,SUSHI KAI,sushi kai,,no_website,,,,,,,,,,,,,,,,,
+50138798,PREMIER DELI CAFE,premier deli cafe,premierdelicafe.com,eligible,50138798,1,self,ok,no_menu_links_found,not_evaluated,no_readable_text,1.6,0,1,,,,,,,
+50138927,DOMINO'S,dominos,dominos.com,eligible,50013454,6,group,ok,menu_candidates_retrieved,completed,,1.6,65195,9,0,0,177,19,0,0,4
+50138986,STAFILI,stafili,stafiliwinecafe.com,eligible,50138986,1,self,ok,menu_candidates_retrieved,completed,,1.6,39312,7,0,0,107,0,0,0,3
+50139067,CHICKEN SPOT,chicken spot,chickenspotny.com,eligible,50139067,1,self,ok,menu_candidates_retrieved,completed,,1.6,39272,9,0,0,180,0,0,0,3
+50139115,TABOGA,taboga,,no_website,,,,,,,,,,,,,,,,,
+50139138,WAHI DINER,wahi diner,wahidiner.com,eligible,50139138,1,self,ok,menu_candidates_retrieved,completed,,1.6,18192,3,0,0,169,0,1,0,3
+50139260,DON KITCHEN,don kitchen,makeitbutter.com,eligible,50139260,1,self,ok,no_menu_links_found,completed,,1.6,1980,1,0,0,12,0,0,0,3
+50139267,ELENI'S GOODS,elenis goods,elenisgoods.com,eligible,50139267,1,self,ok,menu_candidates_retrieved,completed,,1.6,8697,3,0,0,25,0,4,0,3
+50139289,RAFAELIS PALACE,rafaelis palace,chefrafaeli.com,eligible,50139289,1,self,ok,menu_candidates_retrieved,completed,,1.6,2467,1,0,0,0,0,0,0,0
+50139393,T-SQUARED SOCIAL,t squared social,tsquaredsocial.com,eligible,50139393,1,self,ok,external_platform_found,completed,,1.6,3534,1,0,0,0,0,0,0,
+50139802,DAO PALATE,dao palate,,no_website,,,,,,,,,,,,,,,,,
+50140113,WONG SUN HING LUNG,wong sun hing lung,,no_website,,,,,,,,,,,,,,,,,
+50140121,UNTABLE,untable,untablebrooklyn.com,eligible,50140121,1,self,ok,menu_candidates_retrieved,completed,,1.6,42710,5,2,3,53,23,12,0,4
+50140443,JAMAICAN FLAVORS,jamaican flavors,jamaicanflavors.com,eligible,50140443,1,self,ok,menu_candidates_retrieved,completed,,1.6,6132,3,0,0,19,0,3,0,3
+50140575,POKEBAB,pokebab,getsauce.com,eligible,50140575,1,self,ok,no_menu_links_found,completed,,1.6,5265,1,0,0,0,0,0,0,
+50140770,JOYPOT,joypot,mealkeyway.com,eligible,50140770,1,self,ok,no_menu_links_found,completed,,1.6,486,1,0,0,0,0,0,0,
+50140795,SONIC,sonic,sonicdrivein.com,eligible,50140795,1,self,ok,menu_candidates_retrieved,completed,,1.6,36531,4,0,0,4,0,0,0,3
+50140903,FLORIDITA RESTAURANT,floridita restaurant,floriditanyc.com,eligible,50140903,1,self,ok,menu_candidates_retrieved,completed,,1.6,14621,4,0,0,56,0,0,0,3
+50141018,NERD BE COOL,nerd be cool,nerdbecool.com,eligible,50141018,1,self,ok,no_menu_links_found,completed,,1.6,183,1,0,0,0,0,0,0,
+50141131,MARIACHI MEXICAN CANTINA,mariachi mexican cantina,mariachimexicancantina.com,eligible,50141131,1,self,ok,menu_candidates_retrieved,completed,,1.6,1262,2,0,0,0,0,0,0,0
+50141282,TACOS FULTON,tacos fulton,ilacfiyati.org,eligible,50141282,1,self,ok,no_menu_links_found,completed,,1.6,2682,1,0,0,0,0,0,0,
+50141310,CAFE AROMA,cafe aroma,cafeadora.com,eligible,50141310,1,self,ok,menu_candidates_retrieved,completed,,1.6,34360,2,0,0,103,0,0,0,3
+50141490,MUNCH N' GRUB CHICKEN,munch n grub chicken,,no_website,,,,,,,,,,,,,,,,,
+50141494,TOYAMA CUISINE,toyama cuisine,toyamajapanese.com,eligible,50141494,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50141844,FRESH HOT J PIZZA,fresh hot j pizza,getsauce.com,eligible,50141844,1,self,ok,no_menu_links_found,completed,,1.6,5451,1,0,0,0,0,0,0,
+50142436,TEAMAKERS,teamakers,teamakersnyc.com,eligible,50132011,2,group,ok,no_menu_links_found,completed,,1.6,1033,1,0,0,9,0,0,0,3
+50142631,TORNADO CREPES,tornado crepes,tornadocrepeny.com,eligible,50142631,1,self,ok,no_menu_links_found,completed,,1.6,1119,1,0,0,2,0,0,0,3
+50142811,IZAYAKA NONAME,izayaka noname,nonameus.com,eligible,50142811,1,self,ok,menu_candidates_retrieved,completed,,1.6,12894,2,0,0,108,10,14,0,4
+50142884,LA CHOZA DEL GORDO,la choza del gordo,,no_website,,,,,,,,,,,,,,,,,
+50143078,CHASE SAPPHIRE LOUNGE,chase sapphire lounge,chase.com,eligible,50143078,1,self,ok,no_menu_links_found,completed,,1.6,19949,1,0,0,0,0,0,0,
+50143206,RED CHACONIA CAFE,red chaconia cafe,,no_website,,,,,,,,,,,,,,,,,
+50143468,YOZI,yozi,,no_website,,,,,,,,,,,,,,,,,
+50143567,GATHER,gather,letsgatherandplay.com,eligible,50143567,1,self,ok,menu_candidates_retrieved,completed,,1.6,4334,2,0,0,39,0,0,0,3
+50143594,425 PARK,425 park,425parkrestaurant.com,eligible,50143594,1,self,ok,menu_candidates_retrieved,completed,,1.6,30095,9,0,0,162,2,1,0,4
+50143662,ROMEO'S,romeos,romeosnyc.com,eligible,50143662,1,self,ok,menu_candidates_retrieved,completed,,1.6,3693,2,0,0,0,0,1,0,2
+50143985,PANUOZZO,panuozzo,,no_website,,,,,,,,,,,,,,,,,
+50144219,SUSHI & BENTO BY MR. LIM / THE SLING BAR,sushi and bento by mr lim the sling bar,sushiandbentobymrlim.com,eligible,50144219,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50144230,MOKAFE,mokafe,mymokafe.com,eligible,50144230,1,self,ok,no_menu_links_found,completed,,1.6,8607,1,0,0,0,0,0,0,
+50144714,AYA SUSHI,aya sushi,ayasushinewyork.com,eligible,50144714,1,self,ok,menu_candidates_retrieved,completed,,1.6,228216,9,0,0,2248,0,0,0,3
+50144846,CAFE JOYEUX,cafe joyeux,cafejoyeux.com,eligible,50144846,1,self,ok,menu_candidates_retrieved,completed,,1.6,10415,2,0,0,0,0,0,0,0
+50145159,LUZZO'S,luzzos,,no_website,,,,,,,,,,,,,,,,,
+50145396,WARREN STREET BAR & RESTAURANT,warren street bar and restaurant,firmdalehotels.com,eligible,50145396,1,self,ok,menu_candidates_retrieved,completed,,1.6,36480,9,0,0,111,56,81,0,4
+50145413,SEAMORHEN II,seamorhen ii,,no_website,,,,,,,,,,,,,,,,,
+50145562,LAS MARGARITAS,las margaritas,lasmargaritasbr.com,eligible,50145562,1,self,ok,menu_candidates_retrieved,completed,,1.6,19460,3,0,0,74,0,0,0,3
+50145574,PATSON BAGEL PLUS,patson bagel plus,bagelsplusny.com,eligible,50145574,1,self,ok,no_menu_links_found,completed,,1.6,3777,1,0,0,30,0,0,0,3
+50145655,GREEK KITCHEN,greek kitchen,greekkitchen.nyc,eligible,50145655,1,self,ok,menu_candidates_retrieved,completed,,1.6,16163,3,0,0,75,0,0,0,3
+50145771,LUCKY TIGER NYC,lucky tiger nyc,luckytigernyc.com,eligible,50145771,1,self,ok,menu_candidates_retrieved,completed,,1.6,18665,5,0,0,103,0,15,0,3
+50145985,FRED'S,freds,fredsnyc.com,eligible,50145985,1,self,ok,menu_candidates_retrieved,completed,,1.6,42925,6,0,0,309,35,23,0,4
+50145990,OTANI,otani,otaniatnassau.com,eligible,50145990,1,self,ok,menu_candidates_retrieved,completed,,1.6,23007,3,0,0,239,0,0,0,3
+50146114,CAFE D'ANVERS/MOJO DESSERTS,cafe danvers mojo desserts,cafedanversnyc.com,eligible,50146114,1,self,ok,menu_candidates_retrieved,completed,,1.6,14385,2,0,0,22,0,2,0,3
+50146134,PRET A MANGER,pret a manger,pret.com,eligible,50146134,1,self,ok,menu_candidates_retrieved,completed,,1.6,22846,9,0,1,46,0,17,0,4
+50146361,CARAVAN UYGHUR CUISINE,caravan uyghur cuisine,caravanuyghur.com,eligible,50146361,1,self,ok,no_menu_links_found,completed,,1.6,385,1,0,0,0,0,0,0,
+50146373,SHERDOR BURGERS AND SAUSAGES,sherdor burgers and sausages,sherdorburgers.com,eligible,50146373,1,self,ok,no_menu_links_found,completed,,1.6,692,1,0,0,0,0,0,0,
+50146637,MANNAN BAKERY,mannan bakery,,no_website,,,,,,,,,,,,,,,,,
+50147250,SWEET BAMBOO 2,sweet bamboo 2,thesweetbamboo.com,eligible,50147250,1,self,ok,menu_candidates_retrieved,completed,,1.6,6047,3,0,0,0,0,0,0,0
+50147528,RETRO PIZZA,retro pizza,retropizzaditmars.com,eligible,50147528,1,self,ok,menu_candidates_retrieved,completed,,1.6,11659,1,0,0,77,0,0,0,3
+50147704,GALLEGO SEAFOOD,gallego seafood,,no_website,,,,,,,,,,,,,,,,,
+50148126,LA ROJA DE CHILE RESTAURANT & BAKERY,la roja de chile restaurant and bakery,larojadetodosny.com,eligible,50148126,1,self,ok,menu_candidates_retrieved,completed,,1.6,52027,4,0,0,3,0,1,0,3
+50148320,BUCK-IT SPORTS BAR AND LATIN GRILL,buck it sports bar and latin grill,buck-it-bar.com,eligible,50148320,1,self,ok,menu_candidates_retrieved,completed,,1.6,2495,2,0,0,0,0,0,0,0
+50148468,PLAYA BOWLS,playa bowls,playabowls.com,eligible,50148468,1,self,ok,menu_candidates_retrieved,completed,,1.6,50486,9,2,3,163,80,68,4,4
+50148758,HIP HOP BURGER NYC,hip hop burger nyc,hiphopburger.com,eligible,50148758,1,self,ok,menu_candidates_retrieved,completed,,1.6,7919,2,0,0,30,0,3,0,3
+50148904,SIP & SIZZLE,sip and sizzle,,no_website,,,,,,,,,,,,,,,,,
+50149236,BEEF BERGUR,beef bergur,,no_website,,,,,,,,,,,,,,,,,
+50149460,COCOA STORE NYC,cocoa store nyc,cocoastore.com,eligible,50149460,1,self,ok,menu_candidates_retrieved,completed,,1.6,23829,9,0,2,120,0,0,0,4
+50149901,ESSE TACO,esse taco,essetaco.com,eligible,50149901,1,self,ok,menu_candidates_retrieved,completed,,1.6,3221,2,0,0,12,0,0,0,3
+50150032,CAFETERIA,cafeteria,lejardinsurmadison.com,eligible,50150032,1,self,ok,no_menu_links_found,completed,,1.6,984,1,0,0,0,0,0,0,
+50150121,TOP NOTCH SUSHI,top notch sushi,topnotchsushiny.com,eligible,50150121,1,self,ok,menu_candidates_retrieved,completed,,1.6,16459,2,0,0,185,0,1,0,3
+50150277,THE MET MUSEUM - PETRIE COURT CAFE,the met museum petrie court cafe,metmuseum.org,eligible,50150277,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50150383,BUDDA KITCHEN & BAR,budda kitchen and bar,buddakitchenbar.com,eligible,50150383,1,self,ok,menu_candidates_retrieved,completed,,1.6,15254,7,0,0,120,0,0,0,3
+50150527,DAI HACHI,dai hachi,daihachiny.com,eligible,50150527,1,self,ok,menu_candidates_retrieved,completed,,1.6,22200,2,1,0,221,1,0,0,4
+50150729,KENNEDY FRIED CHICKEN,kennedy fried chicken,,no_website,,,,,,,,,,,,,,,,,
+50150948,FORGIONE,forgione,marcforgione.com,eligible,50150948,1,self,ok,menu_candidates_retrieved,completed,,1.6,5060,2,0,0,10,0,1,0,3
+50151074,XI'AN FAMOUS FOODS,xian famous foods,xianfoods.com,eligible,50151074,1,self,ok,menu_candidates_retrieved,completed,,1.6,12246,2,0,0,46,0,5,0,3
+50151184,TINY TAPAS & BITES,tiny tapas and bites,tinytapasnyc.com,eligible,50151184,1,self,ok,menu_candidates_retrieved,completed,,1.6,21081,3,5,1,91,0,8,1,4
+50151235,FLAME ASIAN BISTRO,flame asian bistro,flamenyc.com,eligible,50151235,1,self,ok,menu_candidates_retrieved,completed,,1.6,25101,2,1,0,269,0,1,0,3
+50151425,BAROUK LEBANESE CUISINE,barouk lebanese cuisine,,no_website,,,,,,,,,,,,,,,,,
+50151939,QAHWAH HOUSE,qahwah house,qahwahhouse.com,eligible,50151939,1,self,ok,menu_candidates_retrieved,completed,,1.6,43060,9,0,0,35,0,0,0,3
+50152121,PREM THAI RESTAURANT & NOODLE BAR,prem thai restaurant and noodle bar,premthainyc.com,eligible,50152121,1,self,ok,menu_candidates_retrieved,completed,,1.6,17740,3,1,1,101,17,19,0,4
+50152293,CORONA NUTRITION,corona nutrition,,no_website,,,,,,,,,,,,,,,,,
+50152324,MODERN BREAD AND BAGEL,modern bread and bagel,modernbreadandbagel.com,eligible,50152324,1,self,ok,menu_candidates_retrieved,completed,,1.6,33695,6,0,0,68,37,7,0,4
+50152388,UPIN BAKERY,upin bakery,upinbakery.com,eligible,50152388,1,self,ok,no_menu_links_found,completed,,1.6,1532,1,0,0,1,0,0,0,3
+50152821,EDWARD LUNCH & RESTAURANT,edward lunch and restaurant,,no_website,,,,,,,,,,,,,,,,,
+50152960,YAWDIE Q,yawdie q,yawdieq.com,eligible,50152960,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50153521,MAY CHUN GARDEN,may chun garden,,no_website,,,,,,,,,,,,,,,,,
+50153533,STARBUCKS COFFEE # 78555,starbucks coffee,,no_website,,,,,,,,,,,,,,,,,
+50153853,KITH TREATS,kith treats,kith.com,eligible,50153853,1,self,ok,menu_candidates_retrieved,completed,,1.6,266787,9,0,0,143,32,13,0,4
+50154019,CREAM N TINGS,cream n tings,icecreamntings.com,eligible,50154019,1,self,ok,no_menu_links_found,not_evaluated,no_readable_text,1.6,0,1,,,,,,,
+50154232,LA CARRETA SPORTS BAR,la carreta sports bar,,no_website,,,,,,,,,,,,,,,,,
+50154277,BLACK IRIS,black iris,blackirisny.com,eligible,50154277,1,self,ok,menu_candidates_retrieved,completed,,1.6,13976,2,0,0,48,0,2,0,3
+50154400,Hot Fresh Pizza,hot fresh pizza,,no_website,,,,,,,,,,,,,,,,,
+50154607,YAHO SUSHI,yaho sushi,yahosushi.com,eligible,50154607,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50154876,NIZUC,nizuc,talaverany.com,eligible,50154876,1,self,ok,menu_candidates_retrieved,completed,,1.6,19753,3,0,0,84,3,0,0,4
+50155051,DOS TOROS TAQUERIA,dos toros taqueria,dostoros.com,eligible,50155051,1,self,ok,menu_candidates_retrieved,completed,,1.6,11760,3,0,0,7,0,4,1,3
+50155128,LEVANT,levant,levantnyc.com,eligible,50155128,1,self,ok,external_platform_found,completed,,1.6,1522,1,0,0,0,0,0,0,
+50155358,OPERA CAFE,opera cafe,operacafelounge.com,eligible,50155358,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50155643,COZY ON THE SLOPE,cozy on the slope,cozyontheslope.com,eligible,50155643,1,self,ok,no_menu_links_found,completed,,1.6,936,1,0,0,0,0,0,0,
+50155939,LOS MUNCHIES,los munchies,losmunchiesnyc.com,eligible,50155939,1,self,ok,menu_candidates_retrieved,completed,,1.6,65102,8,0,0,217,0,0,0,3
+50155962,WENDYS,wendys,wendys.com,eligible,50155962,2,self,ok,menu_candidates_retrieved,completed,,1.6,33502,6,0,0,45,0,0,0,3
+50155963,BURMESE HARP,burmese harp,toast.site,eligible,50155963,1,self,ok,menu_candidates_retrieved,completed,,1.6,22745,8,0,0,61,0,0,0,3
+50156042,WENDY'S,wendys,wendys.com,eligible,50155962,2,group,ok,menu_candidates_retrieved,completed,,1.6,33502,6,0,0,45,0,0,0,3
+50156260,CHINESE SAUERKRAUT FISH,chinese sauerkraut fish,naigesuancaiyuny.com,eligible,50156260,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50156274,GYRO MANIA,gyro mania,,no_website,,,,,,,,,,,,,,,,,
+50156309,EVERCORE #17984,evercore,evercore.com,eligible,50156309,1,self,ok,menu_candidates_retrieved,completed,,1.6,31096,4,0,0,0,0,4,0,2
+50156465,NEW HONG KONG,new hong kong,hongkongbrooklyn.com,eligible,50156465,1,self,ok,no_menu_links_found,completed,,1.6,10886,1,0,0,71,0,0,0,3
+50156803,KFC,kfc,kfc.com,eligible,50156803,1,self,ok,no_menu_links_found,completed,,1.6,8051,1,0,0,4,0,0,0,3
+50158081,THE MANNER,the manner,hyatt.com,eligible,50158081,1,self,http_429,homepage_inaccessible,not_evaluated,http_429,1.6,0,0,,,,,,,
+50158096,POLLO CAMPERO,pollo campero,campero.com,eligible,50158096,1,self,ok,menu_candidates_retrieved,completed,,1.6,4427,3,0,0,3,0,0,0,3
+50158097,APU KENNEDY FRIED CHICKEN,apu kennedy fried chicken,,no_website,,,,,,,,,,,,,,,,,
+50158108,QIAO XLB,qiao xlb,mealkeyway.com,eligible,50158108,1,self,ok,no_menu_links_found,completed,,1.6,2626,1,0,0,7,0,0,0,3
+50158112,BORA BORA SMOOTHIE CAFE,bora bora smoothie cafe,boraborausa.com,eligible,50158112,1,self,ok,menu_candidates_retrieved,completed,,1.6,14682,3,0,0,88,1,1,0,4
+50158114,GNOCCHI ON 9TH,gnocchi on 9th,gnocchinyc.com,eligible,50158114,1,self,ok,menu_candidates_retrieved,completed,,1.6,30293,4,0,5,96,24,29,4,4
+50158183,SULTAN,sultan,sultannyc.com,eligible,50158183,1,self,ok,menu_candidates_retrieved,completed,,1.6,18237,6,0,0,92,0,1,0,3
+50158387,KORA,kora,fromkora.com,eligible,50158387,1,self,ok,menu_candidates_retrieved,completed,,1.6,8734,3,0,2,35,2,2,0,4
+50158858,LA TORRETTA PIZZERIA,la torretta pizzeria,latorrettapizzeria.com,eligible,50158858,1,self,ok,no_menu_links_found,completed,,1.6,20250,1,0,0,119,1,0,0,4
+50159439,Cici's Kitchen,cicis kitchen,cecisny.com,eligible,50159439,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50159478,HALAL BROS GRILL,halal bros grill,halalbrosgrill.net,eligible,50159478,1,self,ok,menu_candidates_retrieved,completed,,1.6,36067,7,0,0,109,0,0,0,3
+50159498,PARTEA XP WILLIAMSBURG,partea xp williamsburg,partea-nyc.com,eligible,50159498,1,self,ok,menu_candidates_retrieved,completed,,1.6,19652,3,0,7,160,62,0,0,4
+50159714,RED CHILLI,red chilli,redchillinyc.com,eligible,50159714,1,self,ok,menu_candidates_retrieved,completed,,1.6,37674,3,0,0,210,0,16,0,3
+50159834,THE DUO,the duo,chowbus.com,eligible,50159834,1,self,ok,no_menu_links_found,completed,,1.6,7096,1,0,0,33,0,1,0,3
+50160057,LE PETIT PECHEUR,le petit pecheur,lepetitpecheurnyc.com,eligible,50160057,1,self,ok,menu_candidates_retrieved,completed,,1.6,8166,3,0,0,23,0,0,0,3
+50160082,GIGI'S BAKERY 86,gigis bakery 86,,not_own_site,,,,,,,,,,,,,,,,,
+50160401,TERIYAKI 99,teriyaki 99,teriyaki99ny.com,eligible,50160401,1,self,ok,no_menu_links_found,completed,,1.6,866,1,0,0,0,0,0,0,
+50160551,AYAT NYC,ayat nyc,ayatnyc.com,eligible,50160551,1,self,ok,menu_candidates_retrieved,completed,,1.6,18614,3,0,0,54,3,4,0,4
+50160578,WINGSTOP,wingstop,wingstop.com,eligible,50160578,2,self,ok,menu_candidates_retrieved,completed,,1.6,28553,8,0,0,3,0,0,0,3
+50160581,MELI ESTIATORIO,meli estiatorio,meli-estiatorio.com,eligible,50160581,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50160728,ARMANI RISTORANTE,armani ristorante,armani.com,eligible,50160728,1,self,ok,menu_candidates_retrieved,completed,,1.6,7073,3,0,0,0,0,0,0,0
+50160852,DUNKIN DONUTS,dunkin donuts,dunkindonuts.com,eligible,50160852,1,self,ok,menu_candidates_retrieved,completed,,1.6,26970,4,0,0,13,0,0,0,3
+50160880,LITTLE ULUH,little uluh,littleuluh.com,eligible,50160880,1,self,ok,menu_candidates_retrieved,completed,,1.6,3021,2,0,0,18,0,0,0,3
+50160957,WIMPY'S,wimpys,,no_website,,,,,,,,,,,,,,,,,
+50160975,BLUE BLOSSOM,blue blossom,blue-blossomny.com,eligible,50160975,1,self,ok,menu_candidates_retrieved,completed,,1.6,17798,5,0,0,89,11,16,0,4
+50161059,Xolo Mexican Grill,xolo mexican grill,xolomexgrill.com,eligible,50161059,1,self,ok,no_menu_links_found,completed,,1.6,2940,1,0,0,0,0,1,0,2
+50161155,REALMUTO (Penn Station-across NJ Transit),realmuto penn station across nj transit,realmuto.com,eligible,50161155,1,self,ok,menu_candidates_retrieved,completed,,1.6,6417,3,0,0,35,0,0,0,3
+50161188,TOUS LES JOURS,tous les jours,tljus.com,eligible,50161188,1,self,ok,menu_candidates_retrieved,completed,,1.6,21195,9,0,0,109,0,0,0,3
+50161388,LUNA CAFE & BAKERY,luna cafe and bakery,,no_website,,,,,,,,,,,,,,,,,
+50161460,KALYE NYC,kalye nyc,kalye.com,eligible,50161460,1,self,ok,menu_candidates_retrieved,completed,,1.6,9201,3,0,5,67,13,8,0,4
+50161799,SMASHGRILL,smashgrill,,no_website,,,,,,,,,,,,,,,,,
+50161998,SUPER NICE PIZZA,super nice pizza,supernicepizza.com,eligible,50161998,1,self,ok,external_platform_found,completed,,1.6,6728,1,0,0,15,1,2,0,4
+50162423,KENNEDY CHICKEN & SANDWICHES,kennedy chicken and sandwiches,kennedyfriedchicken.com,eligible,50162423,1,self,http_500,homepage_inaccessible,not_evaluated,http_500,1.6,0,0,,,,,,,
+50162521,CAJUN HALAL PLATTERS,cajun halal platters,halalcajunplatters.com,eligible,50162521,1,self,ok,no_menu_links_found,completed,,1.6,1351,1,0,0,3,0,0,0,3
+50162548,EKO SUYA SPOT,eko suya spot,ekosuyaspot.com,eligible,50162548,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50162617,THE STATION CAFÉ,the station caf,thestationcafe.shop,eligible,50162617,1,self,ok,menu_candidates_retrieved,completed,,1.6,14394,2,0,0,93,1,0,0,4
+50162775,TASTE OF SHANGHAI,taste of shanghai,nycfoodcourt.com,eligible,50162775,1,self,ok,no_menu_links_found,completed,,1.6,1547,1,0,0,0,0,0,0,
+50162920,XIEBAO CRAB HOUSE,xiebao crab house,xiebaousa.com,eligible,50162920,1,self,ok,menu_candidates_retrieved,completed,,1.6,21806,4,1,0,171,0,2,0,3
+50163033,F6232 CCG HOGAN LOVELLS,f6232 ccg hogan lovells,hlc.com,eligible,50163033,1,self,ok,no_menu_links_found,completed,,1.6,5650,1,0,0,0,0,0,0,
+50163156,Soundview Slices NYC,soundview slices nyc,soundviewslicesnyc.com,eligible,50163156,1,self,ok,menu_candidates_retrieved,completed,,1.6,5926,3,0,0,19,0,0,0,3
+50163161,SUPERHET COFFEE,superhet coffee,,not_own_site,,,,,,,,,,,,,,,,,
+50163637,CHOW TIME,chow time,chowtimeny.com,eligible,50163637,1,self,ok,menu_candidates_retrieved,completed,,1.6,25776,9,0,0,102,0,1,0,3
+50163679,THE TEST BREWERY,the test brewery,thetestbrewery.com,eligible,50163679,1,self,ok,external_platform_found,completed,,1.6,678,1,0,0,0,0,0,0,
+50163731,ISOHAMA,isohama,isohamaorder.com,eligible,50163731,1,self,ok,no_menu_links_found,completed,,1.6,1902,1,0,0,3,0,0,0,3
+50164329,COZY NEST CAFE,cozy nest cafe,,no_website,,,,,,,,,,,,,,,,,
+50164363,HEYTEA,heytea,heytea.com,eligible,50164363,1,self,ok,no_menu_links_found,completed,,1.6,37,1,0,0,0,0,0,0,
+50164373,CHOP'T,chopt,choptsalad.com,eligible,50164373,1,self,ok,menu_candidates_retrieved,completed,,1.6,17925,3,0,0,182,5,74,1,4
+50164452,ODA HOUSE,oda house,,no_website,,,,,,,,,,,,,,,,,
+50164505,DUBUHAUS / HOWOO / MUSAEK,dubuhaus howoo musaek,musaek.nyc,eligible,50164505,1,self,ok,menu_candidates_retrieved,completed,,1.6,2503,3,0,0,7,0,0,0,3
+50164564,CREVETTE,crevette,crevettenyc.com,eligible,50164564,1,self,ok,menu_candidates_retrieved,completed,,1.6,3232,3,0,0,1,0,0,0,3
+50164603,LAO CHENG DU,lao cheng du,laochengduny.com,eligible,50164603,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50164680,MAXI'S NOODLE 3,maxis noodle 3,maxisnoodle.com,eligible,50164680,1,self,ok,menu_candidates_retrieved,completed,,1.6,17330,9,0,0,18,0,0,0,3
+50164694,GREENHILL COFFEE,greenhill coffee,,no_website,,,,,,,,,,,,,,,,,
+50164839,Mountain House,mountain house,szechuanmountainhouse.com,eligible,50164839,1,self,ok,menu_candidates_retrieved,completed,,1.6,14702,2,0,0,66,0,0,0,3
+50165240,ALEX CAFE & DELI,alex cafe and deli,alexcafedeli.com,eligible,50165240,1,self,ok,no_menu_links_found,completed,,1.6,2113,1,0,0,8,0,0,0,3
+50165431,AL BADAWI,al badawi,albadawinyc.com,eligible,50165431,1,self,ok,external_platform_found,completed,,1.6,1272,1,0,0,0,0,0,0,
+50165548,SON DEL NORTH,son del north,sondelnorth.com,eligible,50165548,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50165841,TACO BELL,taco bell,tacobell.com,eligible,50092128,3,group,ok,menu_candidates_retrieved,completed,,1.6,9401,3,0,0,6,0,0,0,3
+50165918,BKK NEW YORK,bkk new york,bkknewyork.com,eligible,50165918,1,self,ok,menu_candidates_retrieved,completed,,1.6,12182,4,0,1,47,24,3,0,4
+50166228,DREAM TALK,dream talk,,no_website,,,,,,,,,,,,,,,,,
+50166247,SIMPLY NOODLES & DIM SUM,simply noodles and dim sum,simplynoodlesdimsum.com,eligible,50166247,1,self,ok,no_menu_links_found,completed,,1.6,1218,1,0,0,0,0,0,0,
+50166336,LITTLE ZELDA,little zelda,,not_own_site,,,,,,,,,,,,,,,,,
+50166353,GNOCCHI HOUSE BAR,gnocchi house bar,gnocchihousebarnyc.com,eligible,50166353,1,self,ok,menu_candidates_retrieved,completed,,1.6,5964,2,0,0,39,6,1,0,4
+50166360,POULETTE,poulette,poulettenyc.com,eligible,50166360,1,self,ok,menu_candidates_retrieved,completed,,1.6,3705,2,0,0,8,21,17,0,4
+50166386,FUSION BITES,fusion bites,mealkeyway.com,eligible,50166386,1,self,ok,no_menu_links_found,completed,,1.6,7695,1,0,0,59,0,0,0,3
+50166469,3 KINGZ PIZZA,3 kingz pizza,3kingzpizza.com,eligible,50166469,1,self,ok,no_menu_links_found,completed,,1.6,6104,1,0,0,15,0,0,0,3
+50166832,TSAOCAA,tsaocaa,tsaocaatea.com,eligible,50166832,1,self,ok,menu_candidates_retrieved,completed,,1.6,2230,2,0,0,4,0,0,0,3
+50166989,ANE,ane,anewallst.com,eligible,50166989,1,self,ok,menu_candidates_retrieved,completed,,1.6,22552,3,0,0,87,0,1,0,3
+50167107,DUNKIN DONUTS/GUY V. MOLINARI,dunkin donuts guy v molinari,dunkindonuts.com,eligible,50167107,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50167513,JIN DAL LAE,jin dal lae,,no_website,,,,,,,,,,,,,,,,,
+50167585,POPUP BAGELS,popup bagels,popupbagels.com,eligible,50167585,1,self,ok,no_menu_links_found,completed,,1.6,1883,1,0,0,30,0,1,0,3
+50167862,YUMMY CHINESE RESTAURANT,yummy chinese restaurant,yummyflatbush.com,eligible,50167862,1,self,ok,menu_candidates_retrieved,completed,,1.6,28221,2,0,0,285,0,0,0,3
+50168013,BIRDIES HOT CHICKEN / SYDNEY BURGER,birdies hot chicken sydney burger,birdieshotchickeninparsippany.com,eligible,50168013,1,self,ok,no_menu_links_found,completed,,1.6,623,1,0,0,0,0,0,0,
+50168110,ROMA PIZZERIA & RESTAURANT,roma pizzeria and restaurant,romapizzaofnewyork.com,eligible,50168110,1,self,ok,menu_candidates_retrieved,completed,,1.6,15161,1,0,0,64,1,1,0,4
+50168412,FLAMIN' CHICKEN & GYRO,flamin chicken and gyro,,no_website,,,,,,,,,,,,,,,,,
+50168457,PANAJACHEL SOLOLA,panajachel solola,,no_website,,,,,,,,,,,,,,,,,
+50169034,AMOR LATINO,amor latino,,no_website,,,,,,,,,,,,,,,,,
+50169045,POPEYES LOUISIANA KITCHEN,popeyes louisiana kitchen,popeyes.com,eligible,50169045,1,self,ok,no_menu_links_found,completed,,1.6,4095,1,0,0,0,0,14,0,2
+50169121,TERA MERA,tera mera,teramerabk.com,eligible,50169121,1,self,ok,menu_candidates_retrieved,completed,,1.6,7598,3,0,0,29,9,5,0,4
+50169556,GUACTIME,guactime,guactimeusa.com,eligible,50169556,1,self,ok,menu_candidates_retrieved,completed,,1.6,5449,2,0,0,1,0,1,0,3
+50169790,LUCKY CHIX,lucky chix,,no_website,,,,,,,,,,,,,,,,,
+50170104,ALIDORO / DUNKIN',alidoro dunkin,,no_website,,,,,,,,,,,,,,,,,
+50170200,PHO TODAY,pho today,eatphotoday.com,eligible,50170200,1,self,ok,no_menu_links_found,completed,,1.6,2057,1,0,0,0,0,1,0,2
+50170313,BEST BUDS BURGERS,best buds burgers,bestbudsburgers.com,eligible,50170313,1,self,ok,external_platform_found,completed,,1.6,690,1,0,0,2,0,0,0,3
+50170478,DAR525,dar525,dar525.com,eligible,50170478,1,self,ok,menu_candidates_retrieved,completed,,1.6,20469,3,0,0,59,0,3,0,3
+50170798,RIVER JAPANESE CUISINE,river japanese cuisine,riverbayside.com,eligible,50170798,1,self,ok,no_menu_links_found,completed,,1.6,19614,1,0,0,182,0,2,0,3
+50170990,LE LOTUS BLEU CAFE,le lotus bleu cafe,le-lotus-bleu.com,eligible,50170990,1,self,ok,no_menu_links_found,completed,,1.6,715,1,0,0,0,0,0,0,
+50170999,DEII CIBAO COFFEE SHOP,deii cibao coffee shop,,no_website,,,,,,,,,,,,,,,,,
+50171050,LIMON PIZZERIA HALAL,limon pizzeria halal,,no_website,,,,,,,,,,,,,,,,,
+50171527,SUMMIT EVENTS ON 72,summit events on 72,summitov.com,eligible,50171527,1,self,ok,no_menu_links_found,completed,,1.6,1712,2,0,0,0,0,0,0,
+50171769,ATL WING SPOT,atl wing spot,atlwingspot.com,eligible,50171769,1,self,ok,menu_candidates_retrieved,completed,,1.6,8568,2,0,0,27,0,0,0,3
+50171997,CURRENT COFFEE,current coffee,,not_own_site,,,,,,,,,,,,,,,,,
+50172020,Client Center,client center,jpmorganchase.com,eligible,50172020,1,self,ok,no_menu_links_found,completed,,1.6,6063,1,0,0,0,0,0,0,
+50172127,GUACADO,guacado,guacadomexican.com,eligible,50172127,1,self,ok,menu_candidates_retrieved,completed,,1.6,6496,2,2,0,18,0,0,0,3
+50172318,LANDMARK CAFE/NEW YORK GIFTS,landmark cafe new york gifts,new-york-landmark-coffee-shop.square.site,eligible,50172318,1,self,ok,no_menu_links_found,completed,,1.6,29870,1,0,0,116,0,0,0,3
+50172460,EXIT 9,exit 9,exit9brooklyn.com,eligible,50172460,1,self,ok,menu_candidates_retrieved,completed,,1.6,11696,2,1,0,12,0,0,0,3
+50172498,CAFE HERE,cafe here,cafehereforyou.com,eligible,50172498,1,self,ok,menu_candidates_retrieved,completed,,1.6,2240,2,0,0,8,0,0,0,3
+50172712,LAZA DESSERT CAFE,laza dessert cafe,lazadessert.cafe,eligible,50172712,1,self,ok,menu_candidates_retrieved,completed,,1.6,4997,2,0,0,16,0,0,0,3
+50172798,SKINNY LOUIE,skinny louie,skinnylouie.com,eligible,50172798,1,self,ok,menu_candidates_retrieved,completed,,1.6,13334,3,0,0,25,5,1,1,4
+50173241,TAIPEI HANG,taipei hang,,no_website,,,,,,,,,,,,,,,,,
+50173344,EARTHBAR,earthbar,earthbar.com,eligible,50173344,1,self,ok,menu_candidates_retrieved,completed,,1.6,8794,2,0,0,7,0,0,0,3
+50173354,SOPA DE CARACOL,sopa de caracol,orda.me,eligible,50173354,1,self,ok,no_menu_links_found,completed,,1.6,1413,1,0,0,0,0,0,0,
+50173592,MIMI'S,mimis,mimis.nyc,eligible,50173592,1,self,ok,no_menu_links_found,completed,,1.6,339,1,0,0,3,0,0,0,3
+50173613,CROWN FRIED CHICKEN,crown fried chicken,halalcrownfriedchickenny.us,eligible,50173613,1,self,ok,no_menu_links_found,completed,,1.6,1796,1,0,0,5,0,0,0,3
+50173809,PATULA,patula,krewe.com,eligible,50173809,1,self,ok,menu_candidates_retrieved,completed,,1.6,136172,8,0,0,0,0,0,0,0
+50173960,NAYA,naya,eatnaya.com,eligible,50173960,1,self,ok,menu_candidates_retrieved,completed,,1.6,35455,4,1,1,91,15,99,0,4
+50174087,LA CONTENTA,la contenta,lacontentagreenpoint.com,eligible,50174087,1,self,ok,menu_candidates_retrieved,completed,,1.6,1420,2,0,0,0,0,0,0,0
+50174617,DIMENSION POPTOWN,dimension poptown,,no_website,,,,,,,,,,,,,,,,,
+50175034,SIMPLE PERUVIAN,simple peruvian,simpleperuvian.com,eligible,50175034,1,self,ok,menu_candidates_retrieved,completed,,1.6,2531,2,0,0,3,0,0,0,3
+50175104,TIKI TIKI,tiki tiki,tikitikiqueens.com,eligible,50175104,1,self,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50175148,KINSHIP COFFEE ROASTERS,kinship coffee roasters,,no_website,,,,,,,,,,,,,,,,,
+50175324,CALIBELLA,calibella,s4shops.com,eligible,50175324,1,self,ok,no_menu_links_found,completed,,1.6,1413,1,0,0,0,0,0,0,
+50175329,BLACK CAT LES,black cat les,blackcatles.com,eligible,50175329,1,self,site_broken,homepage_inaccessible,not_evaluated,site_broken,1.6,0,0,,,,,,,
+50175336,CHICK-FIL-A,chick fil a,chick-fil-a.com,eligible,50175336,1,self,ok,menu_candidates_retrieved,completed,,1.6,33064,9,0,0,33,0,0,0,3
+50175338,IMPACT KITCHEN,impact kitchen,impactkitchen.com,eligible,50175338,1,self,ok,menu_candidates_retrieved,completed,,1.6,36382,7,0,2,73,16,9,0,4
+50175450,NABANNO,nabanno,nabanno.com,eligible,50175450,1,self,ok,menu_candidates_retrieved,completed,,1.6,23076,7,0,0,73,0,0,0,3
+50175558,AB HOT PIZZA,ab hot pizza,,no_website,,,,,,,,,,,,,,,,,
+50176023,AL REEF BAKERY & RESTAURANT,al reef bakery and restaurant,,no_website,,,,,,,,,,,,,,,,,
+50176034,MCDONALD'S,mcdonalds,mcdonalds.com,eligible,40369782,15,group,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50176417,ZIGGY'S ROMAN CAFE,ziggys roman cafe,ziggysromancafe.com,eligible,50176417,1,self,ok,menu_candidates_retrieved,completed,,1.6,3898,3,0,0,2,0,0,0,3
+50176443,MANGO MANGO DESSERT,mango mango dessert,mangomangodessert.com,eligible,50176443,1,self,ok,menu_candidates_retrieved,completed,,1.6,8017,4,0,0,10,0,0,0,3
+50176615,YSO SUSHI,yso sushi,ysosushi.com,eligible,50176615,1,self,ok,no_menu_links_found,completed,,1.6,2388,1,0,0,0,0,0,0,
+50176725,MAMAS BROWN KITCHEN,mamas brown kitchen,,no_website,,,,,,,,,,,,,,,,,
+50176878,WINGSTOP,wingstop,wingstop.com,eligible,50160578,2,group,ok,menu_candidates_retrieved,completed,,1.6,28553,8,0,0,3,0,0,0,3
+50177028,PATTIE PARADISE CAFE,pattie paradise cafe,,no_website,,,,,,,,,,,,,,,,,
+50177076,AUNTIE ANNE'S,auntie annes,auntieannes.com,eligible,50117122,2,group,http_404,homepage_inaccessible,not_evaluated,http_404,1.6,0,0,,,,,,,
+50177088,HERBIE'S BURGERS,herbies burgers,herbiesburgers.com,eligible,50177088,1,self,ok,no_menu_links_found,completed,,1.6,1292,1,0,0,0,0,0,0,
+50177142,NEWS FOOD HUB,news food hub,newsfoodhuub.com,eligible,50177142,1,self,ok,external_platform_found,completed,,1.6,4863,1,0,0,2,0,0,0,3
+50177194,MR. WONTON,mr wonton,mrwontonsunnyside.com,eligible,50177194,1,self,blocked_by_robots,homepage_inaccessible,not_evaluated,blocked_by_robots,1.6,0,0,,,,,,,
+50177233,7TH STREET BURGER,7th street burger,,no_website,,,,,,,,,,,,,,,,,
+50177468,CATALYST MARKET BAR,catalyst market bar,,no_website,,,,,,,,,,,,,,,,,
+50177543,VATO,vato,,not_own_site,,,,,,,,,,,,,,,,,
+50177567,LA BOCA,la boca,faena.com,eligible,50177567,1,self,ok,menu_candidates_retrieved,completed,,1.6,53565,6,0,0,145,0,0,0,3
+50177990,MEZEH,mezeh,mezeh.com,eligible,50177990,1,self,ok,no_menu_links_found,completed,,1.6,4280,1,0,0,0,0,0,0,
+50177995,99 CENT SUPREME PIZZA,99 cent supreme pizza,,no_website,,,,,,,,,,,,,,,,,
+50178087,LA PEQUENA LECHONERA,la pequena lechonera,lapequenalechonerainc.com,eligible,50178087,1,self,ok,menu_candidates_retrieved,completed,,1.6,14208,9,0,0,0,0,3,0,2
+50178166,LELY'S BAKERY & COFFEE,lelys bakery and coffee,,no_website,,,,,,,,,,,,,,,,,
+50178296,MANHATTO,manhatto,manhatto.com,eligible,50178296,1,self,ok,menu_candidates_retrieved,completed,,1.6,12056,9,0,0,10,0,2,0,3
+50178336,NOMADS BREWS & BAR,nomads brews and bar,,not_own_site,,,,,,,,,,,,,,,,,
+50178536,BUDDY BUDDY,buddy buddy,buddybuddy.co,eligible,50178536,1,self,ok,menu_candidates_retrieved,completed,,1.6,19081,2,0,0,197,2,2,2,4
+50178576,JUST SALAD,just salad,justsalad.com,eligible,50178576,1,self,ok,menu_candidates_retrieved,completed,,1.6,22639,3,1,252,317,0,58,0,4
+50178651,SQUEEZEMEPLZ,squeezemeplz,,no_website,,,,,,,,,,,,,,,,,
+50178839,TERIYAKI ONE,teriyaki one,teriyakione.com,eligible,50178839,1,self,ok,menu_candidates_retrieved,completed,,1.6,9594,3,0,0,21,0,0,0,3
+50179178,BERIKONI BAKERY / GEORGIAN HOUSE,berikoni bakery georgian house,,no_website,,,,,,,,,,,,,,,,,
+50179251,VIBRA,vibra,vibranyc.com,eligible,50179251,1,self,ok,menu_candidates_retrieved,completed,,1.6,20698,8,0,0,130,0,0,0,3
+50179295,SHEEL & MASHI GRAB & GO GRILL,sheel and mashi grab and go grill,,no_website,,,,,,,,,,,,,,,,,
+50179641,TACO MAHAL,taco mahal,tacomahalnyc.com,eligible,50179641,1,self,ok,menu_candidates_retrieved,completed,,1.6,6458,2,0,0,20,0,6,0,3
+50179650,KANOXXO CAFE & DELI,kanoxxo cafe and deli,,no_website,,,,,,,,,,,,,,,,,
+50179776,HALAL HIBACHI BITES INC.,halal hibachi bites,halalhibachibites.com,eligible,50179776,1,self,ok,external_platform_found,completed,,1.6,6358,1,0,0,53,0,0,0,3
+50180345,BUFFALO WILD WINGS GO,buffalo wild wings go,buffalowildwings.com,eligible,50180345,1,self,ok,menu_candidates_retrieved,completed,,1.6,15367,4,0,0,3,0,0,0,3
+50180382,DITMARS DRAGON & PHOENIX,ditmars dragon and phoenix,,no_website,,,,,,,,,,,,,,,,,
+50180519,TASTI D-LITE,tasti d lite,tastidlite.com,eligible,50180519,1,self,ok,menu_candidates_retrieved,completed,,1.6,3244,2,0,0,27,0,0,0,3
+50181014,INDIA HOUSE,india house,fronteats.com,eligible,50181014,1,self,ok,no_menu_links_found,completed,,1.6,566,1,0,0,0,0,0,0,
+50181054,YOU FU HAPPY BREAKFAST,you fu happy breakfast,fronteats.com,eligible,50181054,1,self,ok,no_menu_links_found,completed,,1.6,617,1,0,0,0,0,0,0,
+50181092,KUNG FU TEA,kung fu tea,kungfutea.com,eligible,50181092,1,self,ok,menu_candidates_retrieved,completed,,1.6,41119,6,2,24,144,6,19,1,4
+50181152,GANG YUE,gang yue,,no_website,,,,,,,,,,,,,,,,,
+50181188,SALAD & BREAD,salad and bread,saladandbread.online,eligible,50181188,1,self,ok,menu_candidates_retrieved,completed,,1.6,7366,2,0,0,58,0,0,0,3
+50181497,JUICI PATTIES,juici patties,juicipattiesusa.com,eligible,50181497,1,self,ok,menu_candidates_retrieved,completed,,1.6,60564,7,0,0,137,0,0,0,3
+50181505,MUGHLAI INDIAN CUISINE,mughlai indian cuisine,mughlaiindiantogo.com,eligible,50181505,1,self,ok,menu_candidates_retrieved,completed,,1.6,49978,6,0,0,265,0,10,0,3
+50181622,NOVA SUSHI & TERIYAKI,nova sushi and teriyaki,novasushiteriyaki.com,eligible,50181622,1,self,ok,no_menu_links_found,completed,,1.6,2045,1,0,0,6,0,0,0,3
+50181643,MALA PANDA,mala panda,malapandanyc.com,eligible,50181643,1,self,ok,menu_candidates_retrieved,completed,,1.6,10032,9,0,0,0,0,3,0,2
+50182078,TULCINGO BAKERY,tulcingo bakery,tulcingobakeryny.com,eligible,50182078,1,self,ok,no_menu_links_found,completed,,1.6,418,1,0,0,0,0,0,0,
+50182296,CITY SUBS,city subs,getsauce.com,eligible,50182296,1,self,ok,menu_candidates_retrieved,completed,,1.6,7624,2,0,0,92,0,0,0,3
+50182309,POPS PIZZA,pops pizza,popspizzasmenu.com,eligible,50182309,1,self,ok,menu_candidates_retrieved,completed,,1.6,84294,9,0,0,426,0,0,0,3
+50182336,GOOP KITCHEN,goop kitchen,,no_website,,,,,,,,,,,,,,,,,
+50182503,FISH SAUCE,fish sauce,fishsaucenyc.com,eligible,50182503,1,self,ok,no_menu_links_found,completed,,1.6,3203,1,0,0,10,0,0,0,3
+50183197,O'S NATURAL,os natural,osnaturalfood.com,eligible,50183197,1,self,ok,no_menu_links_found,completed,,1.6,21756,1,0,0,73,0,0,0,3
+50183211,APOLLO BAGELS,apollo bagels,apollobagels.com,eligible,50183211,1,self,ok,menu_candidates_retrieved,completed,,1.6,1724,2,0,0,36,0,1,0,3
+50183388,HAN DYNASTY,han dynasty,handynasty.net,eligible,50183388,1,self,ok,external_platform_found,completed,,1.6,12977,1,0,0,94,27,9,0,4
+50183392,SUBWAY,subway,subway.com,eligible,41373642,5,group,ok,no_menu_links_found,completed,,1.6,2969,1,0,0,1,1,0,0,4
+50183679,COTE 550 / BAR CHIMERA,cote 550 bar chimera,cotekoreansteakhouse.com,eligible,50183679,1,self,ok,menu_candidates_retrieved,completed,,1.6,107064,7,0,0,478,0,4,0,3
+50184782,AANGARA 2 INDIAN CUISINE,aangara 2 indian cuisine,aangara2nyc.com,eligible,50184782,1,self,ok,menu_candidates_retrieved,completed,,1.6,10863,8,0,0,47,0,6,0,3
+50185488,MITANI NEW YORK,mitani new york,mitaniny.com,eligible,50185488,1,self,ok,no_menu_links_found,completed,,1.6,15,1,0,0,0,0,0,0,
+50185786,A LO MEXA GUATELINDA,a lo mexa guatelinda,guatelindabrooklyn.com,eligible,50185786,1,self,ok,menu_candidates_retrieved,completed,,1.6,51735,4,0,0,0,0,1,0,2
+50185917,COFFEE PRINCESS,coffee princess,,no_website,,,,,,,,,,,,,,,,,
+50185956,ATO KITCHENS,ato kitchens,,no_website,,,,,,,,,,,,,,,,,
+50186356,TOBY'S ESTATE,tobys estate,,no_website,,,,,,,,,,,,,,,,,
+50186409,TRUDIE'S TAVERN,trudies tavern,trudies.nyc,eligible,50186409,1,self,ok,menu_candidates_retrieved,completed,,1.6,17900,4,0,0,48,40,12,0,4
+50186471,MAMA VIOLA PIZZA,mama viola pizza,mamaviolapizzacoffee.com,eligible,50186471,1,self,ok,no_menu_links_found,completed,,1.6,9234,1,0,0,53,0,0,0,3
+50186486,OK CAFE,ok cafe,,not_own_site,,,,,,,,,,,,,,,,,
+50187065,TACO TEK MEXICAN GRILL,taco tek mexican grill,tacotekus.com,eligible,50187065,1,self,ok,menu_candidates_retrieved,completed,,1.6,4766,2,0,0,2,0,2,0,3
+50187405,EMPIRE CHICKEN & BURGERS,empire chicken and burgers,,no_website,,,,,,,,,,,,,,,,,
+50188179,THE BIER & CHEESE COLLECTIVE,the bier and cheese collective,bierandcheese.com,eligible,50188179,1,self,ok,external_platform_found,completed,,1.6,4192,1,0,0,18,1,0,0,4
+50188319,PIZZA EXPRESS,pizza express,,no_website,,,,,,,,,,,,,,,,,
+50188733,SHUN MAMA FOOD,shun mama food,,no_website,,,,,,,,,,,,,,,,,
+50189165,BLIMPIE,blimpie,blimpie.com,eligible,50189165,1,self,ok,menu_candidates_retrieved,completed,,1.6,9458,9,0,0,8,0,0,0,3
+50189495,SANTINOS SLICES AND ITALIAN ICES,santinos slices and italian ices,santinosslicesanditalianices.com,eligible,50189495,1,self,ok,menu_candidates_retrieved,completed,,1.6,48406,9,0,0,140,0,0,0,3
+50189944,MI COMALITO,mi comalito,pages.dev,eligible,50189944,1,self,ok,no_menu_links_found,completed,,1.6,6246,1,0,0,31,0,1,0,3
+50190777,CORGI CAFE,corgi cafe,,no_website,,,,,,,,,,,,,,,,,
+50191227,DONGBEI,dongbei,dongbei.us,eligible,50191227,1,self,ok,no_menu_links_found,completed,,1.6,754,1,0,0,0,0,0,0,
+50191373,PLEASURE CAFE & RESTAURANT,pleasure cafe and restaurant,pleasurebk.com,eligible,50191373,1,self,ok,menu_candidates_retrieved,completed,,1.6,1456,2,0,0,0,0,0,0,0
+50194048,GEO'S PIZZERIA & RESTAURANT,geos pizzeria and restaurant,geospizzeriarestaurant.com,eligible,50194048,1,self,ok,no_menu_links_found,completed,,1.6,19980,1,0,0,144,0,0,0,3
