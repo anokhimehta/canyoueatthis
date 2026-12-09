@@ -200,62 +200,79 @@ Commit and push. In the repository settings, set Pages, Source to "GitHub Action
 
 ## 5. Findings
 
-From a random sample of 7,000 NYC restaurants (two independent draws of 1,000 and 6,000, no overlap). More detail is in [`docs/results.md`](docs/results.md) and the limits are in [`docs/limitations.md`](docs/limitations.md). The score measures what an automatic check found on a restaurant's own website. It is not a safety rating.
+From a random sample of 7,000 NYC restaurants (two independent draws of 1,000 and 6,000, no overlap). The score measures what an automatic check found on a restaurant's own website. It is not a safety rating. More detail is in [`docs/results.md`](docs/results.md) and the limits are in [`docs/limitations.md`](docs/limitations.md).
 
-**How far restaurants got through the pipeline**
+### How far restaurants got
 
-| Step | Restaurants | Share of sample |
+Each row is a subset of the one above it, except the last, which depends on what was found on the pages.
+
+| Step | Restaurants | Share of the 7,000 |
 |---|---|---|
 | In the sample | 7,000 | 100% |
-| Google Places returned the restaurant's own site | 5,479 | 78% |
-| Homepage retrieved | 4,864 | 69% |
-| Menu pages found | 3,449 | 49% |
-| Extraction completed | 4,849 | 69% |
-| Has a score (0 to 4) | 4,120 | 59% |
+| Google Places gave the restaurant's own website | 5,479 | 78% |
+| Homepage could be read | 4,864 | 69% |
+| At least one menu page found | 3,449 | 49% |
+| Got a score | 4,120 | 59% |
 
-**Allergen Information Score**
+The 41% without a score are labelled Unknown: no website was found, the crawl was blocked or failed, or nothing readable came back. Unknown means we could not check, not that the restaurant says nothing.
 
-| Score | Restaurants | Share of sample | Share of scored |
+### What the scored restaurants show
+
+Of the 4,120 restaurants with a score:
+
+| Score | What it means | Restaurants | Share of scored |
 |---|---|---|---|
-| 4 Explicit allergen disclosure | 1,281 | 18% | 31% |
-| 3 Ingredient information | 2,314 | 33% | 56% |
-| 2 Indirect labels | 120 | 2% | 3% |
-| 1 Allergy awareness | 5 | 0.1% | 0.1% |
-| 0 No allergen info detected | 400 | 6% | 10% |
-| Unknown (not scored) | 2,880 | 41% | |
+| 4 | Explicit allergen statement, or allergen labels such as gluten-free | 1,281 | 31% |
+| 3 | Allergens named in dishes or ingredients only | 2,314 | 56% |
+| 2 | General dietary labels only (vegan, vegetarian) | 120 | 3% |
+| 1 | Tells guests to ask staff, or warns about cross-contact | 5 | 0.1% |
+| 0 | A menu was read and none of this was found | 400 | 10% |
 
-Unknown means we could not check (no website found, crawl blocked or failed, nothing readable), not that the restaurant says nothing.
+The 4,120 scored restaurants are 59% of the 7,000 sampled. Tier 4 alone is 18% of all 7,000.
 
-**By borough, chain and cuisine**
+### Comparing groups
 
-Chain = a brand with 5 or more restaurants in the study population. Tier 4 is shown as a share of all restaurants in the group and of the scored ones, because the share without a score differs a lot between groups.
+Three columns per group:
 
-| Group | Restaurants | Own site found | Has a score | Tier 4 (all) | Tier 4 (scored) |
-|---|---|---|---|---|---|
-| Manhattan | 2,720 | 89% | 69% | 27% | 39% |
-| Brooklyn | 1,809 | 74% | 53% | 14% | 26% |
-| Queens | 1,579 | 68% | 49% | 12% | 24% |
-| Bronx | 639 | 64% | 49% | 10% | 20% |
-| Staten Island | 250 | 88% | 69% | 17% | 25% |
-| Chain | 1,242 | 95% | 81% | 33% | 41% |
-| Not a chain | 5,758 | 75% | 54% | 15% | 28% |
+- **Scored**: share of the group that got a score. Low means more Unknown, so the group is harder to judge.
+- **Reached tier 4, of scored**: among restaurants that got a score, the share at tier 4. Use this to compare how much restaurants disclose.
+- **Reached tier 4, of all**: the same count over every restaurant in the group, Unknown included. This is the most cautious number.
 
-| Cuisine (150 or more in sample) | Restaurants | Own site found | Has a score | Tier 4 (all) | Tier 4 (scored) |
-|---|---|---|---|---|---|
-| Italian | 280 | 96% | 87% | 34% | 39% |
-| Pizza | 434 | 86% | 76% | 34% | 44% |
-| American | 1,064 | 84% | 56% | 17% | 30% |
-| Japanese | 263 | 89% | 63% | 17% | 27% |
-| Coffee/Tea | 589 | 78% | 58% | 13% | 22% |
-| Bakery Products/Desserts | 265 | 67% | 51% | 19% | 38% |
-| Chicken | 199 | 80% | 65% | 15% | 22% |
-| Mexican | 292 | 73% | 57% | 9% | 16% |
-| Latin American | 308 | 57% | 40% | 6% | 16% |
-| Chinese | 596 | 57% | 29% | 3% | 12% |
-| Caribbean | 193 | 49% | 34% | 3% | 8% |
-| Donuts | 154 | 99% | 97% | 13% | 13% |
+By borough:
 
-These are descriptive counts with no significance tests. Group differences mix real disclosure with how easy a site is to read, and the detector can be fooled by negations and ingredient words. Reproduce with `python src/funnel.py` and `python src/breakdowns.py` (see Step 9 in section 3).
+| Borough | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
+|---|---|---|---|---|
+| Manhattan | 2,720 | 69% | 39% | 27% |
+| Staten Island | 250 | 69% | 25% | 17% |
+| Brooklyn | 1,809 | 53% | 26% | 14% |
+| Queens | 1,579 | 49% | 24% | 12% |
+| Bronx | 639 | 49% | 20% | 10% |
+
+By chain (a chain is a brand with 5 or more restaurants in the study population):
+
+| Type | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
+|---|---|---|---|---|
+| Chain | 1,242 | 81% | 41% | 33% |
+| Not a chain | 5,758 | 54% | 28% | 15% |
+
+By cuisine (cuisines with 150 or more restaurants in the sample, highest tier 4 share of scored first):
+
+| Cuisine | Restaurants | Scored | Reached tier 4, of scored | Reached tier 4, of all |
+|---|---|---|---|---|
+| Pizza | 434 | 76% | 44% | 34% |
+| Italian | 280 | 87% | 39% | 34% |
+| Bakery Products/Desserts | 265 | 51% | 38% | 19% |
+| American | 1,064 | 56% | 30% | 17% |
+| Japanese | 263 | 63% | 27% | 17% |
+| Coffee/Tea | 589 | 58% | 22% | 13% |
+| Chicken | 199 | 65% | 22% | 15% |
+| Mexican | 292 | 57% | 16% | 9% |
+| Latin American | 308 | 40% | 16% | 6% |
+| Donuts | 154 | 97% | 13% | 13% |
+| Chinese | 596 | 29% | 12% | 3% |
+| Caribbean | 193 | 34% | 8% | 3% |
+
+These are descriptive counts with no significance tests. Group differences mix real disclosure with how easy a site is to read, and the detector can be fooled by negations and ingredient words. The "own website found" share per group is in `docs/results.md`. Reproduce with `python src/funnel.py` and `python src/breakdowns.py` (see Step 9 in section 3).
 
 ## 6. Where files go
 
