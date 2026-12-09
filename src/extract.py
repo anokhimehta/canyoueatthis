@@ -151,10 +151,15 @@ def find_parenthesized_dietary_tags(text: str) -> dict:
     return counts
 
 
-def analyze_page(path: Path, page_metadata: dict = None) -> dict:
+def analyze_page(
+    path: Path,
+    page_metadata: dict = None,
+    text: str | None = None,
+) -> dict:
     """Analyze one HTML or PDF file and return its metadata and signals."""
     path = Path(path)
-    text = extract_file_text(path)
+    if text is None:
+        text = extract_file_text(path)
     signals = find_signals(text)
 
     # Generate a fingerprint of the normalized extracted text.
@@ -185,8 +190,6 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR, outcomes_dir:
     if not folder.is_dir():
         raise FileNotFoundError(f"No saved pages for {camis} in {raw_dir}")
 
-    text, skipped = load_restaurant_text(folder)
-
     # Load crawl metadata to match each saved file with its URL.
     outcome_file = Path(outcomes_dir) / f"{camis}.json"
     page_metadata = {}
@@ -199,21 +202,36 @@ def analyze_restaurant(camis: str, raw_dir: Path = config.RAW_DIR, outcomes_dir:
             if page.get("file")
         }
 
-    # Analyze every supported file that was successfully extracted.
-    skipped_set = set(skipped)
+    # Extract and analyze each supported file only once.
+    texts = []
+    skipped = []
+    pages = []
 
-    files = [
-        path
-        for path in sorted(folder.iterdir())
-        if path.is_file()
-        and path.suffix.lower() in {".html", ".pdf"}
-        and path.name not in skipped_set
-    ]
+    for path in sorted(folder.iterdir()):
+        if not path.is_file():
+            continue
 
-    pages = [
-        analyze_page(path, page_metadata.get(path.name))
-        for path in files
-    ]
+        if path.suffix.lower() not in {".html", ".pdf"}:
+            skipped.append(path.name)
+            continue
+
+        try:
+            page_text = extract_file_text(path)
+        except Exception as exc:
+            print(f"Could not extract {path.name}: {exc}")
+            skipped.append(path.name)
+            continue
+
+        if path.suffix.lower() == ".pdf" and not page_text:
+            skipped.append(path.name)
+            continue
+
+        texts.append(page_text)
+        pages.append(
+            analyze_page(path, page_metadata.get(path.name), text=page_text)
+        )
+
+    text = " ".join(texts)
 
     # Identify duplicate extracted content across HTML and PDF files.
     seen_hashes = {}
